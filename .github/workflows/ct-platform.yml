@@ -1,0 +1,74 @@
+name: CT platform validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/ct_transition_v0_1/**"
+      - "tests/native/**"
+      - ".github/workflows/ct-platform.yml"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native COMMON tests
+        run: |
+          set -euo pipefail
+          g++ -std=c++11 -Wall -Wextra -Werror projects/ct_transition_v0_1/tests/ct_lifecycle_transition_test.cpp -o /tmp/ct-lifecycle
+          /tmp/ct-lifecycle
+          sh tests/native/run_common_app_storage_contract_tests.sh
+          sh tests/native/run_common_app_web_action_contract_tests.sh
+          sh tests/native/run_common_app_file_upload_contract_tests.sh
+          sh tests/native/run_common_uart_service_tests.sh
+          sh tests/native/run_common_tcp_service_tests.sh
+
+  firmware:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: esp32c3
+            fqbn: esp32:esp32:esp32c3:PartitionScheme=min_spiffs
+          - target: classic-esp32
+            fqbn: esp32:esp32:esp32:PartitionScheme=min_spiffs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install Espressif core
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.3.12
+      - name: Stage standalone CT
+        run: |
+          set -euo pipefail
+          mkdir -p build-src/ct_transition_v0_1
+          cp projects/ct_transition_v0_1/ct_transition_v0_1.ino build-src/ct_transition_v0_1/
+          cp projects/ct_transition_v0_1/*.h build-src/ct_transition_v0_1/
+          cat > build-src/ct_transition_v0_1/ct_build_info.h <<EOF
+          #pragma once
+          #define CT_BUILD_COMMIT "${GITHUB_SHA:0:7}"
+          #define CT_BUILD_BRANCH "${GITHUB_REF_NAME}"
+          #define CT_BUILD_RUN "#${GITHUB_RUN_NUMBER}"
+          #define CT_BUILD_STAGE "ct-platform"
+          #define CT_ENABLE_BLE 0
+          EOF
+      - name: Compile standalone CT
+        run: |
+          arduino-cli compile --fqbn "${{ matrix.fqbn }}" --warnings all --output-dir "build/${{ matrix.target }}" build-src/ct_transition_v0_1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ct-platform-${{ matrix.target }}
+          path: build/${{ matrix.target }}/
+          if-no-files-found: error
+          retention-days: 14
