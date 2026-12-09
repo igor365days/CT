@@ -1,0 +1,74 @@
+name: CT + ScalePrinter integration
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "projects/ct_transition_v0_1/**"
+      - ".github/workflows/scaleprinter-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: esp32c3
+            fqbn: esp32:esp32:esp32c3:PartitionScheme=min_spiffs
+          - target: classic-esp32
+            fqbn: esp32:esp32:esp32:PartitionScheme=min_spiffs
+    steps:
+      - name: Check out CT platform
+        uses: actions/checkout@v4
+      - name: Check out ScalePrinter APPLICATION
+        uses: actions/checkout@v4
+        with:
+          repository: igor365days/ScalePrinter
+          ref: main
+          path: external/ScalePrinter
+      - name: Record exact source revisions
+        run: |
+          echo "CT commit: $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "ScalePrinter commit: $(git -C external/ScalePrinter rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install Espressif core
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.3.12
+      - name: Stage combined firmware
+        run: |
+          set -euo pipefail
+          SOURCE="projects/ct_transition_v0_1"
+          APP="external/ScalePrinter/applications/scaleprinter"
+          DEST="build-src/ct_transition_v0_1"
+          mkdir -p "$DEST"
+          cp "$SOURCE/ct_transition_v0_1.ino" "$DEST/"
+          cp "$SOURCE"/*.h "$DEST/"
+          cp "$APP/ct_application_binding.h" "$DEST/ct_application_binding.h"
+          for file in "$APP"/*.h; do
+            [ "$(basename "$file")" = "ct_application_binding.h" ] || cp "$file" "$DEST/"
+          done
+          cat > "$DEST/ct_build_info.h" <<EOF
+          #pragma once
+          #define CT_BUILD_COMMIT "${GITHUB_SHA:0:7}"
+          #define CT_BUILD_BRANCH "${GITHUB_REF_NAME}"
+          #define CT_BUILD_RUN "#${GITHUB_RUN_NUMBER}"
+          #define CT_BUILD_STAGE "ct-scaleprinter"
+          #define CT_ENABLE_BLE 0
+          EOF
+      - name: Compile CT + ScalePrinter
+        run: |
+          arduino-cli compile --fqbn "${{ matrix.fqbn }}" --warnings all --output-dir "build/${{ matrix.target }}" build-src/ct_transition_v0_1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ct-scaleprinter-${{ matrix.target }}
+          path: build/${{ matrix.target }}/
+          if-no-files-found: error
+          retention-days: 14
