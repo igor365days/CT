@@ -20,7 +20,7 @@ The primary firmware product of this repository is CT-only:
 - CT system services and public APIs are compiled from `projects/ct_transition_v0_1/`.
 - `ct_application_binding.h` is the generic no-APPLICATION composition binding.
 - No ScalePrinter implementation is required by the standalone build.
-- The build stages the CT source and creates the generated `ct_build_info.h` in the build directory; generated build metadata is not maintained as application source in the repository.
+- The source tree includes a local fallback `ct_build_info.h`; CI overwrites the staged copy with the build revision, branch, run number, and CT build stage.
 
 The runtime currently supports one APPLICATION worker. A multi-application dispatcher is not implemented.
 
