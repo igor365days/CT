@@ -2385,7 +2385,6 @@ bool commonCopyApplicationWebActionResponse(uint32_t sequence, uint8_t* output,
 static bool applicationFileUploadHttpError = false;
 static uint8_t applicationFileUploadErrorStage = 0;
 static uint8_t applicationFileUploadSubmitError = 0;
-static uint8_t applicationUploadErrorCode = 0;
 
 // COMMON submits a borrowed HTTP chunk and waits until APPLICATION has
 // finished consuming it. A pending request can be cancelled on timeout; once
@@ -2517,10 +2516,10 @@ static void applicationRuntimeTask(void* parameter)
             uint32_t fileUploadSequence = 0;
             if (commonTakeApplicationFileUpload(fileUpload, fileUploadSequence))
             {
-                applicationUploadErrorCode = 0;
-                const bool uploadSucceeded = appHandleFileUpload(fileUpload);
+                uint8_t uploadErrorCode = 0;
+                const bool uploadSucceeded = appHandleFileUpload(fileUpload, uploadErrorCode);
                 if (!uploadSucceeded)
-                    applicationFileUploadSubmitError = static_cast<uint8_t>(10 + applicationUploadErrorCode);
+                    applicationFileUploadSubmitError = static_cast<uint8_t>(10 + uploadErrorCode);
                 commonCompleteApplicationFileUpload(fileUploadSequence, uploadSucceeded);
             }
 
