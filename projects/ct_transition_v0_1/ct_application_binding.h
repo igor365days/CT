@@ -11,7 +11,11 @@ inline void appSetup() {}
 inline void appLoop() {}
 inline int appStop() { return 0; }
 
-inline bool appHandleFileUpload(const CommonAppFileUploadRequest&) { return false; }
+inline bool appHandleFileUpload(const CommonAppFileUploadRequest&, uint8_t& errorCode)
+{
+    errorCode = 0;
+    return false;
+}
 
 inline bool appHandleWebAction(const char*, const char*, size_t,
                                uint8_t*, size_t, size_t& responseLength,
