@@ -8,9 +8,9 @@ Last updated: 2026-12-10. GitHub is the source of truth.
 - Primary branch: `main`
 - PR #1 (ecosystem architecture documentation): merged.
 - PR #2 (CT / APPLICATION web boundary): merged.
-- PR #3 (standalone CT platform baseline): validation and review tracked in [the pull request](https://github.com/igor365days/CT/pull/3).
+- PR #3 (standalone CT platform baseline): merged as `714647c43c1a9ede7d56c77e28bc8095577f4c03`.
 
-The repository's primary firmware product is standalone CT. It does not include a concrete APPLICATION and does not require ScalePrinter sources.
+The repository's primary firmware product is standalone CT. It does not include a concrete APPLICATION and does not require any APPLICATION sources.
 
 ## Platform boundary
 
@@ -29,13 +29,17 @@ The current runtime composition supports one APPLICATION worker. A multi-applica
 - Build profile: Espressif Arduino core `3.3.12`, partition `min_spiffs`.
 - CI builds each target independently and uploads target-specific artifacts with 14-day retention.
 
-The source-boundary script checks firmware headers and sketch files for known ScalePrinter-specific identifiers. It is a targeted regression guard, not a formal proof that all possible application-specific logic is absent.
+The source-boundary script checks firmware headers and sketch files for known application-specific identifiers. It is a targeted regression guard, not a formal proof that all possible application-specific logic is absent.
 
-## Integration workflow transition
+## CT release process
 
-The CT repository temporarily retains a compatibility workflow that checks out ScalePrinter externally and compiles a combined image. This workflow is not part of the standalone CT product.
+The release process is defined in [RELEASING.md](RELEASING.md). The tag-triggered `CT release` workflow builds and publishes standalone CT firmware for both supported targets, along with build metadata and SHA-256 checksums.
 
-The intended next step is to make CT a versioned external dependency and move integration firmware compilation into ScalePrinter using a pinned CT tag or commit. Do not remove the CT-side integration workflow until the replacement in ScalePrinter passes for both targets.
+The first stable version is planned as `v1.0.0`. No version tag or GitHub Release is created by this change. A release is created only after the release workflow is merged and a maintainer deliberately tags the reviewed CT commit.
+
+## Temporary integration compatibility check
+
+The CT repository still contains a temporary integration workflow that compiles CT with an external APPLICATION. This is a compatibility check, not part of the CT product or CT release. It will be retired only after the corresponding generic integration workflow in the APPLICATION repository is implemented and passes for both targets.
 
 ## Resource and verification limits
 
@@ -44,14 +48,15 @@ CI results establish native test and compile outcomes for the recorded toolchain
 Not measured by CI:
 - runtime free heap, largest free block, task stack high-water marks, or CPU load;
 - physical behavior on ESP32-C3 or Classic ESP32;
-- Wi-Fi recovery, OTA, HTTP streaming, upload recovery, UART devices, scales, or printers on real hardware.
+- Wi-Fi recovery, OTA, HTTP streaming, upload recovery, UART devices, or attached peripherals on real hardware.
 
 Previously recorded Flash and global RAM figures are compile-time measurements only, not runtime heap or stack measurements. No new resource measurements are claimed by this status update.
 
 ## Next steps
 
-1. Complete review and merge of the standalone CT baseline.
-2. Prepare and validate the first CT release/tag from a reviewed main revision.
-3. Move integration firmware compilation into ScalePrinter using a pinned CT tag/SHA.
-4. Remove the temporary CT-side integration workflow only after the ScalePrinter workflow passes for both targets.
-5. Perform and record physical tests separately.
+1. Review and merge the CT release workflow and documentation.
+2. Create tag `v1.0.0` on the approved CT commit to trigger the first release.
+3. Verify all four persistent release assets and their checksums.
+4. Move generic CT + APPLICATION integration firmware compilation into the relevant APPLICATION repository using a pinned CT tag/SHA.
+5. Retire the temporary CT-side integration workflow only after the replacement passes for both targets.
+6. Perform and record physical tests separately.
