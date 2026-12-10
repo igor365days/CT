@@ -171,11 +171,6 @@ String commonWebArg(const char* name)
     return name == nullptr ? String() : server.arg(name);
 }
 
-String commonWebUri()
-{
-    return server.uri();
-}
-
 void commonWebSend(int status, const char* contentType, const char* body)
 {
     server.send(status, contentType == nullptr ? "text/plain" : contentType,
