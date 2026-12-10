@@ -27,14 +27,18 @@ Supported build targets:
 
 Build profile in CI: Espressif Arduino core `3.3.12`.
 
-The `CT platform validation` workflow runs native tests, checks the standalone source boundary, compiles both firmware targets, and uploads a separate build artifact for each target. Artifacts are retained for 14 days.
+The `CT platform validation` workflow runs native tests, checks the standalone source boundary, compiles both firmware targets, and uploads separate build artifacts. Artifacts are retained for 14 days.
+
+## CT releases
+
+Versioned standalone CT firmware is built and published by this repository only. See [docs/RELEASING.md](docs/RELEASING.md) for versioning, release assets, and verification limits. A release contains CT only; it does not include an APPLICATION.
 
 ## Repository layout
 
 - `projects/ct_transition_v0_1/` — CT firmware source and standalone binding.
 - `tests/native/` — native tests for CT contracts and services.
 - `scripts/check_standalone_ct.sh` — guard against application-specific implementation leaking into CT firmware.
-- `docs/` — architecture, operating rules, and current verification status.
+- `docs/` — architecture, release process, and current verification status.
 
 ## Engineering constraints
 
