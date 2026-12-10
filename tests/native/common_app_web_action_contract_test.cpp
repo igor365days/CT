@@ -5,6 +5,7 @@
 int main()
 {
     CommonApplicationWebAction action = {};
+    assert(COMMON_APP_WEB_ACTION_RESPONSE_CAPACITY == 516);
     assert(!commonAppWebActionNameValid(nullptr));
     assert(!commonAppWebActionNameValid(""));
     assert(!commonAppWebActionNameValid("bad action"));
