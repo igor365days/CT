@@ -2528,10 +2528,15 @@ static void applicationRuntimeTask(void* parameter)
             {
                 applicationWebActionResponseLength = 0;
                 applicationWebActionResponseType = 0;
-                const bool actionSucceeded = appHandleWebAction(
+                bool actionSucceeded = appHandleWebAction(
                     webAction.name, webAction.payload, webAction.payloadLength,
                     applicationWebActionResponse, sizeof(applicationWebActionResponse),
                     applicationWebActionResponseLength, applicationWebActionResponseType);
+                if (applicationWebActionResponseLength > sizeof(applicationWebActionResponse)) {
+                    applicationWebActionResponseLength = 0;
+                    applicationWebActionResponseType = 0;
+                    actionSucceeded = false;
+                }
                 commonCompleteApplicationWebAction(webAction.sequence, actionSucceeded);
             }
 
