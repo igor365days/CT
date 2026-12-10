@@ -59,6 +59,7 @@
 #include "ct_app_file_storage.h"
 #include "ct_app_web_action_contract.h"
 #include "ct_app_file_upload_contract.h"
+#include "ct_app_web_routes.h"
 // Large, immutable UI translation engine is stored in flash and streamed to clients.
 // Shared interface stylesheet stored in flash.
 static const char COMMON_UI_CSS[] PROGMEM = R"COMMONCSS(body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:0 12px 12px;}.container{max-width:700px;margin:0 auto;background:white;padding:14px;border-radius:8px;}h1{margin-top:0;margin-bottom:12px;font-size:1.35em;}.topbar{position:sticky;top:0;z-index:1000;display:flex;flex-direction:column;gap:7px;margin:0 -14px 12px -14px;padding:8px 14px;background:white;border-radius:8px 8px 0 0;box-sizing:border-box;}.header-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;font-size:.95em;line-height:1.3;color:#172033;font-weight:600;}.header-title .app-info{font-weight:normal;color:#5b6472;}.common-heap{font:11px Arial,sans-serif;color:#64748b;line-height:1.2;}.header-controls{display:flex;align-items:center;gap:6px;width:100%;min-width:0;}nav{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;margin:0;}nav a{display:block;flex:0 1 auto;text-align:center;text-decoration:none;font-weight:500;font-size:.88em;line-height:1.2;padding:6px 9px;border:1px solid #d7dde5;border-radius:6px;background:#f8fafc;color:#263244;margin:0;white-space:nowrap;}nav a.active{background:#e8edf5;border-color:#cbd5e1;color:#172033;}.dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;}.dashcard{display:block;min-height:58px;padding:10px;border:1px solid #d8dee8;border-radius:7px;text-decoration:none;color:#172033;background:#fff;box-sizing:border-box;}.dashcard strong{display:block;margin-bottom:4px;font-size:.95em;}.dashcard span{display:block;color:#5b6472;font-size:.86em;line-height:1.3;}.home-info{padding:7px 9px;font-size:13px;line-height:1.25;}.home-info-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px;}.home-info-col{min-width:0;}.home-info-col .status-good{font-size:inherit;}.language-form{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin:0 0 0 auto;flex:0 0 auto;}.language-form label{display:block;margin:0;white-space:nowrap;font-size:.82em;color:#5b6472;}.language-form select{width:auto;max-width:120px;min-width:0;margin:0;padding:5px 6px;font-size:.85em;}@media(max-width:560px){body{padding:0 8px 8px}.container{padding:10px}.dashboard{grid-template-columns:1fr}.home-info-grid{grid-template-columns:1fr;gap:4px}.topbar{margin:0 -10px 10px -10px;padding:7px 10px}.header-controls{flex-wrap:wrap}.language-form{margin-left:auto}.language-form label{display:none}nav{gap:5px}nav a{padding:6px 7px;font-size:.82em;white-space:normal}.header-title{font-size:.9em}}label{display:block;margin-top:12px;}input,select{width:100%;box-sizing:border-box;padding:7px;margin-top:5px;}button{padding:8px 14px;margin-top:12px;}.info{background:#eee;padding:9px;margin:7px 0;border-radius:5px;}.button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:7px 11px;border:1px solid #d7dde5;border-radius:6px;background:#f8fafc;color:#263244;text-decoration:none;font:inherit;font-size:.88em;font-weight:500;line-height:1.25;text-align:center;cursor:pointer;min-height:34px;}.button:hover{background:#e8edf5;border-color:#cbd5e1;}button{box-sizing:border-box;padding:7px 11px;margin-top:8px;border:1px solid #d7dde5;border-radius:6px;background:#f8fafc;color:#263244;font:inherit;font-size:.88em;font-weight:500;line-height:1.25;min-height:34px;cursor:pointer;}button:hover:not(:disabled){background:#e8edf5;border-color:#cbd5e1;}button:disabled{opacity:.55;cursor:default;}.profile-card{background:#f8fafc;border:1px solid #d8dee8;border-radius:7px;padding:10px;margin:9px 0;}.profile-title{font-size:1.02em;font-weight:600;line-height:1.3;color:#172033;margin-bottom:4px;}.profile-meta{font-size:.86em;line-height:1.4;color:#5b6472;margin:2px 0;}.profile-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;align-items:center;}.form-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;}.form-actions button{margin-top:0;}.form-actions .button{min-width:82px;}.network-page-title{font-size:1.16em;line-height:1.25;margin-bottom:8px;font-weight:600;}.maintenance-page>.network-page-title{margin:2px 0 12px;}.maintenance-section{margin:0 0 12px;padding:10px;background:#f8fafc;border:1px solid #d8dee8;border-radius:7px;}.maintenance-section h2{font-size:1.02em;line-height:1.3;margin:0 0 7px;color:#172033;}.maintenance-section p{font-size:.9em;line-height:1.4;color:#475569;margin:0 0 8px;}.maintenance-section button{margin-top:2px;}.status-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;}.status-info-grid>div{min-width:0;font-size:13px;line-height:1.3;overflow-wrap:anywhere;}.status-info-grid b{color:#263244;}@media(max-width:560px){.status-info-grid{grid-template-columns:1fr;gap:4px;}}.page-intro{font-size:.84em;color:#5b6472;margin:0 0 8px;}.profile-title{font-size:.96em;font-weight:600;line-height:1.25;color:#172033;margin-bottom:3px;}form label{font-size:.86em;color:#263244;margin-top:8px;}form input,form select{font-size:.88em;border:1px solid #cbd5e1;border-radius:5px;background:#fff;}form input:focus,form select:focus{outline:2px solid #dbeafe;border-color:#94a3b8;}.network-info{padding:7px 9px;font-size:13px;line-height:1.25;margin:7px 0;}.network-info h2{font-size:1em;line-height:1.25;margin:0 0 5px;font-weight:600;}.network-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 18px;}.network-info small{font-size:inherit;color:#5b6472;}.network-info p{margin:5px 0 0;}.network-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;}.network-form-grid .field{min-width:0;}.show-password,.inline-checkbox{display:flex;align-items:center;justify-content:flex-start;gap:6px;font-size:.86em;margin-top:5px!important;line-height:1.25;}.show-password input,.inline-checkbox input{flex:0 0 auto;width:auto;margin:0;padding:0;}.profile-actions .button,.profile-actions button{min-height:34px;margin:0;vertical-align:middle;}.profile-actions form{display:flex;align-items:center;margin:0;}.network-subheading{font-size:1.05em;line-height:1.25;margin:14px 0 5px;font-weight:600;color:#172033;}.network-form-grid .field label{margin-top:6px;}.network-form-grid .field input,.network-form-grid .field select{margin-top:3px;}.network-form-grid label{display:block;margin-top:8px;}.network-form-grid input,.network-form-grid select{width:100%;}@media(max-width:560px){.network-form-grid{grid-template-columns:1fr;gap:0;}}@media(max-width:560px){.network-info-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;}}.network-profile-link{margin:7px 0;}.profile-active{color:#187a35;font-weight:bold;}.profile-delete-form{margin:0;}.network-actions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px;}.network-actions-grid .button{display:block;width:100%;}.warning{background:#fff0c2;padding:9px;margin:7px 0;border-radius:5px;}.scan{background:#eef5ff;padding:9px;margin:7px 0;border-radius:5px;}.wifi-scan-status{margin-top:8px;font-weight:bold;}.wifi-replace-card{display:flex;align-items:flex-start;gap:10px;margin:8px 0;padding:10px;border:1px solid #d4dce8;border-radius:6px;}.wifi-replace-radio{width:auto;margin-top:4px;} .network-replace-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}.checkbox-inline-control{width:auto;margin:0 6px 0 0;} .port-forward-warning{margin-top:6px;padding:7px;font-size:.86em;}.service-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;}.service-modal-panel{background:white;padding:20px;border-radius:8px;max-width:420px;width:90%;}.service-modal-actions{margin-top:15px;}.security-service-form{margin-top:20px;}.ota-status{display:none;}.ota-progress{display:none;width:100%;height:24px;})COMMONCSS";
@@ -1845,205 +1846,6 @@ String wifiStatusName(wl_status_t status);
 String wifiEncryptionName(wifi_auth_mode_t encryption);
 
 // Web
-// CT-owned protected HTTP registration and request/response helpers.
-// APPLICATION receives callbacks and value copies only; WebServer never escapes CT.
-bool commonWebRegisterRoute(const char* path, CommonWebMethod method, void (*handler)())
-{
-    if (path == nullptr || path[0] == '\0' || handler == nullptr ||
-        commonWebRoutesRegistered) return false;
-    HTTPMethod httpMethod = HTTP_ANY;
-    switch (method) {
-        case CommonWebMethod::GET: httpMethod = HTTP_GET; break;
-        case CommonWebMethod::POST: httpMethod = HTTP_POST; break;
-        case CommonWebMethod::PUT: httpMethod = HTTP_PUT; break;
-        case CommonWebMethod::DELETE: httpMethod = HTTP_DELETE; break;
-        case CommonWebMethod::ANY: httpMethod = HTTP_ANY; break;
-        default: return false;
-    }
-    server.on(path, httpMethod, [handler]() {
-        if (!requireWebAuth()) return;
-        handler();
-    });
-    return true;
-}
-
-static void submitCommonApplicationUploadEvent(CommonAppFileUploadEvent event,
-                                                uint8_t applicationContext,
-                                                const uint8_t* data = nullptr,
-                                                size_t length = 0,
-                                                size_t totalSize = 0,
-                                                const char* filename = nullptr)
-{
-    CommonAppFileUploadRequest request = {};
-    request.event = event;
-    request.context = applicationContext;
-    request.data = data;
-    request.length = length;
-    request.totalSize = totalSize;
-    if (filename != nullptr) {
-        const size_t filenameLength = strlen(filename);
-        if (filenameLength > COMMON_APP_FILE_UPLOAD_FILENAME_MAX) {
-            applicationFileUploadHttpError = true;
-            applicationFileUploadErrorStage = 2;
-            return;
-        }
-        memcpy(request.filename, filename, filenameLength + 1);
-    }
-    if (!commonSubmitApplicationFileUpload(request) &&
-        event != CommonAppFileUploadEvent::ABORT) {
-        applicationFileUploadHttpError = true;
-        applicationFileUploadErrorStage =
-            static_cast<uint8_t>(30 + applicationFileUploadSubmitError);
-    }
-}
-
-static void handleCommonApplicationUploadData(uint8_t applicationContext)
-{
-    HTTPUpload& upload = server.upload();
-    if (upload.status != UPLOAD_FILE_START &&
-        applicationFileUploadHttpError && applicationFileUploadErrorStage == 1)
-        return;
-
-    if (upload.status == UPLOAD_FILE_START)
-    {
-        applicationFileUploadHttpError = false;
-        applicationFileUploadErrorStage = 0;
-        applicationFileUploadSubmitError = 0;
-        if (!isWebSessionAuthenticated()) {
-            applicationFileUploadHttpError = true;
-            applicationFileUploadErrorStage = 1;
-            (void)requireWebAuth();
-            return;
-        }
-        size_t declaredSize = 0;
-        if (server.hasArg("size")) {
-            const String sizeText = server.arg("size");
-            if (sizeText.length() == 0 || sizeText.length() > 9) {
-                applicationFileUploadHttpError = true;
-                applicationFileUploadErrorStage = 2;
-                return;
-            }
-            for (size_t i = 0; i < sizeText.length(); ++i) {
-                if (sizeText[i] < '0' || sizeText[i] > '9') {
-                    applicationFileUploadHttpError = true;
-                    applicationFileUploadErrorStage = 2;
-                    return;
-                }
-            }
-            declaredSize = static_cast<size_t>(strtoul(sizeText.c_str(), nullptr, 10));
-            if (declaredSize == 0 || declaredSize > COMMON_APP_FILE_UPLOAD_TOTAL_MAX) {
-                applicationFileUploadHttpError = true;
-                applicationFileUploadErrorStage = 2;
-                return;
-            }
-        }
-        submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::START,
-            applicationContext, nullptr, 0, declaredSize, upload.filename.c_str());
-    }
-    else if (upload.status == UPLOAD_FILE_WRITE)
-    {
-        if (applicationFileUploadHttpError) return;
-        submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::WRITE,
-            applicationContext, upload.buf, upload.currentSize);
-        if (applicationFileUploadHttpError) {
-            const uint8_t writeErrorDetail = applicationFileUploadSubmitError;
-            submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::ABORT,
-                applicationContext);
-            applicationFileUploadSubmitError = writeErrorDetail;
-            applicationFileUploadErrorStage = 4;
-        }
-    }
-    else if (upload.status == UPLOAD_FILE_END)
-    {
-        if (!applicationFileUploadHttpError)
-            submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::FINISH,
-                applicationContext);
-        if (applicationFileUploadHttpError && applicationFileUploadErrorStage == 0)
-            applicationFileUploadErrorStage = 5;
-    }
-    else if (upload.status == UPLOAD_FILE_ABORTED)
-    {
-        applicationFileUploadHttpError = true;
-        applicationFileUploadErrorStage = 6;
-        submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::ABORT,
-            applicationContext);
-    }
-}
-
-static void handleCommonApplicationUploadComplete()
-{
-    // The upload callback already emitted the authentication response.
-    if (applicationFileUploadHttpError && applicationFileUploadErrorStage == 1) {
-        applicationFileUploadHttpError = false;
-        applicationFileUploadErrorStage = 0;
-        return;
-    }
-    if (!requireWebAuth()) return;
-    server.sendHeader("Cache-Control", "no-store");
-    char response[96];
-    if (applicationFileUploadHttpError) {
-        snprintf(response, sizeof(response),
-                 "{\"ok\":false,\"error\":\"upload_failed\",\"stage\":%u,\"detail\":%u}",
-                 static_cast<unsigned>(applicationFileUploadErrorStage),
-                 static_cast<unsigned>(applicationFileUploadSubmitError));
-    } else {
-        strcpy(response, "{\"ok\":true}");
-    }
-    server.send(applicationFileUploadHttpError ? 500 : 200,
-                "application/json; charset=UTF-8", response);
-    applicationFileUploadHttpError = false;
-    applicationFileUploadErrorStage = 0;
-}
-
-bool commonWebRegisterUploadRoute(const char* path, uint8_t applicationContext)
-{
-    if (path == nullptr || path[0] == '\0' || commonWebRoutesRegistered) return false;
-    server.on(path, HTTP_POST, handleCommonApplicationUploadComplete,
-        [applicationContext]() {
-            handleCommonApplicationUploadData(applicationContext);
-        });
-    return true;
-}
-
-bool commonWebHasArg(const char* name)
-{
-    return name != nullptr && server.hasArg(name);
-}
-
-String commonWebArg(const char* name)
-{
-    return name == nullptr ? String() : server.arg(name);
-}
-
-String commonWebUri()
-{
-    return server.uri();
-}
-
-void commonWebSend(int status, const char* contentType, const char* body)
-{
-    server.send(status, contentType == nullptr ? "text/plain" : contentType,
-                body == nullptr ? "" : body);
-}
-
-void commonWebSendHeader(const char* name, const char* value)
-{
-    if (name != nullptr && value != nullptr) server.sendHeader(name, value);
-}
-
-void commonWebSetContentLength(size_t length)
-{
-    server.setContentLength(length);
-}
-
-void commonWebSendContent(const uint8_t* data, size_t length)
-{
-    if (data != nullptr && length > 0)
-        server.sendContent(reinterpret_cast<const char*>(data), length);
-    else
-        server.sendContent("", 0);
-}
-
 void registerWebServerRoutes();
 void startWebServer();
 
@@ -2270,19 +2072,7 @@ bool appHandleWebAction(const char* action, const char* payload, size_t payloadL
                         size_t& responseLength, uint8_t& responseType);
 bool appHandleFileUpload(const CommonAppFileUploadRequest& request, uint8_t& errorCode);
 
-enum class CommonWebMethod : uint8_t { GET, POST, PUT, DELETE, ANY };
-bool commonWebRegisterRoute(const char* path, CommonWebMethod method, void (*handler)());
-bool commonWebRegisterUploadRoute(const char* path, uint8_t applicationContext);
-bool commonWebHasArg(const char* name);
-String commonWebArg(const char* name);
-String commonWebUri();
-void commonWebSend(int status, const char* contentType, const char* body);
-void commonWebSendHeader(const char* name, const char* value);
-void commonWebSetContentLength(size_t length);
-void commonWebSendContent(const uint8_t* data, size_t length);
-bool commonCopyApplicationWebActionResponse(uint32_t sequence, uint8_t* output,
-                                            size_t capacity, size_t& length,
-                                            uint8_t& responseType);
+
 
 // COMMON-owned bounded web-action mailbox API.
 bool commonSubmitApplicationWebAction(const char* action, const char* payload,
@@ -7072,6 +6862,8 @@ void commonProcessWiFiRecovery()
 // ============================================================
 // COMMON — START WEB SERVER
 // ============================================================
+
+#include "ct_app_web_routes_impl.h"
 
 void registerWebServerRoutes()
 {
