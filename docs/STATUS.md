@@ -74,9 +74,29 @@ Web action storage: CT mailbox 516 B + APPLICATION transfer copy 516 B = 1,032 B
 - При отказе START, WRITE или FINISH CT пытается отправить ABORT. Отказ ABORT не теряет запрос на очистку: latch остаётся до следующего прохода существующего worker. При worker restart in-RAM latch сохраняется; после полного reboot APPLICATION удаляет фиксированные временные файлы и восстанавливает catalog backups.
 - Не добавлялись задачи, таймеры, очереди, постоянный polling или новые динамические буферы. CT остаётся единственным владельцем WebServer и TCP client; APPLICATION получает только публичный helper.
 
-CT native tests: PASS, run [48530848836](https://github.com/igor365days/CT/actions/runs/48530848836), head `b102f9628a78b5559c2ef542b4d28ae63eb436df`. Standalone CT firmware builds: PASS для ESP32-C3 и Classic ESP32 в том же run.
+CT native tests: PASS, run [48532606637](https://github.com/igor365days/CT/actions/runs/48532606637), CT head `5023b0244a0d7c9888756cf7c501a8723c233b82`. Standalone CT builds: PASS для ESP32-C3 и Classic ESP32 в том же run.
 
-ScalePrinter native tests: PASS, run [48532480436](https://github.com/igor365days/ScalePrinter/actions/runs/48532480436), head `10db896dd829f97c525b005c94d898b75b9c58b1`. Интеграционная сборка точной пары с этим APPLICATION head запускается после фиксации текущего статуса.
+ScalePrinter native tests: PASS, run [48532480436](https://github.com/igor365days/ScalePrinter/actions/runs/48532480436), source head `10db896dd829f97c525b005c94d898b75b9c58b1`; повторная проверка на documentation head также PASS, run [48532915525](https://github.com/igor365days/ScalePrinter/actions/runs/48532915525).
+
+Интеграционная сборка точной пары CT `b102f9628a78b5559c2ef542b4d28ae63eb436df` + ScalePrinter `10db896dd829f97c525b005c94d898b75b9c58b1`: PASS для обеих плат, run [48532606660](https://github.com/igor365days/CT/actions/runs/48532606660).
+
+Сборочный профиль: Espressif Arduino core 3.3.12, partition `min_spiffs`. Flash и Global RAM — результаты компиляции, не runtime heap.
+
+| Target | Standalone CT Flash | Standalone CT Global RAM | CT + ScalePrinter Flash | CT + ScalePrinter Global RAM |
+|---|---:|---:|---:|---:|
+| ESP32-C3 | 1,221,091 B | 40,488 B | 1,353,457 B | 54,608 B |
+| Classic ESP32 | 1,134,584 B | 50,072 B | 1,253,736 B | 64,208 B |
+
+Сравнение интеграционной сборки с предыдущей проверенной парой (run `48522897801`, CT `3324ea029a7a17a5c20e4453d17f5210866736e6`, ScalePrinter `8c33ec589015530755bfcfcb3e743a180154a2c1`):
+
+| Target | Baseline Flash | Current Flash | Δ Flash | Baseline Global RAM | Current Global RAM | Δ Global RAM |
+|---|---:|---:|---:|---:|---:|---:|
+| ESP32-C3 | 1,352,871 B | 1,353,457 B | +586 B | 54,600 B | 54,608 B | +8 B |
+| Classic ESP32 | 1,253,184 B | 1,253,736 B | +552 B | 64,208 B | 64,208 B | 0 B |
+
+Ресурсная оценка: deferred-abort latch занимает 2 байта статической памяти; новых задач, очередей, динамических буферов и фонового polling нет. APPLICATION startup использует локальный upload descriptor (около 84 байт на 32-битной ESP32 ABI) на стеке только во время recovery. Общий Global RAM прирост интеграционной прошивки относительно baseline — 8 байт на C3 и 0 байт на Classic. Runtime free heap, largest block, stack high-water и CPU не измерялись.
+
+Компилятор по-прежнему сообщает deprecated-volatile-increment warnings в существующих участках CT и ScalePrinter parser; сборки завершаются успешно. Новых runtime-измерений или физического подтверждения эти CI-проверки не дают.
 
 ## Следующий шаг
 
