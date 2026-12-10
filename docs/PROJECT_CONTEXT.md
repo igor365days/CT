@@ -1,30 +1,28 @@
 # CT Project Context
 
-## Current repository baseline
-- Repository: `igor365days/CT`
-- Default branch: `main`
-- Snapshot source: `igor365days/CT-Modular`, branch `feature/print-full-product-text-from-9d48cc`, commit `1cc6022d222b39d77e9a84d1255b3139522e1034`.
-- Initial import commit: `d3ebc7f9e5f148fcf90ec728d87bed9596c98333`; follow-up tests/docs and CI are recorded in repository history.
+## Current baseline
+- Repository: `igor365days/CT`, default branch: `main`.
+- Snapshot source: `igor365days/CT-Modular`, branch `feature/print-full-product-text-from-9d48cc`, source commit `1cc6022d222b39d77e9a84d1255b3139522e1034`.
+- Current implementation: `projects/ct_transition_v0_1/`.
+- Tests: `tests/native/` and `projects/ct_transition_v0_1/tests/`.
 
-## Project boundary
-CT is the reusable controller platform. It owns system lifecycle, hardware ownership, network, one HTTP server, storage services, authentication, diagnostics, OTA, hardware/build profiles and public APIs.
+## Ecosystem model
+1. Hardware platform: ESP32 controller and its physical resources.
+2. COMMON: shared software level; CT is the platform / controller operating-system layer within COMMON.
+3. APPLICATION: application layer (ScalePrinter, ScaleServer, TesterRS, etc.).
 
-CT must not contain scale/printer protocols, product data, label templates or other application business logic. An image contains one COMMON runtime and one selected APPLICATION.
+CT owns lifecycle/runtime, hardware resource ownership, network, one HTTP server, storage services, authentication, diagnostics, OTA, hardware/build profiles and public APIs. It must not contain application business logic.
 
-## Source layout
-- `projects/ct_transition_v0_1/` — current COMMON platform implementation.
-- `tests/native/` and `projects/ct_transition_v0_1/tests/` — platform contract/runtime tests.
-- `docs/` — platform engineering rules.
+## Application composition
+Current implementation has one APPLICATION worker and current firmware composition selects one primary APPLICATION. Multiple applications on one controller remain a possible future extension, not a currently implemented feature. Do not build a scheduler prematurely; do not encode unnecessary permanent constraints that prevent a future extension.
 
 ## Development constraints
-- Preserve current behavior; small, reviewable changes.
-- APPLICATION may use only documented COMMON public APIs.
-- COMMON must not include or depend on APPLICATION headers.
-- No duplicate server, Wi-Fi stack, auth, OTA, storage owner, physical UART/GPIO owner or background worker.
+- APPLICATION uses documented public CT APIs only; CT must not depend on application headers or symbols.
+- No duplicate Wi-Fi, HTTP, auth, OTA, storage, UART/GPIO ownership or generic TCP services.
 - Minimize Flash, static RAM, runtime heap, largest-block loss, stack, CPU and background activity.
-- Measure compile resources on ESP32-C3 and Classic ESP32; runtime measurements are separate.
+- Measure compile resources per target/build profile; runtime measurements are separate.
 - Do not claim physical validation from CI.
-- OTA application binary only for normal firmware updates; do not substitute merged/full-flash images.
+- Normal OTA delivery uses an application image, not merged/full-flash images.
 
-## Initial status
-This is a source snapshot imported from CT-Modular, not a history-preserving migration. CT-Modular remains the legacy combined development archive. Review the current CI results before relying on the initial workflow.
+## Current status
+See `docs/STATUS.md`. Start each task from the actual current HEAD and status, not the historical import snapshot.
