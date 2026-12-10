@@ -67,6 +67,15 @@ Web action storage: CT mailbox 516 B + APPLICATION transfer copy 516 B = 1,032 B
 - В логах остались прежние предупреждения о deprecated `volatile ++`; такие же предупреждения есть в baseline. Ошибок компиляции/линковки в финальных runs нет.
 - `main` пока сохраняет прежнее состояние до отдельного review/merge PR; standalone fix подтверждён именно в рабочей ветке.
 
+## Исправления по дополнительному review
+
+- В публичный CT web API добавлен `commonWebAbortResponse()`. Реализация CT закрывает текущий `server.client()` через `stop()`. APPLICATION вызывает helper только после начала fixed-length ответа, если не удалось получить или проверить следующий chunk. Обычный `sendContent(nullptr, 0)` при таком отказе не вызывается, поэтому клиент видит незавершённый ответ вместо ложного успешного HTTP body.
+- Upload transport получил двухбайтовый `CommonAppFileUploadAbortLatch` (opaque context + pending flag). При отказе прямой отправки ABORT CT ставит cleanup в latch. `commonTakeApplicationFileUpload()` сначала отдаёт deferred ABORT, затем обычное mailbox событие; обработка выполняется тем же APPLICATION worker loop.
+- При отказе START, WRITE или FINISH CT пытается отправить ABORT. Отказ ABORT не теряет запрос на очистку: latch остаётся до следующего прохода существующего worker. При worker restart in-RAM latch сохраняется; после полного reboot APPLICATION удаляет фиксированные временные файлы и восстанавливает catalog backups.
+- Не добавлялись задачи, таймеры, очереди, постоянный polling или новые динамические буферы. CT остаётся единственным владельцем WebServer и TCP client; APPLICATION получает только публичный helper.
+
+CT native tests: PASS, run [48530848836](https://github.com/igor365days/CT/actions/runs/48530848836), head `b102f9628a78b5559c2ef542b4d28ae63eb436df`. Standalone CT firmware builds: PASS для ESP32-C3 и Classic ESP32 в том же run. Проверка интеграционной сборки с обновлённым ScalePrinter APPLICATION запускается после фиксации этого статуса; результаты и точные SHA будут указаны после завершения.
+
 ## Следующий шаг
 
 Review PR #2 и последующие физические испытания на обеих платах с текущим ScalePrinter сценарием. До отдельного решения пользователя PR не объединять.
