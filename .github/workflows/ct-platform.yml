@@ -9,7 +9,7 @@ on:
       - "scripts/check_standalone_ct.sh"
       - ".github/workflows/ct-platform.yml"
   pull_request:
-    branches: [main]
+    branches: [main, docs/ecosystem-operating-model]
   workflow_dispatch:
 
 permissions:
