@@ -6,6 +6,7 @@
 // APPLICATION lifecycle states shared by COMMON firmware and native tests.
 enum class ApplicationLifecycleState : uint8_t
 {
+    NOT_SELECTED,
     NOT_STARTED,
     STARTING,
     RUNNING,
@@ -29,6 +30,9 @@ inline bool commonIsValidApplicationTransition(
 
     switch (current)
     {
+        case ApplicationLifecycleState::NOT_SELECTED:
+            return false;
+
         case ApplicationLifecycleState::NOT_STARTED:
             return next == ApplicationLifecycleState::STARTING;
 
