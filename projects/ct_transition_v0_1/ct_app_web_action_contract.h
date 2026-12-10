@@ -8,6 +8,7 @@
 // COMMON; APPLICATION owns its format and validation.
 static const size_t COMMON_APP_WEB_ACTION_NAME_MAX = 23;
 static const size_t COMMON_APP_WEB_ACTION_PAYLOAD_MAX = 191;
+static const size_t COMMON_APP_WEB_ACTION_RESPONSE_CAPACITY = 516;
 
 enum class CommonApplicationWebActionState : uint8_t
 {
