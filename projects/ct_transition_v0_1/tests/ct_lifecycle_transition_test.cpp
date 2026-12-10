@@ -7,6 +7,7 @@
 static void testTransitionMatrix()
 {
     const ApplicationLifecycleState states[] = {
+        ApplicationLifecycleState::NOT_SELECTED,
         ApplicationLifecycleState::NOT_STARTED,
         ApplicationLifecycleState::STARTING,
         ApplicationLifecycleState::RUNNING,
@@ -15,18 +16,19 @@ static void testTransitionMatrix()
         ApplicationLifecycleState::STOPPED
     };
 
-    const bool expected[6][6] = {
-        { true,  true,  false, false, false, false },
-        { false, true,  true,  true,  true,  true  },
-        { false, false, true,  true,  true,  true  },
-        { false, true,  true,  true,  true,  true  },
-        { false, true,  false, false, true,  true  },
-        { false, true,  false, false, true,  true  }
+    const bool expected[7][7] = {
+        { true,  false, false, false, false, false, false },
+        { false, true,  true,  false, false, false, false },
+        { false, false, true,  true,  true,  true,  true  },
+        { false, false, false, true,  true,  true,  true  },
+        { false, false, true,  true,  true,  true,  true  },
+        { false, false, true,  false, false, true,  true  },
+        { false, false, true,  false, false, true,  true  }
     };
 
-    for (unsigned int current = 0; current < 6; ++current)
+    for (unsigned int current = 0; current < 7; ++current)
     {
-        for (unsigned int next = 0; next < 6; ++next)
+        for (unsigned int next = 0; next < 7; ++next)
         {
             assert(commonIsValidApplicationTransition(
                 states[current], states[next]) == expected[current][next]);
