@@ -1,103 +1,66 @@
-# CT — текущий статус
+# CT — current status
 
-Дата проверки: 2026-12-10. GitHub — источник состояния.
+Last verified: 2026-12-10. GitHub is the source of truth.
 
-## Репозиторий и ветки
+## Repository state
 
 - Repository: `igor365days/CT`
-- `main`: `223d6e2f97b923461b7d80bcf8d9c1a765f225bc` — не изменялась.
-- Рабочая ветка: `refactor/application-web-boundary`
-- Проверенный firmware source SHA: `3b748bd0f76477446e6c54437d8b8adc8fdcd07c`
-- PR #1 — [документация экосистемы](https://github.com/igor365days/CT/pull/1), открыт.
-- PR #2 — [граница CT ↔ APPLICATION и перенос web routes](https://github.com/igor365days/CT/pull/2), открыт; основан на ветке документационного PR #1.
-- Ни один PR не объединён; история `main` не переписывалась.
+- Branch: `main`
+- Current main: `81b2b4f203e3b133c16e5993de40a5acee93ce38`
+- PR #1 (ecosystem architecture documentation): merged.
+- PR #2 (CT / APPLICATION web boundary): merged.
+- Main was not rewritten.
 
-## Реализовано в рабочей ветке
+The current main includes the standalone CT composition and the generic CT / APPLICATION boundary. The standalone composition selects no concrete APPLICATION.
 
-- CT остаётся единственным владельцем WebServer, авторизации и проверки web session.
-- Добавлен статический hook `appRegisterWebRoutes()`; standalone binding реализует пустой hook.
-- APPLICATION регистрирует защищённые маршруты через CT API из `ct_app_web_routes.h`; реализация CT helpers вынесена в `ct_app_web_routes_impl.h`.
-- APPLICATION не получает WebServer object, upload object или внутреннее состояние CT.
-- Удалены из CT ScalePrinter-specific страницы, маршруты, обработчики каталога/шаблонов/предпросмотра/веса и upload semantics.
-- Upload transport оставлен универсальным: события START/WRITE/FINISH/ABORT и непрозрачный APPLICATION-owned `context`.
-- Web action оставлен bounded mailbox с непрозрачными для CT именем, payload, response type и response bytes.
-- CT standalone binding не содержит ScalePrinter symbols; текущий APPLICATION остаётся один, без dynamic registry, plugin manager или дополнительных задач.
-- Снимок веса и его синхронизация принадлежат ScalePrinter.
-- Протоколы весов, печати и проверенные последовательности обмена не менялись.
+## Standalone product
 
-## Проверки
+The primary firmware product of this repository is CT-only:
 
-Все обязательные CI проверки для точной пары исходников прошли:
+- CT system services and public APIs are compiled from `projects/ct_transition_v0_1/`.
+- `ct_application_binding.h` is the generic no-APPLICATION composition binding.
+- No ScalePrinter implementation is required by the standalone build.
+- The build stages the CT source and creates the generated `ct_build_info.h` in the build directory; generated build metadata is not maintained as application source in the repository.
 
-- CT native tests: PASS, run [48522058072](https://github.com/igor365days/CT/actions/runs/48522058072). Выполнены lifecycle, storage, web-action, file-upload, UART и TCP native tests.
-- Standalone CT firmware: PASS для ESP32-C3 и Classic ESP32, тот же run [48522058072](https://github.com/igor365days/CT/actions/runs/48522058072).
-- CT + ScalePrinter integration: PASS для ESP32-C3 и Classic ESP32, run [48522058146](https://github.com/igor365days/CT/actions/runs/48522058146).
-- ScalePrinter native tests: PASS, run [48521786132](https://github.com/igor365days/ScalePrinter/actions/runs/48521786132).
+The runtime currently supports one APPLICATION worker. A multi-application dispatcher is not implemented.
 
-Точная интеграционная пара, записанная в build logs:
+## CI verification on current main
 
-- CT: `3b748bd0f76477446e6c54437d8b8adc8fdcd07c`
-- ScalePrinter: `b47c25de20e856d3bb86a15aa4347b8325292f25`
+All three post-merge workflows completed successfully:
 
-Build profile: Espressif Arduino core `3.3.12`, `PartitionScheme=min_spiffs`, FQBN `esp32:esp32:esp32` и `esp32:esp32:esp32c3`.
+- [CT platform validation, run 48542191829](https://github.com/igor365days/CT/actions/runs/48542191829): native tests and standalone firmware compile for ESP32-C3 and Classic ESP32.
+- [CT + ScalePrinter integration, run 48542191848](https://github.com/igor365days/CT/actions/runs/48542191848): integration firmware compile for both targets.
+- [ScalePrinter native tests, run 48542207408](https://github.com/igor365days/ScalePrinter/actions/runs/48542207408): application native tests.
 
-## Flash и Static RAM
+Build profile for CT firmware jobs:
+- Espressif Arduino core: `3.3.12`
+- Partition: `min_spiffs`
+- ESP32-C3 FQBN: `esp32:esp32:esp32c3:PartitionScheme=min_spiffs`
+- Classic ESP32 FQBN: `esp32:esp32:esp32:PartitionScheme=min_spiffs`
 
-Сравнение с предыдущим успешным интеграционным baseline run `48314142958` (CT `b1cf8c0a3376c4670795b30e160a620c91dcdd30`, ScalePrinter `77ece39c3cc17b8fb741ca2b897f47242f0cc30d`). Target, core 3.3.12 и partition profile совпадают.
+The standalone workflow uploads target-specific firmware build directories as GitHub Actions artifacts. Artifact retention is 14 days.
 
-| Плата | Baseline Flash | Текущий Flash | Δ Flash | Baseline Global RAM | Текущий Global RAM | Δ RAM |
-|---|---:|---:|---:|---:|---:|---:|
-| Classic ESP32 | 1,252,064 B | 1,253,184 B | +1,120 B | 64,376 B | 64,208 B | −168 B |
-| ESP32-C3 | 1,351,061 B | 1,352,871 B | +1,810 B | 54,776 B | 54,600 B | −176 B |
+## Integration workflow transition
 
-Текущая standalone CT сборка:
+The integration workflow still exists in CT as a temporary compatibility/integration check. It checks out ScalePrinter externally, stages its application headers beside CT, and compiles the combined image. It is not part of the standalone CT firmware product.
 
-| Плата | Flash | Global RAM |
-|---|---:|---:|
-| Classic ESP32 | 1,134,576 B | 50,072 B |
-| ESP32-C3 | 1,221,071 B | 40,488 B |
+The intended next step is to establish CT as a versioned external dependency and move the integration firmware workflow to the ScalePrinter repository. Do not remove the CT-side integration check until the replacement workflow in ScalePrinter is implemented and verified.
 
-Web action storage: CT mailbox 516 B + APPLICATION transfer copy 516 B = 1,032 B вместо прежнего CT response buffer 1,200 B. Transfer copy статический, чтобы не занимать HTTP task stack. Indexed product/template records передаются частями до 512 B; template chunk reader использует существующий parser record, не добавляя второй record-sized buffer. Для шаблонной записи это означает повторный проход парсера на следующий chunk — ограниченный CPU/FS tradeoff ради экономии RAM. Новые tasks, timers и polling не добавлены.
+## Resource and verification limits
 
-## Ограничения и оставшиеся проверки
+Previously recorded build-size measurements are compile-time Flash and global RAM figures only; they are not runtime heap or stack measurements. This status update does not claim new resource measurements from the post-merge runs.
 
-- Flash и Global RAM — build-time показатели, не runtime Heap measurements.
-- Runtime free Heap, largest block, task stack high-water и CPU на устройстве не измерялись.
-- Физические испытания ESP32-C3/Classic, OTA, сетевых сценариев, весов и принтера не выполнялись; CI подтверждает компиляцию, а не работу на реальном оборудовании.
-- В логах остались прежние предупреждения о deprecated `volatile ++`; такие же предупреждения есть в baseline. Ошибок компиляции/линковки в финальных runs нет.
-- `main` пока сохраняет прежнее состояние до отдельного review/merge PR; standalone fix подтверждён именно в рабочей ветке.
+Not measured by CI:
+- runtime free heap, largest free block, task stack high-water marks, or CPU load;
+- physical behavior on ESP32-C3 or Classic ESP32;
+- Wi-Fi recovery, OTA, HTTP streaming, upload recovery, UART devices, scales, or printers on real hardware.
 
-## Исправления по дополнительному review
+A successful compile is not a physical test result.
 
-- В публичный CT web API добавлен `commonWebAbortResponse()`. Реализация CT закрывает текущий `server.client()` через `stop()`. APPLICATION вызывает helper только после начала fixed-length ответа, если не удалось получить или проверить следующий chunk. Обычный `sendContent(nullptr, 0)` при таком отказе не вызывается, поэтому клиент видит незавершённый ответ вместо ложного успешного HTTP body.
-- Upload transport получил двухбайтовый `CommonAppFileUploadAbortLatch` (opaque context + pending flag). При отказе прямой отправки ABORT CT ставит cleanup в latch. `commonTakeApplicationFileUpload()` сначала отдаёт deferred ABORT, затем обычное mailbox событие; обработка выполняется тем же APPLICATION worker loop.
-- При отказе START, WRITE или FINISH CT пытается отправить ABORT. Отказ ABORT не теряет запрос на очистку: latch остаётся до следующего прохода существующего worker. При worker restart in-RAM latch сохраняется; после полного reboot APPLICATION удаляет фиксированные временные файлы и восстанавливает catalog backups.
-- Не добавлялись задачи, таймеры, очереди, постоянный polling или новые динамические буферы. CT остаётся единственным владельцем WebServer и TCP client; APPLICATION получает только публичный helper.
+## Next steps
 
-CT native tests: PASS, run [48532606637](https://github.com/igor365days/CT/actions/runs/48532606637), CT head `5023b0244a0d7c9888756cf7c501a8723c233b82`. Standalone CT builds: PASS для ESP32-C3 и Classic ESP32 в том же run.
-
-ScalePrinter native tests: PASS, run [48532480436](https://github.com/igor365days/ScalePrinter/actions/runs/48532480436), source head `10db896dd829f97c525b005c94d898b75b9c58b1`; повторная проверка на documentation head также PASS, run [48532915525](https://github.com/igor365days/ScalePrinter/actions/runs/48532915525).
-
-Интеграционная сборка точной пары CT `b102f9628a78b5559c2ef542b4d28ae63eb436df` + ScalePrinter `10db896dd829f97c525b005c94d898b75b9c58b1`: PASS для обеих плат, run [48532606660](https://github.com/igor365days/CT/actions/runs/48532606660).
-
-Сборочный профиль: Espressif Arduino core 3.3.12, partition `min_spiffs`. Flash и Global RAM — результаты компиляции, не runtime heap.
-
-| Target | Standalone CT Flash | Standalone CT Global RAM | CT + ScalePrinter Flash | CT + ScalePrinter Global RAM |
-|---|---:|---:|---:|---:|
-| ESP32-C3 | 1,221,091 B | 40,488 B | 1,353,457 B | 54,608 B |
-| Classic ESP32 | 1,134,584 B | 50,072 B | 1,253,736 B | 64,208 B |
-
-Сравнение интеграционной сборки с предыдущей проверенной парой (run `48522897801`, CT `3324ea029a7a17a5c20e4453d17f5210866736e6`, ScalePrinter `8c33ec589015530755bfcfcb3e743a180154a2c1`):
-
-| Target | Baseline Flash | Current Flash | Δ Flash | Baseline Global RAM | Current Global RAM | Δ Global RAM |
-|---|---:|---:|---:|---:|---:|---:|
-| ESP32-C3 | 1,352,871 B | 1,353,457 B | +586 B | 54,600 B | 54,608 B | +8 B |
-| Classic ESP32 | 1,253,184 B | 1,253,736 B | +552 B | 64,208 B | 64,208 B | 0 B |
-
-Ресурсная оценка: deferred-abort latch занимает 2 байта статической памяти; новых задач, очередей, динамических буферов и фонового polling нет. APPLICATION startup использует локальный upload descriptor (около 84 байт на 32-битной ESP32 ABI) на стеке только во время recovery. Общий Global RAM прирост интеграционной прошивки относительно baseline — 8 байт на C3 и 0 байт на Classic. Runtime free heap, largest block, stack high-water и CPU не измерялись.
-
-Компилятор по-прежнему сообщает deprecated-volatile-increment warnings в существующих участках CT и ScalePrinter parser; сборки завершаются успешно. Новых runtime-измерений или физического подтверждения эти CI-проверки не дают.
-
-## Следующий шаг
-
-Review PR #2 и последующие физические испытания на обеих платах с текущим ScalePrinter сценарием. До отдельного решения пользователя PR не объединять.
+1. Review and merge the standalone CT baseline changes only after their CI passes.
+2. Prepare and validate the first CT release/tag from a reviewed main revision.
+3. Move integration firmware compilation into ScalePrinter using a pinned CT tag/SHA.
+4. Remove the temporary CT-side integration workflow only after the ScalePrinter workflow passes for both targets.
+5. Perform and record physical tests separately.
