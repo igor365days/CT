@@ -2268,7 +2268,7 @@ void appRegisterWebRoutes();
 bool appHandleWebAction(const char* action, const char* payload, size_t payloadLength,
                         uint8_t* response, size_t responseCapacity,
                         size_t& responseLength, uint8_t& responseType);
-bool appHandleFileUpload(const CommonAppFileUploadRequest& request);
+bool appHandleFileUpload(const CommonAppFileUploadRequest& request, uint8_t& errorCode);
 
 enum class CommonWebMethod : uint8_t { GET, POST, PUT, DELETE, ANY };
 bool commonWebRegisterRoute(const char* path, CommonWebMethod method, void (*handler)());
