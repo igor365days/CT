@@ -1,65 +1,56 @@
 # CT — current status
 
-Last verified: 2026-12-10. GitHub is the source of truth.
+Last updated: 2026-12-10. GitHub is the source of truth.
 
-## Repository state
+## Repository and product
 
 - Repository: `igor365days/CT`
-- Branch: `main`
-- Current main: `81b2b4f203e3b133c16e5993de40a5acee93ce38`
+- Primary branch: `main`
 - PR #1 (ecosystem architecture documentation): merged.
 - PR #2 (CT / APPLICATION web boundary): merged.
-- Main was not rewritten.
+- PR #3 (standalone CT platform baseline): validation and review tracked in [the pull request](https://github.com/igor365days/CT/pull/3).
 
-The current main includes the standalone CT composition and the generic CT / APPLICATION boundary. The standalone composition selects no concrete APPLICATION.
+The repository's primary firmware product is standalone CT. It does not include a concrete APPLICATION and does not require ScalePrinter sources.
 
-## Standalone product
+## Platform boundary
 
-The primary firmware product of this repository is CT-only:
+- Hardware is the concrete ESP32 target and its physical resources.
+- CT (COMMON) owns controller lifecycle, configuration and storage, networking, HTTP server and authentication, transport services, OTA, diagnostics, and public APPLICATION APIs.
+- APPLICATION owns product-specific behavior in its own repository and uses CT through the public API.
 
-- CT system services and public APIs are compiled from `projects/ct_transition_v0_1/`.
-- `ct_application_binding.h` is the generic no-APPLICATION composition binding.
-- No ScalePrinter implementation is required by the standalone build.
-- The source tree includes a local fallback `ct_build_info.h`; CI overwrites the staged copy with the build revision, branch, run number, and CT build stage.
+The current runtime composition supports one APPLICATION worker. A multi-application dispatcher is not implemented.
 
-The runtime currently supports one APPLICATION worker. A multi-application dispatcher is not implemented.
+## Standalone firmware
 
-## CI verification on current main
+- Source: `projects/ct_transition_v0_1/`
+- Generic no-APPLICATION binding: `ct_application_binding.h`
+- Boundary regression check: `scripts/check_standalone_ct.sh`
+- Supported targets: ESP32-C3 and Classic ESP32.
+- Build profile: Espressif Arduino core `3.3.12`, partition `min_spiffs`.
+- CI builds each target independently and uploads target-specific artifacts with 14-day retention.
 
-All three post-merge workflows completed successfully:
-
-- [CT platform validation, run 48542191829](https://github.com/igor365days/CT/actions/runs/48542191829): native tests and standalone firmware compile for ESP32-C3 and Classic ESP32.
-- [CT + ScalePrinter integration, run 48542191848](https://github.com/igor365days/CT/actions/runs/48542191848): integration firmware compile for both targets.
-- [ScalePrinter native tests, run 48542207408](https://github.com/igor365days/ScalePrinter/actions/runs/48542207408): application native tests.
-
-Build profile for CT firmware jobs:
-- Espressif Arduino core: `3.3.12`
-- Partition: `min_spiffs`
-- ESP32-C3 FQBN: `esp32:esp32:esp32c3:PartitionScheme=min_spiffs`
-- Classic ESP32 FQBN: `esp32:esp32:esp32:PartitionScheme=min_spiffs`
-
-The standalone workflow uploads target-specific firmware build directories as GitHub Actions artifacts. Artifact retention is 14 days.
+The source-boundary script checks firmware headers and sketch files for known ScalePrinter-specific identifiers. It is a targeted regression guard, not a formal proof that all possible application-specific logic is absent.
 
 ## Integration workflow transition
 
-The integration workflow still exists in CT as a temporary compatibility/integration check. It checks out ScalePrinter externally, stages its application headers beside CT, and compiles the combined image. It is not part of the standalone CT firmware product.
+The CT repository temporarily retains a compatibility workflow that checks out ScalePrinter externally and compiles a combined image. This workflow is not part of the standalone CT product.
 
-The intended next step is to establish CT as a versioned external dependency and move the integration firmware workflow to the ScalePrinter repository. Do not remove the CT-side integration check until the replacement workflow in ScalePrinter is implemented and verified.
+The intended next step is to make CT a versioned external dependency and move integration firmware compilation into ScalePrinter using a pinned CT tag or commit. Do not remove the CT-side integration workflow until the replacement in ScalePrinter passes for both targets.
 
 ## Resource and verification limits
 
-Previously recorded build-size measurements are compile-time Flash and global RAM figures only; they are not runtime heap or stack measurements. This status update does not claim new resource measurements from the post-merge runs.
+CI results establish native test and compile outcomes for the recorded toolchain and targets. They do not establish physical hardware behavior.
 
 Not measured by CI:
 - runtime free heap, largest free block, task stack high-water marks, or CPU load;
 - physical behavior on ESP32-C3 or Classic ESP32;
 - Wi-Fi recovery, OTA, HTTP streaming, upload recovery, UART devices, scales, or printers on real hardware.
 
-A successful compile is not a physical test result.
+Previously recorded Flash and global RAM figures are compile-time measurements only, not runtime heap or stack measurements. No new resource measurements are claimed by this status update.
 
 ## Next steps
 
-1. Review and merge the standalone CT baseline changes only after their CI passes.
+1. Complete review and merge of the standalone CT baseline.
 2. Prepare and validate the first CT release/tag from a reviewed main revision.
 3. Move integration firmware compilation into ScalePrinter using a pinned CT tag/SHA.
 4. Remove the temporary CT-side integration workflow only after the ScalePrinter workflow passes for both targets.
