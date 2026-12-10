@@ -90,20 +90,20 @@ jobs:
           set -euo pipefail
           C3="release/CT-${{ steps.version.outputs.version }}-ESP32-C3.bin"
           CLASSIC="release/CT-${{ steps.version.outputs.version }}-Classic-ESP32.bin"
-          jq -n \\
-            --arg version "${{ steps.version.outputs.version }}" \\
-            --arg tag "${GITHUB_REF_NAME}" \\
-            --arg commit "$(git rev-parse HEAD)" \\
-            --arg repository "${GITHUB_REPOSITORY}" \\
-            --arg workflow "${GITHUB_WORKFLOW}" \\
-            --arg run_id "${GITHUB_RUN_ID}" \\
-            --arg run_url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \\
-            --arg arduino_core "esp32:esp32@3.3.12" \\
-            --arg partition "min_spiffs" \\
-            --argjson c3_size "$(stat -c %s "$C3")" \\
-            --arg c3_sha256 "$(sha256sum "$C3" | cut -d ' ' -f 1)" \\
-            --argjson classic_size "$(stat -c %s "$CLASSIC")" \\
-            --arg classic_sha256 "$(sha256sum "$CLASSIC" | cut -d ' ' -f 1)" \\
+          jq -n \
+            --arg version "${{ steps.version.outputs.version }}" \
+            --arg tag "${GITHUB_REF_NAME}" \
+            --arg commit "$(git rev-parse HEAD)" \
+            --arg repository "${GITHUB_REPOSITORY}" \
+            --arg workflow "${GITHUB_WORKFLOW}" \
+            --arg run_id "${GITHUB_RUN_ID}" \
+            --arg run_url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --arg arduino_core "esp32:esp32@3.3.12" \
+            --arg partition "min_spiffs" \
+            --argjson c3_size "$(stat -c %s "$C3")" \
+            --arg c3_sha256 "$(sha256sum "$C3" | cut -d ' ' -f 1)" \
+            --argjson classic_size "$(stat -c %s "$CLASSIC")" \
+            --arg classic_sha256 "$(sha256sum "$CLASSIC" | cut -d ' ' -f 1)" \
             '{
               version:$version, tag:$tag, source:{repository:$repository, commit:$commit},
               build:{workflow:$workflow, run_id:$run_id, run_url:$run_url, arduino_core:$arduino_core, partition:$partition},
