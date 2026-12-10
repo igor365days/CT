@@ -9,8 +9,9 @@ Last updated: 2026-12-10. GitHub is the source of truth.
 - PR #1 (ecosystem architecture documentation): merged.
 - PR #2 (CT / APPLICATION web boundary): merged.
 - PR #3 (standalone CT platform baseline): merged as `714647c43c1a9ede7d56c77e28bc8095577f4c03`.
+- PR #4 (standalone CT release pipeline): merged as `0e95d6bdb0140da6712e95dbabd75f0ddfac1c10`.
 
-The repository's primary firmware product is standalone CT. It does not include a concrete APPLICATION and does not require any APPLICATION sources.
+The primary firmware product is standalone CT. It does not include a concrete APPLICATION and does not require APPLICATION sources.
 
 ## Platform boundary
 
@@ -27,36 +28,43 @@ The current runtime composition supports one APPLICATION worker. A multi-applica
 - Boundary regression check: `scripts/check_standalone_ct.sh`
 - Supported targets: ESP32-C3 and Classic ESP32.
 - Build profile: Espressif Arduino core `3.3.12`, partition `min_spiffs`.
-- CI builds each target independently and uploads target-specific artifacts with 14-day retention.
 
-The source-boundary script checks firmware headers and sketch files for known application-specific identifiers. It is a targeted regression guard, not a formal proof that all possible application-specific logic is absent.
+## Release policy
 
-## CT release process
+The governing rules are in [RELEASING.md](RELEASING.md).
 
-The release process is defined in [RELEASING.md](RELEASING.md). The tag-triggered `CT release` workflow builds and publishes standalone CT firmware for both supported targets, along with build metadata and SHA-256 checksums.
+- Versioning: Semantic Versioning `MAJOR.MINOR.PATCH`, shared by all supported targets.
+- Development builds are identified by commit SHA and CI run, not by stable version tags.
+- RC versions use SemVer prerelease identifiers (for example `v1.0.0-rc.1`); the current stable release workflow does not publish RCs.
+- Stable release tags are immutable and are created only on an approved commit after mandatory CI passes for both targets.
+- **Physical hardware tests are separate from the stable release gate.** A successful CI run is sufficient for the release gate; physical testing can be recorded independently before or after publication.
+- Never describe a release as hardware-validated without separate successful hardware-test evidence.
 
-The first stable version is planned as `v1.0.0`. No version tag or GitHub Release is created by this change. A release is created only after the release workflow is merged and a maintainer deliberately tags the reviewed CT commit.
+## CI and verification limits
 
-## Temporary integration compatibility check
+Mandatory stable-release CI:
+- native CT contract tests;
+- standalone source-boundary check;
+- standalone ESP32-C3 firmware compile;
+- standalone Classic ESP32 firmware compile;
+- build metadata and SHA-256 generation;
+- verification that the four release assets are published and checksums match.
 
-The CT repository still contains a temporary integration workflow that compiles CT with an external APPLICATION. This is a compatibility check, not part of the CT product or CT release. It will be retired only after the corresponding generic integration workflow in the APPLICATION repository is implemented and passes for both targets.
+CI does not establish physical hardware behavior or runtime heap/stack margins. Physical Wi-Fi recovery, WebServer/authentication, storage recovery, OTA behavior, peripherals, runtime Heap/Stack and CPU tests remain separately tracked.
 
-## Resource and verification limits
+Previously recorded Flash/global RAM figures are compile-time measurements only. No runtime resource measurements are claimed here.
 
-CI results establish native test and compile outcomes for the recorded toolchain and targets. They do not establish physical hardware behavior.
+## Release state
 
-Not measured by CI:
-- runtime free heap, largest free block, task stack high-water marks, or CPU load;
-- physical behavior on ESP32-C3 or Classic ESP32;
-- Wi-Fi recovery, OTA, HTTP streaming, upload recovery, UART devices, or attached peripherals on real hardware.
-
-Previously recorded Flash and global RAM figures are compile-time measurements only, not runtime heap or stack measurements. No new resource measurements are claimed by this status update.
+- First intended stable version: `v1.0.0`.
+- GitHub Release and stable tag: not yet verified as published.
+- Physical hardware validation: separate activity; status must be recorded per target and must not block stable publication.
 
 ## Next steps
 
-1. Review and merge the CT release workflow and documentation.
-2. Create tag `v1.0.0` on the approved CT commit to trigger the first release.
-3. Verify all four persistent release assets and their checksums.
-4. Move generic CT + APPLICATION integration firmware compilation into the relevant APPLICATION repository using a pinned CT tag/SHA.
-5. Retire the temporary CT-side integration workflow only after the replacement passes for both targets.
-6. Perform and record physical tests separately.
+1. Merge the approved release-policy update.
+2. Verify current main HEAD and mandatory CI on the exact intended release commit.
+3. Create the stable tag only after the CI gate passes.
+4. Verify the four release assets and SHA-256 values.
+5. Track physical hardware tests separately for ESP32-C3 and Classic ESP32.
+6. Move generic CT + APPLICATION integration firmware compilation into the relevant APPLICATION repository using a pinned CT tag/SHA; retire the temporary CT-side integration workflow only after the replacement passes.
