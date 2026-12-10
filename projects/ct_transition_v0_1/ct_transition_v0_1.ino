@@ -1889,7 +1889,8 @@ static void submitCommonApplicationUploadEvent(CommonAppFileUploadEvent event,
         }
         memcpy(request.filename, filename, filenameLength + 1);
     }
-    if (!commonSubmitApplicationFileUpload(request)) {
+    if (!commonSubmitApplicationFileUpload(request) &&
+        event != CommonAppFileUploadEvent::ABORT) {
         applicationFileUploadHttpError = true;
         applicationFileUploadErrorStage =
             static_cast<uint8_t>(30 + applicationFileUploadSubmitError);
@@ -1899,6 +1900,10 @@ static void submitCommonApplicationUploadEvent(CommonAppFileUploadEvent event,
 static void handleCommonApplicationUploadData(uint8_t applicationContext)
 {
     HTTPUpload& upload = server.upload();
+    if (upload.status != UPLOAD_FILE_START &&
+        applicationFileUploadHttpError && applicationFileUploadErrorStage == 1)
+        return;
+
     if (upload.status == UPLOAD_FILE_START)
     {
         applicationFileUploadHttpError = false;
