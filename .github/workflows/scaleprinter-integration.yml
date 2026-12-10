@@ -3,11 +3,18 @@ name: CT + ScalePrinter integration
 on:
   workflow_dispatch:
     inputs:
+      ct_ref:
+        description: "CT branch, tag or exact commit SHA"
+        required: true
+        default: "main"
+        type: string
       scaleprinter_ref:
         description: "ScalePrinter branch, tag or exact commit SHA"
         required: true
         default: "main"
         type: string
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
     paths:
@@ -31,11 +38,13 @@ jobs:
     steps:
       - name: Check out CT platform
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ct_ref || github.event.pull_request.head.sha || github.sha }}
       - name: Check out ScalePrinter APPLICATION
         uses: actions/checkout@v4
         with:
           repository: igor365days/ScalePrinter
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.scaleprinter_ref || 'main' }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.scaleprinter_ref || (github.event_name == 'pull_request' && github.head_ref) || 'main' }}
           path: external/ScalePrinter
       - name: Record exact source revisions
         run: |
@@ -61,9 +70,10 @@ jobs:
           for file in "$APP"/*.h; do
             [ "$(basename "$file")" = "ct_application_binding.h" ] || cp "$file" "$DEST/"
           done
+          CT_SHA="$(git rev-parse HEAD)"
           cat > "$DEST/ct_build_info.h" <<EOF
           #pragma once
-          #define CT_BUILD_COMMIT "${GITHUB_SHA:0:7}"
+          #define CT_BUILD_COMMIT "${CT_SHA:0:7}"
           #define CT_BUILD_BRANCH "${GITHUB_REF_NAME}"
           #define CT_BUILD_RUN "#${GITHUB_RUN_NUMBER}"
           #define CT_BUILD_STAGE "ct-scaleprinter"
