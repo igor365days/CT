@@ -6,9 +6,10 @@ on:
     paths:
       - "projects/ct_transition_v0_1/**"
       - "tests/native/**"
+      - "scripts/check_standalone_ct.sh"
       - ".github/workflows/ct-platform.yml"
   pull_request:
-    branches: [main, docs/ecosystem-operating-model]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -19,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Native COMMON tests
+      - name: Native CT tests
         run: |
           set -euo pipefail
           g++ -std=c++11 -Wall -Wextra -Werror projects/ct_transition_v0_1/tests/ct_lifecycle_transition_test.cpp -o /tmp/ct-lifecycle
@@ -42,6 +43,8 @@ jobs:
             fqbn: esp32:esp32:esp32:PartitionScheme=min_spiffs
     steps:
       - uses: actions/checkout@v4
+      - name: Check standalone CT boundary
+        run: sh scripts/check_standalone_ct.sh
       - uses: arduino/setup-arduino-cli@v2
       - name: Install Espressif core
         run: |
