@@ -4443,7 +4443,7 @@ void handleCommonStatus()
     html += "<div><b>Ветка исходников:</b> "; html += CT_BUILD_BRANCH; html += "</div>";
     html += "<div><b>Коммит:</b> "; html += CT_BUILD_COMMIT; html += "</div>";
     html += "<div><b>CI Build:</b> "; html += CT_BUILD_RUN; html += "</div>";
-    html += "<div><b>Приложение:</b> "; html += "ScalePrinter v0.1.0-dev"; html += "</div>";
+    html += "<div><b>Приложение:</b> "; html += "не выбрано"; html += "</div>";
     html += "</div></div>";
 
     html += "<div class='info'><b>Использование памяти — снимок на момент открытия страницы</b>";
