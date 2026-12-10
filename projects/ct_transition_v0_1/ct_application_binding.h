@@ -25,7 +25,6 @@ inline bool appHandleWebAction(const char*, const char*, size_t,
 inline void appRegisterWebRoutes() {}
 
 inline void appWebPage();
-inline void appCatalogPage(bool) { appWebPage(); }
 
 inline void appWebPage()
 {
