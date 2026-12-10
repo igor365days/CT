@@ -26,7 +26,7 @@ struct CommonAppFileUploadRequest
     const uint8_t* data;
     size_t length;
     size_t totalSize;
-    uint8_t catalogKind; // 0=asset, 1=products catalog, 2=templates catalog
+    uint8_t context; // Opaque APPLICATION-owned route context; CT never interprets it.
     char filename[COMMON_APP_FILE_UPLOAD_FILENAME_MAX + 1];
 };
 
@@ -57,13 +57,11 @@ inline bool commonAppFileUploadRequestValid(
         case CommonAppFileUploadEvent::START:
             return commonAppFileUploadFilenameValid(request.filename) &&
                    request.length == 0 && request.data == nullptr &&
-                   request.totalSize <= COMMON_APP_FILE_UPLOAD_TOTAL_MAX &&
-                   request.catalogKind <= 2;
+                   request.totalSize <= COMMON_APP_FILE_UPLOAD_TOTAL_MAX;
         case CommonAppFileUploadEvent::WRITE:
             return request.data != nullptr && request.length > 0 &&
                    request.length <= COMMON_APP_FILE_UPLOAD_CHUNK_MAX &&
-                   request.totalSize == 0 && request.catalogKind == 0 &&
-                   request.filename[0] == '\0';
+                   request.totalSize == 0 && request.filename[0] == '\0';
         case CommonAppFileUploadEvent::FINISH:
         case CommonAppFileUploadEvent::ABORT:
             return request.data == nullptr && request.length == 0 &&
