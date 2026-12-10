@@ -11,13 +11,15 @@ int main()
     assert(commonAppFileUploadRequestValid(request));
     request.totalSize = 0;
     assert(commonAppFileUploadRequestValid(request));
-    request.catalogKind = 1;
+    // APPLICATION context is opaque to CT and must not constrain the transport.
+    request.context = 0;
     assert(commonAppFileUploadRequestValid(request));
-    request.catalogKind = 2;
+    request.context = 1;
     assert(commonAppFileUploadRequestValid(request));
-    request.catalogKind = 3;
-    assert(!commonAppFileUploadRequestValid(request));
-    request.catalogKind = 0;
+    request.context = 2;
+    assert(commonAppFileUploadRequestValid(request));
+    request.context = 255;
+    assert(commonAppFileUploadRequestValid(request));
 
     strcpy(request.filename, ".");
     assert(!commonAppFileUploadRequestValid(request));
@@ -40,6 +42,7 @@ int main()
     request.event = CommonAppFileUploadEvent::WRITE;
     request.data = bytes;
     request.length = sizeof(bytes);
+    request.context = 173;
     assert(commonAppFileUploadRequestValid(request));
     request.length++;
     assert(!commonAppFileUploadRequestValid(request));
