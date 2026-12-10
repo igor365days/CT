@@ -8,10 +8,10 @@
 
 ## Ecosystem model
 1. Hardware platform: ESP32 controller and its physical resources.
-2. COMMON: shared software level; CT is the platform / controller operating-system layer within COMMON.
+2. CT (COMMON): one shared controller platform / controller operating-system layer. COMMON and CT are the same entity, not separate layers or products.
 3. APPLICATION: application layer (ScalePrinter, ScaleServer, TesterRS, etc.).
 
-CT owns lifecycle/runtime, hardware resource ownership, network, one HTTP server, storage services, authentication, diagnostics, OTA, hardware/build profiles and public APIs. It must not contain application business logic.
+CT owns lifecycle/runtime, hardware resource ownership, network, HTTP server, storage services, authentication, diagnostics, OTA, hardware/build profiles and public APIs. It must not contain application business logic.
 
 ## Application composition
 Current implementation has one APPLICATION worker and current firmware composition selects one primary APPLICATION. Multiple applications on one controller remain a possible future extension, not a currently implemented feature. Do not build a scheduler prematurely; do not encode unnecessary permanent constraints that prevent a future extension.
