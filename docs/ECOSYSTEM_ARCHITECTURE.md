@@ -43,7 +43,7 @@ APPLICATION получает только callbacks и ограниченные 
 
 Маршруты, HTML, обработчики и предметные контракты принадлежат APPLICATION. CT не содержит названий страниц, типов каталогов, весовых данных или других семантик ScalePrinter.
 
-Обмен web action — универсальный bounded mailbox: имя, payload, статус и ограниченный response buffer непрозрачны для CT. Multipart upload — универсальный поток событий START/WRITE/FINISH/ABORT; context является непрозрачным APPLICATION-owned значением и не интерпретируется CT. Динамический registry, таблица маршрутов и multi-application dispatcher не используются.
+Обмен web action — универсальный bounded mailbox: имя, payload, статус и ограниченный response buffer непрозрачны для CT. Multipart upload — универсальный поток событий START/WRITE/FINISH/ABORT; context является непрозрачным APPLICATION-owned значением и не интерпретируется CT. Значения context объявляет само APPLICATION (например, контексты загрузки каталога продуктов и шаблонов в ScalePrinter). Динамический registry, таблица маршрутов и multi-application dispatcher не используются.
 
 ## Контракт APPLICATION
 
