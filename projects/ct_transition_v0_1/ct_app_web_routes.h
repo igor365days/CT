@@ -11,7 +11,6 @@ bool commonWebRegisterRoute(const char* path, CommonWebMethod method, void (*han
 bool commonWebRegisterUploadRoute(const char* path, uint8_t applicationContext);
 bool commonWebHasArg(const char* name);
 String commonWebArg(const char* name);
-String commonWebUri();
 void commonWebSend(int status, const char* contentType, const char* body);
 void commonWebSendHeader(const char* name, const char* value);
 void commonWebSetContentLength(size_t length);
