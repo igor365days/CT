@@ -1,55 +1,47 @@
-# CT — Controller Ecosystem Platform
+# CT — Controller Platform
 
-Универсальная программная платформа экосистемы контроллеров ESP32.
+CT (COMMON) is the shared firmware platform for ESP32 controllers. This repository develops, tests and builds CT itself. The standalone firmware produced here does not include an APPLICATION.
 
-## Архитектура экосистемы
+## Platform boundary
 
-1. **Аппаратная платформа** — конкретный контроллер ESP32 и его аппаратные ресурсы.
-2. **CT (COMMON)** — единая общая программная платформа контроллера, условная операционная система экосистемы.
-3. **APPLICATION** — прикладные приложения: ScalePrinter, ScaleServer, TesterRS и другие.
+The ecosystem has three layers:
 
-COMMON и CT — не отдельные сущности: COMMON является обозначением общей платформы CT. Этот репозиторий содержит её реализацию. Прикладная логика весов, принтера, товаров и этикеток в CT не входит.
+1. **Hardware** — a concrete ESP32 target and its physical resources.
+2. **CT (COMMON)** — controller lifecycle, configuration and storage, networking, HTTP server and authentication, transport services, OTA, diagnostics, and public APPLICATION APIs.
+3. **APPLICATION** — product-specific behavior developed in a separate repository.
 
-## Назначение CT (COMMON)
+CT owns the system resources exposed by its public API. APPLICATION code must not bypass that API or directly control CT-owned resources.
 
-- lifecycle и управление APPLICATION worker;
-- идентификация контроллера и build identity;
-- Wi-Fi и сетевые механизмы;
-- единый HTTP server и общие системные интерфейсы;
-- UART/TCP и другие общие аппаратные/транспортные сервисы;
-- системное хранилище и публичные API для APPLICATION;
-- OTA, диагностика и системное обслуживание;
-- аппаратные профили и общие тесты.
+The current runtime composition has one APPLICATION worker. Multi-application dispatch is not implemented and is not part of this baseline.
 
-## Сборка и приложения
+## Standalone CT firmware
 
-Текущая реализация и CI-композиция рассчитаны на одно выбранное основное APPLICATION в firmware image:
+The standalone composition uses `projects/ct_transition_v0_1/ct_application_binding.h`. It provides the generic lifecycle and callback contract with no concrete APPLICATION selected. CT remains operational; application callbacks are inert and the web page identifies that no application is selected.
 
-`CT (COMMON) + выбранное APPLICATION + HARDWARE PROFILE + BUILD PROFILE`
+Supported build targets:
 
-Это описание текущей реализации, а не запрет на будущее использование нескольких приложений на одном контроллере. Многоприложенческий runtime пока не считается реализованным.
+| Target | Arduino FQBN | Partition |
+|---|---|---|
+| ESP32-C3 | `esp32:esp32:esp32c3` | `min_spiffs` |
+| Classic ESP32 | `esp32:esp32:esp32` | `min_spiffs` |
 
-CT не зависит от конкретного APPLICATION. Приложение использует только публичные API CT.
+Build profile in CI: Espressif Arduino core `3.3.12`.
 
-## Исходная точка переноса
+The `CT platform validation` workflow runs native tests, checks the standalone source boundary, compiles both firmware targets, and uploads a separate build artifact for each target. Artifacts are retained for 14 days.
 
-Первоначальный снимок перенесён из:
-- Repository: `igor365days/CT-Modular`
-- Branch: `feature/print-full-product-text-from-9d48cc`
-- Source commit: `1cc6022d222b39d77e9a84d1255b3139522e1034`
+## Repository layout
 
-Это снимок исходников, а не перенос истории Git. История и исходные ветки остались в CT-Modular; новые изменения выполняются в CT.
+- `projects/ct_transition_v0_1/` — CT firmware source and standalone binding.
+- `tests/native/` — native tests for CT contracts and services.
+- `scripts/check_standalone_ct.sh` — guard against application-specific implementation leaking into CT firmware.
+- `docs/` — architecture, operating rules, and current verification status.
 
-## Структура
+## Engineering constraints
 
-- `projects/ct_transition_v0_1/` — реализация платформы CT/COMMON.
-- `tests/native/` — тесты общих сервисов и контрактов.
-- `docs/` — архитектура, статус, ресурсные ограничения и правила разработки.
+Keep Flash, static RAM, heap, stack, CPU, and persistent writes bounded. Do not add tasks, timers, polling, dynamic buffers, or dependencies without a concrete platform requirement. Preserve the CT / APPLICATION boundary and public API compatibility.
 
-## Инженерные правила
+CI proves native test and compile results for the recorded toolchain and targets. It does not prove physical hardware behavior. Runtime heap/stack measurements and physical tests must be recorded separately.
 
-Минимальное обоснованное потребление Flash, Static RAM, Heap, Stack и CPU. Не добавлять фоновые задачи, опросы, динамические буферы и библиотеки без необходимости. Проверять native tests и сборки целевых плат. CI не заменяет физическую проверку оборудования.
+## Current state
 
-## Актуальное состояние
-
-См. [docs/STATUS.md](docs/STATUS.md). Не считать наличие CI подтверждением готовности всех функций.
+See [docs/STATUS.md](docs/STATUS.md) for the current main revision, CI runs, build profile, and remaining limitations.

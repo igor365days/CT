@@ -15,5 +15,5 @@
 #endif
 
 #ifndef CT_BUILD_STAGE
-  #define CT_BUILD_STAGE "UART raw receive"
+  #define CT_BUILD_STAGE "standalone CT"
 #endif

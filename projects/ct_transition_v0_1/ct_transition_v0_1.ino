@@ -6,31 +6,21 @@
 // ============================================================
 
 // ============================================================
-// ESP32 CONTROLLER PLATFORM
+// CT — ESP32 CONTROLLER PLATFORM
 // COMMON v0.42 WIFI - TECHNICAL STABILIZATION
-// APPLICATION: ScalePrinter v0.1.0-dev (UART bring-up)
 //
-// Target boards: ESP32-C3 and classic ESP32 DevKit 30-pin
-// Arduino IDE 2.3.10
+// Supported targets: ESP32-C3 and Classic ESP32
+// Arduino IDE 2.3.10 / Espressif Arduino core 3.3.12
 //
-// COMMON:
-// - Device ID
-// - Serial Number
-// - Device Name
-// - Controller Type
-// - Wi-Fi
-// - Wi-Fi scan
-// - DHCP / Static IP
-// - Setup AP
-// - Recovery AP
-// - COMMON NVS
-// - Web Server
-// - Web authentication
-// - Service authentication
-// - Service / Reset
+// CT platform services:
+// - Controller identity and configuration
+// - Wi-Fi, DHCP / Static IP, setup and recovery AP
+// - Persistent storage
+// - HTTP server and authentication
+// - UART / TCP transport services
+// - OTA, diagnostics and system maintenance
 //
-// APPLICATION:
-// - device-specific functionality
+// This firmware composition does not select a concrete APPLICATION.
 // ============================================================
 
 
@@ -4453,7 +4443,7 @@ void handleCommonStatus()
     html += "<div><b>Ветка исходников:</b> "; html += CT_BUILD_BRANCH; html += "</div>";
     html += "<div><b>Коммит:</b> "; html += CT_BUILD_COMMIT; html += "</div>";
     html += "<div><b>CI Build:</b> "; html += CT_BUILD_RUN; html += "</div>";
-    html += "<div><b>Приложение:</b> "; html += "ScalePrinter v0.1.0-dev"; html += "</div>";
+    html += "<div><b>Приложение:</b> "; html += "не выбрано"; html += "</div>";
     html += "</div></div>";
 
     html += "<div class='info'><b>Использование памяти — снимок на момент открытия страницы</b>";

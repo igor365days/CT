@@ -23,9 +23,9 @@ inline bool commonAppFileEnsureMounted()
     if (commonAppFileMounted) return true;
     if (commonAppFileMountAttempted) return false;
     commonAppFileMountAttempted = true;
-    // Match the proven ScalePrinter initialization contract: mount the
-    // application filesystem before network services become available.
-    // The legacy application used begin(true), formatting only when mount fails.
+    // Mount the application filesystem before network services become available.
+    // Formatting is enabled only on mount failure, matching the established
+    // filesystem recovery policy.
     commonAppFileMounted = LittleFS.begin(true);
     return commonAppFileMounted;
 }
