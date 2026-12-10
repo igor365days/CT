@@ -44,7 +44,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: igor365days/ScalePrinter
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.scaleprinter_ref || (github.event_name == 'pull_request' && github.head_ref) || 'main' }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.scaleprinter_ref || 'main' }}
           path: external/ScalePrinter
       - name: Record exact source revisions
         run: |
