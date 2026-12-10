@@ -31,6 +31,25 @@ The current runtime composition supports one APPLICATION worker. A multi-applica
 
 The source-boundary script checks firmware headers and sketch files for known application-specific identifiers. It is a targeted regression guard, not a formal proof that all possible application-specific logic is absent.
 
+## Standalone APPLICATION lifecycle change — PR #9
+
+PR [#9 — Fix standalone CT APPLICATION lifecycle](https://github.com/igor365days/CT/pull/9) proposes an explicit no-APPLICATION runtime mode. This section describes the PR branch and is pending merge into `main`.
+
+- The standalone binding defines `CT_HAS_APPLICATION=0`; concrete APPLICATION bindings retain the default `CT_HAS_APPLICATION=1`.
+- The lifecycle model adds `NOT_SELECTED` to represent that no APPLICATION is linked. It is a terminal no-selection state; no APPLICATION lifecycle transition is valid from it.
+- In standalone mode, CT skips APPLICATION configuration loading and does not create the APPLICATION lifecycle queue or FreeRTOS worker task.
+- The standalone main loop skips APPLICATION lifecycle-report, task-exit, and heartbeat processing.
+- The standalone firmware therefore does not invoke the empty APPLICATION setup/loop callbacks. The generic lifecycle/runtime path remains enabled for a concrete APPLICATION build.
+
+Resource impact described by PR #9: standalone CT avoids the APPLICATION worker's 4096-byte FreeRTOS task stack and its lifecycle queue. The change adds no task, queue, timer, or dynamic buffer.
+
+Validation for PR #9, head commit `f7b4360e1bfbe09c650dc99ede24d58fdccfdca0`:
+- CT platform validation run [48564631558](https://github.com/igor365days/CT/actions/runs/48564631558): native tests and standalone ESP32-C3 / Classic ESP32 builds passed.
+- CT + ScalePrinter integration run [48564633761](https://github.com/igor365days/CT/actions/runs/48564633761): integration builds for ESP32-C3 and Classic ESP32 passed.
+- Physical validation of the lifecycle change is pending. CI compile success does not establish runtime behavior on physical controllers.
+
+This section must be moved from pending-PR status to the current platform description after PR #9 is merged and its final main commit is verified.
+
 ## CT release process
 
 The release process is defined in [RELEASING.md](RELEASING.md). The tag-triggered `CT release` workflow builds and publishes standalone CT firmware for both supported targets, along with build metadata and SHA-256 checksums.
@@ -50,7 +69,7 @@ Not measured by CI:
 - physical behavior on ESP32-C3 or Classic ESP32;
 - Wi-Fi recovery, OTA, HTTP streaming, upload recovery, UART devices, or attached peripherals on real hardware.
 
-Previously recorded Flash and global RAM figures are compile-time measurements only, not runtime heap or stack measurements. No new resource measurements are claimed by this status update.
+Previously recorded Flash and global RAM figures are compile-time measurements only, not runtime heap or stack measurements. No new runtime resource measurements are claimed by this status update.
 
 ## Next steps
 
