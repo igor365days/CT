@@ -43,7 +43,7 @@ Build profile: Espressif Arduino core `3.3.12`, `PartitionScheme=min_spiffs`, FQ
 
 ## Flash и Static RAM
 
-Сравнение с предыдущим успешным интеграционным baseline run `48314142958` (CT `b1cf8c0a3376c4670795b30e160a620c91dcdd30`, ScalePrinter `77ece39...`). Target, core 3.3.12 и partition profile совпадают.
+Сравнение с предыдущим успешным интеграционным baseline run `48314142958` (CT `b1cf8c0a3376c4670795b30e160a620c91dcdd30`, ScalePrinter `77ece39c3cc17b8fb741ca2b897f47242f0cc30d`). Target, core 3.3.12 и partition profile совпадают.
 
 | Плата | Baseline Flash | Текущий Flash | Δ Flash | Baseline Global RAM | Текущий Global RAM | Δ RAM |
 |---|---:|---:|---:|---:|---:|---:|
