@@ -14,7 +14,7 @@ on:
         default: "main"
         type: string
   pull_request:
-    branches: [main]
+    branches: [main, docs/ecosystem-operating-model]
   push:
     branches: [main]
     paths:
