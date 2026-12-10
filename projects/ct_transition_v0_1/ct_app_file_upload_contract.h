@@ -30,6 +30,33 @@ struct CommonAppFileUploadRequest
     char filename[COMMON_APP_FILE_UPLOAD_FILENAME_MAX + 1];
 };
 
+// A deferred abort is a two-byte, worker-consumed cleanup latch. It reuses the
+// existing APPLICATION loop and mailbox consumer; it creates no task or queue.
+struct CommonAppFileUploadAbortLatch
+{
+    uint8_t context;
+    bool pending;
+};
+
+inline void commonAppFileUploadDeferAbort(CommonAppFileUploadAbortLatch& latch,
+                                          uint8_t context)
+{
+    latch.context = context;
+    latch.pending = true;
+}
+
+inline bool commonAppFileUploadTakeDeferredAbort(
+    CommonAppFileUploadAbortLatch& latch,
+    CommonAppFileUploadRequest& request)
+{
+    if (!latch.pending) return false;
+    request = {};
+    request.event = CommonAppFileUploadEvent::ABORT;
+    request.context = latch.context;
+    latch.pending = false;
+    return true;
+}
+
 inline bool commonAppFileUploadFilenameValid(const char* filename)
 {
     if (filename == nullptr || filename[0] == '\0') return false;

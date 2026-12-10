@@ -2175,6 +2175,7 @@ bool commonCopyApplicationWebActionResponse(uint32_t sequence, uint8_t* output,
 static bool applicationFileUploadHttpError = false;
 static uint8_t applicationFileUploadErrorStage = 0;
 static uint8_t applicationFileUploadSubmitError = 0;
+static CommonAppFileUploadAbortLatch applicationFileUploadAbortLatch = {};
 
 // COMMON submits a borrowed HTTP chunk and waits until APPLICATION has
 // finished consuming it. A pending request can be cancelled on timeout; once
@@ -2238,10 +2239,25 @@ static bool commonSubmitApplicationFileUpload(
 }
 
 // APPLICATION-only dequeue and completion functions.
+static void commonDeferApplicationFileUploadAbort(uint8_t context)
+{
+    portENTER_CRITICAL(&applicationFileUploadMux);
+    commonAppFileUploadDeferAbort(applicationFileUploadAbortLatch, context);
+    portEXIT_CRITICAL(&applicationFileUploadMux);
+}
+
 static bool commonTakeApplicationFileUpload(
     CommonAppFileUploadRequest& request, uint32_t& sequence)
 {
     portENTER_CRITICAL(&applicationFileUploadMux);
+    // A deferred abort takes priority over a later START/WRITE. It is consumed
+    // by the existing worker loop, including after a worker restart.
+    if (commonAppFileUploadTakeDeferredAbort(applicationFileUploadAbortLatch, request))
+    {
+        sequence = 0; // No HTTP waiter owns this best-effort cleanup event.
+        portEXIT_CRITICAL(&applicationFileUploadMux);
+        return true;
+    }
     if (applicationFileUploadState != CommonAppFileUploadState::PENDING)
     {
         portEXIT_CRITICAL(&applicationFileUploadMux);

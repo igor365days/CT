@@ -50,6 +50,19 @@ int main()
     request = {};
     request.event = CommonAppFileUploadEvent::FINISH;
     assert(commonAppFileUploadRequestValid(request));
+    request.event = CommonAppFileUploadEvent::ABORT;
+    request.context = 173;
+    assert(commonAppFileUploadRequestValid(request));
+
+    CommonAppFileUploadAbortLatch abortLatch = {};
+    assert(!commonAppFileUploadTakeDeferredAbort(abortLatch, request));
+    commonAppFileUploadDeferAbort(abortLatch, 173);
+    assert(commonAppFileUploadTakeDeferredAbort(abortLatch, request));
+    assert(request.event == CommonAppFileUploadEvent::ABORT);
+    assert(request.context == 173);
+    assert(commonAppFileUploadRequestValid(request));
+    assert(!commonAppFileUploadTakeDeferredAbort(abortLatch, request));
+
     request.event = CommonAppFileUploadEvent::NONE;
     assert(!commonAppFileUploadRequestValid(request));
     return 0;

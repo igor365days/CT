@@ -15,6 +15,8 @@ void commonWebSend(int status, const char* contentType, const char* body);
 void commonWebSendHeader(const char* name, const char* value);
 void commonWebSetContentLength(size_t length);
 void commonWebSendContent(const uint8_t* data, size_t length);
+// Close the active client socket without completing a fixed-length response.
+void commonWebAbortResponse();
 bool commonCopyApplicationWebActionResponse(uint32_t sequence, uint8_t* output,
                                             size_t capacity, size_t& length,
                                             uint8_t& responseType);

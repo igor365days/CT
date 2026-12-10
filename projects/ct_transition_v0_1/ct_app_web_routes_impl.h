@@ -23,12 +23,12 @@ bool commonWebRegisterRoute(const char* path, CommonWebMethod method, void (*han
     return true;
 }
 
-static void submitCommonApplicationUploadEvent(CommonAppFileUploadEvent event,
-                                                uint8_t applicationContext,
-                                                const uint8_t* data = nullptr,
-                                                size_t length = 0,
-                                                size_t totalSize = 0,
-                                                const char* filename = nullptr)
+static bool submitCommonApplicationUploadEvent(CommonAppFileUploadEvent event,
+                                                 uint8_t applicationContext,
+                                                 const uint8_t* data = nullptr,
+                                                 size_t length = 0,
+                                                 size_t totalSize = 0,
+                                                 const char* filename = nullptr)
 {
     CommonAppFileUploadRequest request = {};
     request.event = event;
@@ -41,16 +41,23 @@ static void submitCommonApplicationUploadEvent(CommonAppFileUploadEvent event,
         if (filenameLength > COMMON_APP_FILE_UPLOAD_FILENAME_MAX) {
             applicationFileUploadHttpError = true;
             applicationFileUploadErrorStage = 2;
-            return;
+            return false;
         }
         memcpy(request.filename, filename, filenameLength + 1);
     }
-    if (!commonSubmitApplicationFileUpload(request) &&
-        event != CommonAppFileUploadEvent::ABORT) {
-        applicationFileUploadHttpError = true;
-        applicationFileUploadErrorStage =
-            static_cast<uint8_t>(30 + applicationFileUploadSubmitError);
+    if (!commonSubmitApplicationFileUpload(request)) {
+        if (event == CommonAppFileUploadEvent::ABORT) {
+            // The worker may still be finishing a previous mailbox item. Keep
+            // cleanup pending until its next normal mailbox-consumer pass.
+            commonDeferApplicationFileUploadAbort(applicationContext);
+        } else {
+            applicationFileUploadHttpError = true;
+            applicationFileUploadErrorStage =
+                static_cast<uint8_t>(30 + applicationFileUploadSubmitError);
+        }
+        return false;
     }
+    return true;
 }
 
 static void handleCommonApplicationUploadData(uint8_t applicationContext)
@@ -93,17 +100,21 @@ static void handleCommonApplicationUploadData(uint8_t applicationContext)
                 return;
             }
         }
-        submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::START,
-            applicationContext, nullptr, 0, declaredSize, upload.filename.c_str());
+        if (!submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::START,
+                applicationContext, nullptr, 0, declaredSize, upload.filename.c_str())) {
+            const uint8_t detail = applicationFileUploadSubmitError;
+            (void)submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::ABORT,
+                applicationContext);
+            applicationFileUploadSubmitError = detail;
+        }
     }
     else if (upload.status == UPLOAD_FILE_WRITE)
     {
         if (applicationFileUploadHttpError) return;
-        submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::WRITE,
-            applicationContext, upload.buf, upload.currentSize);
-        if (applicationFileUploadHttpError) {
+        if (!submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::WRITE,
+                applicationContext, upload.buf, upload.currentSize)) {
             const uint8_t writeErrorDetail = applicationFileUploadSubmitError;
-            submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::ABORT,
+            (void)submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::ABORT,
                 applicationContext);
             applicationFileUploadSubmitError = writeErrorDetail;
             applicationFileUploadErrorStage = 4;
@@ -111,17 +122,21 @@ static void handleCommonApplicationUploadData(uint8_t applicationContext)
     }
     else if (upload.status == UPLOAD_FILE_END)
     {
-        if (!applicationFileUploadHttpError)
-            submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::FINISH,
+        if (!applicationFileUploadHttpError &&
+            !submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::FINISH,
+                applicationContext)) {
+            const uint8_t finishErrorDetail = applicationFileUploadSubmitError;
+            (void)submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::ABORT,
                 applicationContext);
-        if (applicationFileUploadHttpError && applicationFileUploadErrorStage == 0)
+            applicationFileUploadSubmitError = finishErrorDetail;
             applicationFileUploadErrorStage = 5;
+        }
     }
     else if (upload.status == UPLOAD_FILE_ABORTED)
     {
         applicationFileUploadHttpError = true;
         applicationFileUploadErrorStage = 6;
-        submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::ABORT,
+        (void)submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::ABORT,
             applicationContext);
     }
 }
@@ -193,4 +208,12 @@ void commonWebSendContent(const uint8_t* data, size_t length)
         server.sendContent(reinterpret_cast<const char*>(data), length);
     else
         server.sendContent("", 0);
+}
+
+void commonWebAbortResponse()
+{
+    // A fixed Content-Length response must remain incomplete on failure. Closing
+    // the client socket makes the browser reject it instead of accepting a
+    // truncated body as a successful HTTP response.
+    server.client().stop();
 }
