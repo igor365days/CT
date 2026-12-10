@@ -739,7 +739,6 @@ static volatile bool applicationTaskExited = false;
 // APPLICATION worker. It adds no task, queue, timer or heap allocation.
 static portMUX_TYPE applicationWebActionMux = portMUX_INITIALIZER_UNLOCKED;
 static CommonApplicationWebAction applicationWebAction = {};
-static const size_t COMMON_APP_WEB_ACTION_RESPONSE_CAPACITY = 516;
 alignas(8) static uint8_t applicationWebActionResponse[COMMON_APP_WEB_ACTION_RESPONSE_CAPACITY] = {};
 static size_t applicationWebActionResponseLength = 0;
 static uint8_t applicationWebActionResponseType = 0;
