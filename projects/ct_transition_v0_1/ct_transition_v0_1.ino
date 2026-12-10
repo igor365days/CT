@@ -735,18 +735,14 @@ static volatile bool applicationHeartbeatTestFreeze = false;
 static volatile bool applicationUnexpectedExitRequested = false;
 static volatile bool applicationTaskExited = false;
 
-// A single fixed-size mailbox bridges COMMON HTTP context and the existing
+// One fixed-size mailbox bridges COMMON HTTP context and the existing
 // APPLICATION worker. It adds no task, queue, timer or heap allocation.
-struct CommonApplicationWeightSnapshot { float weightKg; bool hasWeight; bool stable; bool uartReady; };
-static portMUX_TYPE applicationWeightSnapshotMux = portMUX_INITIALIZER_UNLOCKED;
-static CommonApplicationWeightSnapshot applicationWeightSnapshot = {};
-
 static portMUX_TYPE applicationWebActionMux = portMUX_INITIALIZER_UNLOCKED;
 static CommonApplicationWebAction applicationWebAction = {};
-static const size_t COMMON_APP_CATALOG_RESPONSE_CAPACITY = 1200;
-alignas(8) static uint8_t applicationCatalogResponse[COMMON_APP_CATALOG_RESPONSE_CAPACITY] = {};
-static size_t applicationCatalogResponseLength = 0;
-static uint8_t applicationCatalogResponseType = 0;
+static const size_t COMMON_APP_WEB_ACTION_RESPONSE_CAPACITY = 516;
+alignas(8) static uint8_t applicationWebActionResponse[COMMON_APP_WEB_ACTION_RESPONSE_CAPACITY] = {};
+static size_t applicationWebActionResponseLength = 0;
+static uint8_t applicationWebActionResponseType = 0;
 
 static CommonApplicationWebActionState applicationWebActionState = CommonApplicationWebActionState::EMPTY;
 static uint32_t applicationWebActionNextSequence = 0;
@@ -1850,6 +1846,200 @@ String wifiStatusName(wl_status_t status);
 String wifiEncryptionName(wifi_auth_mode_t encryption);
 
 // Web
+// CT-owned protected HTTP registration and request/response helpers.
+// APPLICATION receives callbacks and value copies only; WebServer never escapes CT.
+bool commonWebRegisterRoute(const char* path, CommonWebMethod method, void (*handler)())
+{
+    if (path == nullptr || path[0] == '\0' || handler == nullptr ||
+        commonWebRoutesRegistered) return false;
+    HTTPMethod httpMethod = HTTP_ANY;
+    switch (method) {
+        case CommonWebMethod::GET: httpMethod = HTTP_GET; break;
+        case CommonWebMethod::POST: httpMethod = HTTP_POST; break;
+        case CommonWebMethod::PUT: httpMethod = HTTP_PUT; break;
+        case CommonWebMethod::DELETE: httpMethod = HTTP_DELETE; break;
+        case CommonWebMethod::ANY: httpMethod = HTTP_ANY; break;
+        default: return false;
+    }
+    server.on(path, httpMethod, [handler]() {
+        if (!requireWebAuth()) return;
+        handler();
+    });
+    return true;
+}
+
+static void submitCommonApplicationUploadEvent(CommonAppFileUploadEvent event,
+                                                uint8_t applicationContext,
+                                                const uint8_t* data = nullptr,
+                                                size_t length = 0,
+                                                size_t totalSize = 0,
+                                                const char* filename = nullptr)
+{
+    CommonAppFileUploadRequest request = {};
+    request.event = event;
+    request.context = applicationContext;
+    request.data = data;
+    request.length = length;
+    request.totalSize = totalSize;
+    if (filename != nullptr) {
+        const size_t filenameLength = strlen(filename);
+        if (filenameLength > COMMON_APP_FILE_UPLOAD_FILENAME_MAX) {
+            applicationFileUploadHttpError = true;
+            applicationFileUploadErrorStage = 2;
+            return;
+        }
+        memcpy(request.filename, filename, filenameLength + 1);
+    }
+    if (!commonSubmitApplicationFileUpload(request)) {
+        applicationFileUploadHttpError = true;
+        applicationFileUploadErrorStage =
+            static_cast<uint8_t>(30 + applicationFileUploadSubmitError);
+    }
+}
+
+static void handleCommonApplicationUploadData(uint8_t applicationContext)
+{
+    HTTPUpload& upload = server.upload();
+    if (upload.status == UPLOAD_FILE_START)
+    {
+        applicationFileUploadHttpError = false;
+        applicationFileUploadErrorStage = 0;
+        applicationFileUploadSubmitError = 0;
+        if (!isWebSessionAuthenticated()) {
+            applicationFileUploadHttpError = true;
+            applicationFileUploadErrorStage = 1;
+            (void)requireWebAuth();
+            return;
+        }
+        size_t declaredSize = 0;
+        if (server.hasArg("size")) {
+            const String sizeText = server.arg("size");
+            if (sizeText.length() == 0 || sizeText.length() > 9) {
+                applicationFileUploadHttpError = true;
+                applicationFileUploadErrorStage = 2;
+                return;
+            }
+            for (size_t i = 0; i < sizeText.length(); ++i) {
+                if (sizeText[i] < '0' || sizeText[i] > '9') {
+                    applicationFileUploadHttpError = true;
+                    applicationFileUploadErrorStage = 2;
+                    return;
+                }
+            }
+            declaredSize = static_cast<size_t>(strtoul(sizeText.c_str(), nullptr, 10));
+            if (declaredSize == 0 || declaredSize > COMMON_APP_FILE_UPLOAD_TOTAL_MAX) {
+                applicationFileUploadHttpError = true;
+                applicationFileUploadErrorStage = 2;
+                return;
+            }
+        }
+        submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::START,
+            applicationContext, nullptr, 0, declaredSize, upload.filename.c_str());
+    }
+    else if (upload.status == UPLOAD_FILE_WRITE)
+    {
+        if (applicationFileUploadHttpError) return;
+        submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::WRITE,
+            applicationContext, upload.buf, upload.currentSize);
+        if (applicationFileUploadHttpError) {
+            const uint8_t writeErrorDetail = applicationFileUploadSubmitError;
+            submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::ABORT,
+                applicationContext);
+            applicationFileUploadSubmitError = writeErrorDetail;
+            applicationFileUploadErrorStage = 4;
+        }
+    }
+    else if (upload.status == UPLOAD_FILE_END)
+    {
+        if (!applicationFileUploadHttpError)
+            submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::FINISH,
+                applicationContext);
+        if (applicationFileUploadHttpError && applicationFileUploadErrorStage == 0)
+            applicationFileUploadErrorStage = 5;
+    }
+    else if (upload.status == UPLOAD_FILE_ABORTED)
+    {
+        applicationFileUploadHttpError = true;
+        applicationFileUploadErrorStage = 6;
+        submitCommonApplicationUploadEvent(CommonAppFileUploadEvent::ABORT,
+            applicationContext);
+    }
+}
+
+static void handleCommonApplicationUploadComplete()
+{
+    // The upload callback already emitted the authentication response.
+    if (applicationFileUploadHttpError && applicationFileUploadErrorStage == 1) {
+        applicationFileUploadHttpError = false;
+        applicationFileUploadErrorStage = 0;
+        return;
+    }
+    if (!requireWebAuth()) return;
+    server.sendHeader("Cache-Control", "no-store");
+    char response[96];
+    if (applicationFileUploadHttpError) {
+        snprintf(response, sizeof(response),
+                 "{\"ok\":false,\"error\":\"upload_failed\",\"stage\":%u,\"detail\":%u}",
+                 static_cast<unsigned>(applicationFileUploadErrorStage),
+                 static_cast<unsigned>(applicationFileUploadSubmitError));
+    } else {
+        strcpy(response, "{\"ok\":true}");
+    }
+    server.send(applicationFileUploadHttpError ? 500 : 200,
+                "application/json; charset=UTF-8", response);
+    applicationFileUploadHttpError = false;
+    applicationFileUploadErrorStage = 0;
+}
+
+bool commonWebRegisterUploadRoute(const char* path, uint8_t applicationContext)
+{
+    if (path == nullptr || path[0] == '\0' || commonWebRoutesRegistered) return false;
+    server.on(path, HTTP_POST, handleCommonApplicationUploadComplete,
+        [applicationContext]() {
+            handleCommonApplicationUploadData(applicationContext);
+        });
+    return true;
+}
+
+bool commonWebHasArg(const char* name)
+{
+    return name != nullptr && server.hasArg(name);
+}
+
+String commonWebArg(const char* name)
+{
+    return name == nullptr ? String() : server.arg(name);
+}
+
+String commonWebUri()
+{
+    return server.uri();
+}
+
+void commonWebSend(int status, const char* contentType, const char* body)
+{
+    server.send(status, contentType == nullptr ? "text/plain" : contentType,
+                body == nullptr ? "" : body);
+}
+
+void commonWebSendHeader(const char* name, const char* value)
+{
+    if (name != nullptr && value != nullptr) server.sendHeader(name, value);
+}
+
+void commonWebSetContentLength(size_t length)
+{
+    server.setContentLength(length);
+}
+
+void commonWebSendContent(const uint8_t* data, size_t length)
+{
+    if (data != nullptr && length > 0)
+        server.sendContent(reinterpret_cast<const char*>(data), length);
+    else
+        server.sendContent("", 0);
+}
+
 void registerWebServerRoutes();
 void startWebServer();
 
@@ -1874,19 +2064,7 @@ void handleDevice();
 void handleDeviceSave();
 
 void handleApplication();
-void handleApplicationProducts();
-void handleApplicationTemplates();
-void appSettingsPage();
-void appTemplateBuilderPage();
-void handleApplicationSettings();
-void handleTemplateBuilder();
 void handleApplicationWebAction();
-void handleApplicationWeightStatus();
-void handleApplicationFileUpload();
-void handleApplicationFileUploadDataForKind(uint8_t catalogKind);
-void handleApplicationProductsUploadData();
-void handleApplicationTemplatesUploadData();
-void handleApplicationPreview();
 
 void handleSecurity();
 void handleMaintenance();
@@ -2069,8 +2247,6 @@ bool saveUiLanguage();
 void appSetup();
 void appLoop();
 int appStop();
-void commonPublishApplicationWeightSnapshot(float weightKg, bool hasWeight, bool stable, bool uartReady);
-bool commonReadApplicationWeightSnapshot(CommonApplicationWeightSnapshot& snapshot);
 
 // APPLICATION reports lifecycle changes through this COMMON-owned boundary.
 bool commonReportApplicationState(ApplicationLifecycleState state, int errorCode = 0);
@@ -2084,11 +2260,25 @@ bool appResetConfig();
 bool appFactoryReset();
 
 void appWebPage();
-bool appHandleWebAction(const char* action, const char* payload, size_t payloadLength);
-bool appHandleCatalogItem(const char* action, const char* payload, size_t payloadLength,
-                          uint8_t* output, size_t outputCapacity,
-                          size_t& outputLength, uint8_t& outputType);
+void appRegisterWebRoutes();
+bool appHandleWebAction(const char* action, const char* payload, size_t payloadLength,
+                        uint8_t* response, size_t responseCapacity,
+                        size_t& responseLength, uint8_t& responseType);
 bool appHandleFileUpload(const CommonAppFileUploadRequest& request);
+
+enum class CommonWebMethod : uint8_t { GET, POST, PUT, DELETE, ANY };
+bool commonWebRegisterRoute(const char* path, CommonWebMethod method, void (*handler)());
+bool commonWebRegisterUploadRoute(const char* path, uint8_t applicationContext);
+bool commonWebHasArg(const char* name);
+String commonWebArg(const char* name);
+String commonWebUri();
+void commonWebSend(int status, const char* contentType, const char* body);
+void commonWebSendHeader(const char* name, const char* value);
+void commonWebSetContentLength(size_t length);
+void commonWebSendContent(const uint8_t* data, size_t length);
+bool commonCopyApplicationWebActionResponse(uint32_t sequence, uint8_t* output,
+                                            size_t capacity, size_t& length,
+                                            uint8_t& responseType);
 
 // COMMON-owned bounded web-action mailbox API.
 bool commonSubmitApplicationWebAction(const char* action, const char* payload,
@@ -2165,10 +2355,33 @@ CommonApplicationWebActionState commonGetApplicationWebActionState(uint32_t sequ
     return result;
 }
 
+bool commonCopyApplicationWebActionResponse(uint32_t sequence, uint8_t* output,
+                                            size_t capacity, size_t& length,
+                                            uint8_t& responseType)
+{
+    length = 0;
+    responseType = 0;
+    if (sequence == 0 || output == nullptr) return false;
+    portENTER_CRITICAL(&applicationWebActionMux);
+    if (applicationWebAction.sequence != sequence ||
+        applicationWebActionState != CommonApplicationWebActionState::COMPLETED ||
+        applicationWebActionResponseLength == 0 ||
+        applicationWebActionResponseLength > capacity)
+    {
+        portEXIT_CRITICAL(&applicationWebActionMux);
+        return false;
+    }
+    memcpy(output, applicationWebActionResponse, applicationWebActionResponseLength);
+    length = applicationWebActionResponseLength;
+    responseType = applicationWebActionResponseType;
+    portEXIT_CRITICAL(&applicationWebActionMux);
+    return true;
+}
+
 static bool applicationFileUploadHttpError = false;
 static uint8_t applicationFileUploadErrorStage = 0;
 static uint8_t applicationFileUploadSubmitError = 0;
-static uint8_t applicationFileUploadAppError = 0;
+static uint8_t applicationUploadErrorCode = 0;
 
 // COMMON submits a borrowed HTTP chunk and waits until APPLICATION has
 // finished consuming it. A pending request can be cancelled on timeout; once
@@ -2300,24 +2513,22 @@ static void applicationRuntimeTask(void* parameter)
             uint32_t fileUploadSequence = 0;
             if (commonTakeApplicationFileUpload(fileUpload, fileUploadSequence))
             {
-                applicationFileUploadAppError = 0;
+                applicationUploadErrorCode = 0;
                 const bool uploadSucceeded = appHandleFileUpload(fileUpload);
                 if (!uploadSucceeded)
-                    applicationFileUploadSubmitError = static_cast<uint8_t>(10 + applicationFileUploadAppError);
+                    applicationFileUploadSubmitError = static_cast<uint8_t>(10 + applicationUploadErrorCode);
                 commonCompleteApplicationFileUpload(fileUploadSequence, uploadSucceeded);
             }
 
             CommonApplicationWebAction webAction = {};
             if (commonTakeApplicationWebAction(webAction))
             {
-                applicationCatalogResponseLength = 0;
-                applicationCatalogResponseType = 0;
-                const bool catalogSucceeded = appHandleCatalogItem(
+                applicationWebActionResponseLength = 0;
+                applicationWebActionResponseType = 0;
+                const bool actionSucceeded = appHandleWebAction(
                     webAction.name, webAction.payload, webAction.payloadLength,
-                    applicationCatalogResponse, sizeof(applicationCatalogResponse),
-                    applicationCatalogResponseLength, applicationCatalogResponseType);
-                const bool actionSucceeded = catalogSucceeded || appHandleWebAction(
-                    webAction.name, webAction.payload, webAction.payloadLength);
+                    applicationWebActionResponse, sizeof(applicationWebActionResponse),
+                    applicationWebActionResponseLength, applicationWebActionResponseType);
                 commonCompleteApplicationWebAction(webAction.sequence, actionSucceeded);
             }
 
@@ -5773,41 +5984,8 @@ void handleDeviceSave()
 
 
 // ============================================================
-inline void appCatalogPage(bool products);
-inline void appScaleProfilesPage();
-
 // COMMON — APPLICATION PAGE
 // ============================================================
-
-void handleApplicationProducts()
-{
-    if (!requireWebAuth()) return;
-    appCatalogPage(true);
-}
-
-void handleScaleProfiles()
-{
-    if (!requireWebAuth()) return;
-    appScaleProfilesPage();
-}
-
-void handleApplicationTemplates()
-{
-    if (!requireWebAuth()) return;
-    appCatalogPage(false);
-}
-
-void handleApplicationSettings()
-{
-    if (!requireWebAuth()) return;
-    appSettingsPage();
-}
-
-void handleTemplateBuilder()
-{
-    if (!requireWebAuth()) return;
-    appTemplateBuilderPage();
-}
 
 void handleApplication()
 {
@@ -5821,317 +5999,6 @@ void handleApplication()
         if (!requireWebAuth()) return;
     }
     appWebPage();
-}
-
-
-// APPLICATION file uploads use the same authenticated WebServer multipart
-// lifecycle as OTA, but every filesystem operation is delegated to the worker.
-static bool submitApplicationFileUploadEvent(CommonAppFileUploadEvent event,
-                                               const uint8_t* data = nullptr,
-                                               size_t length = 0,
-                                               size_t totalSize = 0,
-                                               const char* filename = nullptr,
-                                               uint8_t catalogKind = 0)
-{
-    CommonAppFileUploadRequest request = {};
-    request.event = event;
-    request.data = data;
-    request.length = length;
-    request.totalSize = totalSize;
-    request.catalogKind = catalogKind;
-    if (filename != nullptr) {
-        const size_t filenameLength = strlen(filename);
-        if (filenameLength > COMMON_APP_FILE_UPLOAD_FILENAME_MAX) return false;
-        memcpy(request.filename, filename, filenameLength + 1);
-    }
-    return commonSubmitApplicationFileUpload(request);
-}
-
-static void handleApplicationFileUploadDataForKind(uint8_t routeCatalogKind)
-{
-    HTTPUpload& upload = server.upload();
-    if (upload.status == UPLOAD_FILE_START)
-    {
-        applicationFileUploadHttpError = !isWebSessionAuthenticated();
-        applicationFileUploadErrorStage = applicationFileUploadHttpError ? 1 : 0;
-        if (applicationFileUploadHttpError && !requireWebAuth()) return;
-        size_t declaredSize = 0;
-        if (server.hasArg("size")) {
-            const String sizeText = server.arg("size");
-            if (sizeText.length() == 0 || sizeText.length() > 9) {
-                applicationFileUploadHttpError = true;
-                applicationFileUploadErrorStage = 2;
-                return;
-            }
-            for (size_t i = 0; i < sizeText.length(); ++i) {
-                if (sizeText[i] < '0' || sizeText[i] > '9') {
-                    applicationFileUploadHttpError = true;
-                    applicationFileUploadErrorStage = 2;
-                    return;
-                }
-            }
-            declaredSize = static_cast<size_t>(strtoul(sizeText.c_str(), nullptr, 10));
-            if (declaredSize == 0 || declaredSize > COMMON_APP_FILE_UPLOAD_TOTAL_MAX) {
-                applicationFileUploadHttpError = true;
-                applicationFileUploadErrorStage = 2;
-                return;
-            }
-        }
-        if (!applicationFileUploadHttpError &&
-            !submitApplicationFileUploadEvent(CommonAppFileUploadEvent::START,
-                                               nullptr, 0, declaredSize,
-                                               upload.filename.c_str(), routeCatalogKind)) {
-            applicationFileUploadHttpError = true;
-            applicationFileUploadErrorStage =
-                static_cast<uint8_t>(30 + applicationFileUploadSubmitError);
-        }
-    }
-    else if (upload.status == UPLOAD_FILE_WRITE)
-    {
-        if (applicationFileUploadHttpError) return;
-        if (!submitApplicationFileUploadEvent(CommonAppFileUploadEvent::WRITE,
-                                               upload.buf, upload.currentSize))
-        {
-            applicationFileUploadHttpError = true;
-            applicationFileUploadErrorStage = 4;
-            const uint8_t writeErrorDetail = applicationFileUploadSubmitError;
-            submitApplicationFileUploadEvent(CommonAppFileUploadEvent::ABORT);
-            applicationFileUploadSubmitError = writeErrorDetail;
-        }
-    }
-    else if (upload.status == UPLOAD_FILE_END)
-    {
-        if (!applicationFileUploadHttpError &&
-            !submitApplicationFileUploadEvent(CommonAppFileUploadEvent::FINISH)) {
-            applicationFileUploadHttpError = true;
-            applicationFileUploadErrorStage = 5;
-        }
-    }
-    else if (upload.status == UPLOAD_FILE_ABORTED)
-    {
-        applicationFileUploadHttpError = true;
-        applicationFileUploadErrorStage = 6;
-        submitApplicationFileUploadEvent(CommonAppFileUploadEvent::ABORT);
-    }
-}
-
-
-void handleApplicationProductsUploadData()
-{
-    handleApplicationFileUploadDataForKind(1);
-}
-
-void handleApplicationTemplatesUploadData()
-{
-    handleApplicationFileUploadDataForKind(2);
-}
-
-void handleApplicationFileUpload()
-{
-    if (!requireWebAuth()) return;
-    server.sendHeader("Cache-Control", "no-store");
-    char response[96];
-    if (applicationFileUploadHttpError) {
-        snprintf(response, sizeof(response),
-                 "{\"ok\":false,\"error\":\"upload_failed\",\"stage\":%u,\"detail\":%u}",
-                 static_cast<unsigned>(applicationFileUploadErrorStage),
-                 static_cast<unsigned>(applicationFileUploadSubmitError));
-    } else {
-        strcpy(response, "{\"ok\":true}");
-    }
-    server.send(applicationFileUploadHttpError ? 500 : 200,
-                "application/json; charset=UTF-8", response);
-    applicationFileUploadHttpError = false;
-    applicationFileUploadErrorStage = 0;
-}
-
-void handleApplicationCatalogItem()
-{
-    if (!requireWebAuth()) return;
-    if (!server.hasArg("kind")) {
-        server.send(400, "text/plain; charset=UTF-8", "missing kind");
-        return;
-    }
-
-    const String kind = server.arg("kind");
-    const bool selected = server.hasArg("selected") && server.arg("selected") == "1";
-    const String indexText = server.hasArg("index") ? server.arg("index") : String();
-    const String offsetText = server.hasArg("offset") ? server.arg("offset") : String();
-    const char* action = nullptr;
-    char payload[6] = {};
-    size_t payloadLength = 0;
-
-    if (kind == "product-json") {
-        if (offsetText.length() == 0 || offsetText.length() > 5) {
-            server.send(400, "text/plain; charset=UTF-8", "invalid offset");
-            return;
-        }
-        for (size_t i = 0; i < offsetText.length(); ++i) {
-            if (offsetText[i] < '0' || offsetText[i] > '9') {
-                server.send(400, "text/plain; charset=UTF-8", "invalid offset");
-                return;
-            }
-        }
-        memcpy(payload, offsetText.c_str(), offsetText.length());
-        payloadLength = offsetText.length();
-        action = "product-catalog-chunk";
-    } else if (kind == "print-diagnostic") {
-        action = "print-diagnostic";
-    } else if (selected) {
-        if (kind == "product") action = "product-current";
-        else if (kind == "template") action = "template-current";
-    } else {
-        if (indexText.length() == 0 || indexText.length() > 2) {
-            server.send(400, "text/plain; charset=UTF-8", "invalid index");
-            return;
-        }
-        uint8_t index = 0;
-        for (size_t i = 0; i < indexText.length(); ++i) {
-            if (indexText[i] < '0' || indexText[i] > '9') {
-                server.send(400, "text/plain; charset=UTF-8", "invalid index");
-                return;
-            }
-            index = static_cast<uint8_t>(index * 10 + indexText[i] - '0');
-        }
-        if (kind == "product" && index < 50) action = "catalog-product";
-        else if (kind == "template" && index < 10) action = "catalog-template";
-        if (action != nullptr) {
-            const int length = snprintf(payload, sizeof(payload), "%u", index);
-            if (length <= 0) action = nullptr;
-            else payloadLength = static_cast<size_t>(length);
-        }
-    }
-
-    if (action == nullptr) {
-        server.send(400, "text/plain; charset=UTF-8", "invalid catalog request");
-        return;
-    }
-
-    uint32_t sequence = 0;
-    if (!commonSubmitApplicationWebAction(
-            action, payload, payloadLength, sequence)) {
-        server.send(409, "text/plain; charset=UTF-8", "application busy");
-        return;
-    }
-
-    const uint32_t startedAt = millis();
-    CommonApplicationWebActionState state;
-    do {
-        state = commonGetApplicationWebActionState(sequence);
-        if (state == CommonApplicationWebActionState::COMPLETED ||
-            state == CommonApplicationWebActionState::FAILED)
-            break;
-        delay(1);
-    } while (static_cast<uint32_t>(millis() - startedAt) < 5000);
-
-    if (state != CommonApplicationWebActionState::COMPLETED ||
-        applicationCatalogResponseLength == 0) {
-        server.send(state == CommonApplicationWebActionState::FAILED ? 404 : 503,
-                    "text/plain; charset=UTF-8", "catalog item unavailable");
-        return;
-    }
-
-    const char* contentType = applicationCatalogResponseType == 1
-        ? "application/x-ct-product"
-        : ((applicationCatalogResponseType == 3 ||
-            applicationCatalogResponseType == 4)
-            ? "application/octet-stream" : "application/x-ct-template");
-    server.setContentLength(applicationCatalogResponseLength);
-    server.send(200, contentType, "");
-    server.sendContent(
-        reinterpret_cast<const char*>(applicationCatalogResponse),
-        applicationCatalogResponseLength);
-    server.sendContent("", 0);
-}
-
-static bool requestTemplatePreviewChunk(const char* filename, size_t offset,
-                                           size_t& totalSize, size_t& bytesRead)
-{
-    char payload[80];
-    const int payloadLength = snprintf(payload, sizeof(payload), "%s|%lu",
-        filename, static_cast<unsigned long>(offset));
-    if (payloadLength <= 0 || static_cast<size_t>(payloadLength) >= sizeof(payload))
-        return false;
-    uint32_t sequence = 0;
-    if (!commonSubmitApplicationWebAction("template-preview", payload,
-            static_cast<size_t>(payloadLength), sequence)) return false;
-    const uint32_t startedAt = millis();
-    CommonApplicationWebActionState state;
-    do {
-        state = commonGetApplicationWebActionState(sequence);
-        if (state == CommonApplicationWebActionState::COMPLETED ||
-            state == CommonApplicationWebActionState::FAILED) break;
-        delay(1);
-    } while (static_cast<uint32_t>(millis() - startedAt) < 5000);
-    if (state != CommonApplicationWebActionState::COMPLETED ||
-        applicationCatalogResponseType != 3 ||
-        applicationCatalogResponseLength < 4) return false;
-    totalSize = static_cast<size_t>(applicationCatalogResponse[0]) |
-        (static_cast<size_t>(applicationCatalogResponse[1]) << 8) |
-        (static_cast<size_t>(applicationCatalogResponse[2]) << 16) |
-        (static_cast<size_t>(applicationCatalogResponse[3]) << 24);
-    bytesRead = applicationCatalogResponseLength - 4;
-    return totalSize > 0 && totalSize <= COMMON_APP_FILE_UPLOAD_TOTAL_MAX &&
-           bytesRead <= 512 && offset <= totalSize;
-}
-
-void handleApplicationPreview()
-{
-    if (!requireWebAuth()) return;
-    if (!server.hasArg("name")) {
-        server.send(400, "text/plain; charset=UTF-8", "missing preview name");
-        return;
-    }
-    const String name = server.arg("name");
-    if (name.length() == 0 || name.length() > 63) {
-        server.send(400, "text/plain; charset=UTF-8", "invalid preview name");
-        return;
-    }
-    char filename[64] = {};
-    memcpy(filename, name.c_str(), name.length());
-    const char* extension = strrchr(filename, '.');
-    const bool imageExtension = extension != nullptr &&
-        (strcasecmp(extension, ".png") == 0 ||
-         strcasecmp(extension, ".jpg") == 0 ||
-         strcasecmp(extension, ".jpeg") == 0 ||
-         strcasecmp(extension, ".svg") == 0);
-    if (!commonAppFileUploadFilenameValid(filename) || !imageExtension) {
-        server.send(400, "text/plain; charset=UTF-8", "invalid preview name");
-        return;
-    }
-
-    size_t totalSize = 0;
-    size_t bytesRead = 0;
-    if (!requestTemplatePreviewChunk(filename, 0, totalSize, bytesRead) ||
-        bytesRead == 0) {
-        server.send(404, "text/plain; charset=UTF-8", "preview unavailable");
-        return;
-    }
-
-    const char* contentType = "application/octet-stream";
-    if (extension != nullptr) {
-        if (strcasecmp(extension, ".png") == 0) contentType = "image/png";
-        else if (strcasecmp(extension, ".jpg") == 0 ||
-                 strcasecmp(extension, ".jpeg") == 0) contentType = "image/jpeg";
-        else if (strcasecmp(extension, ".svg") == 0) contentType = "image/svg+xml";
-    }
-    server.sendHeader("Cache-Control", "no-store");
-    server.setContentLength(totalSize);
-    server.send(200, contentType, "");
-    server.sendContent(reinterpret_cast<const char*>(applicationCatalogResponse + 4),
-                       bytesRead);
-
-    size_t offset = bytesRead;
-    while (offset < totalSize) {
-        size_t nextTotal = 0;
-        size_t nextBytes = 0;
-        if (!requestTemplatePreviewChunk(filename, offset, nextTotal, nextBytes) ||
-            nextTotal != totalSize || nextBytes == 0) return;
-        server.sendContent(reinterpret_cast<const char*>(applicationCatalogResponse + 4),
-                           nextBytes);
-        offset += nextBytes;
-    }
-    server.sendContent("", 0);
 }
 
 void handleApplicationWebActionStatus()
@@ -7298,12 +7165,6 @@ void registerWebServerRoutes()
         handleApplication
     );
 
-    server.on("/products", HTTP_GET, handleApplicationProducts);
-    server.on("/scale-profiles", HTTP_GET, handleScaleProfiles);
-    server.on("/templates", HTTP_GET, handleApplicationTemplates);
-    server.on("/application/settings", HTTP_GET, handleApplicationSettings);
-    server.on("/templates/builder", HTTP_GET, handleTemplateBuilder);
-
     server.on(
         "/application/action",
         HTTP_POST,
@@ -7316,33 +7177,8 @@ void registerWebServerRoutes()
         handleApplicationWebActionStatus
     );
 
-    server.on(
-        "/application/weight-status",
-        HTTP_GET,
-        handleApplicationWeightStatus
-    );
-
-    server.on(
-        "/application/catalog-item",
-        HTTP_GET,
-        handleApplicationCatalogItem
-    );
-
-    server.on("/application/preview", HTTP_GET, handleApplicationPreview);
-
-    server.on(
-        "/application/products-upload",
-        HTTP_POST,
-        handleApplicationFileUpload,
-        handleApplicationProductsUploadData
-    );
-
-    server.on(
-        "/application/templates-upload",
-        HTTP_POST,
-        handleApplicationFileUpload,
-        handleApplicationTemplatesUploadData
-    );
+    // APPLICATION routes are registered statically through CT-owned protected helpers.
+    appRegisterWebRoutes();
 
     server.on("/connections", HTTP_GET, handleCommonConnections);
     server.on("/connections-save", HTTP_POST, handleCommonConnectionsSave);
@@ -7491,40 +7327,6 @@ IPAddress commonGetIPAddress()
 // Selected APPLICATION implementation. CI stages either the CT stub
 // or one concrete application binding at this include point.
 #include "ct_application_binding.h"
-
-void commonPublishApplicationWeightSnapshot(float weightKg, bool hasWeight, bool stable, bool uartReady)
-{
-    portENTER_CRITICAL(&applicationWeightSnapshotMux);
-    applicationWeightSnapshot = {weightKg, hasWeight, stable, uartReady};
-    portEXIT_CRITICAL(&applicationWeightSnapshotMux);
-}
-
-bool commonReadApplicationWeightSnapshot(CommonApplicationWeightSnapshot& snapshot)
-{
-    portENTER_CRITICAL(&applicationWeightSnapshotMux);
-    snapshot = applicationWeightSnapshot;
-    portEXIT_CRITICAL(&applicationWeightSnapshotMux);
-    return true;
-}
-
-// Read-only snapshot endpoint. It does not enter the APPLICATION command
-// mailbox and therefore cannot delay print or catalog operations.
-void handleApplicationWeightStatus()
-{
-    if (!requireWebAuth()) return;
-    server.sendHeader("Cache-Control", "no-store");
-    char response[112];
-    CommonApplicationWeightSnapshot snapshot = {};
-    commonReadApplicationWeightSnapshot(snapshot);
-    snprintf(response, sizeof(response),
-        "{\"ok\":true,\"uart\":%s,\"valid\":%s,\"stable\":%s,\"weight\":%.4f}",
-        snapshot.uartReady ? "true" : "false",
-        snapshot.hasWeight ? "true" : "false",
-        snapshot.stable ? "true" : "false",
-        static_cast<double>(snapshot.weightKg));
-    server.send(200, "application/json; charset=UTF-8", response);
-}
-
 
 // COMMON-owned asynchronous Wi-Fi provisioning and scan manager.
 #include "ct_wifi_provisioning_manager.h"
