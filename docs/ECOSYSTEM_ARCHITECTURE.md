@@ -33,6 +33,18 @@ CT и COMMON — одно и то же: общая программная пла
 - использует публичные API CT, не обращаясь к его внутренним структурам;
 - не создаёт параллельные Wi-Fi/HTTP/OTA/storage/UART/TCP механизмы, которыми уже владеет CT.
 
+## HTTP и регистрация маршрутов APPLICATION
+
+CT остаётся единственным владельцем WebServer, авторизации и проверки web session. Общие системные маршруты и общий маршрут /application принадлежат CT; /application передаёт запрос в appWebPage() выбранного приложения.
+
+При настройке HTTP-сервера CT один раз вызывает статический hook appRegisterWebRoutes(). Standalone binding реализует пустой hook. Выбранное APPLICATION регистрирует прикладные маршруты через CT-owned commonWebRegisterRoute() и commonWebRegisterUploadRoute(). CT сам оборачивает обычные callbacks проверкой web session; multipart upload проходит проверку в CT до передачи данных в APPLICATION worker.
+
+APPLICATION получает только callbacks и ограниченные request/response helpers: чтение аргументов запроса, отправку ответа и регистрацию маршрута. Объект WebServer, его upload-объекты, таблицы маршрутов и внутреннее состояние CT не передаются.
+
+Маршруты, HTML, обработчики и предметные контракты принадлежат APPLICATION. CT не содержит названий страниц, типов каталогов, весовых данных или других семантик ScalePrinter.
+
+Обмен web action — универсальный bounded mailbox: имя, payload, статус и ограниченный response buffer непрозрачны для CT. Multipart upload — универсальный поток событий START/WRITE/FINISH/ABORT; context является непрозрачным APPLICATION-owned значением и не интерпретируется CT. Значения context объявляет само APPLICATION (например, контексты загрузки каталога продуктов и шаблонов в ScalePrinter). Динамический registry, таблица маршрутов и multi-application dispatcher не используются.
+
 ## Контракт APPLICATION
 
 Документ `Единообразное подключение контроллера.txt` содержит согласованное описание API v1. Перед изменением или реализацией метода сверять его с текущими исходниками CT и актуальным binding. Документальное описание само по себе не доказывает, что весь контракт уже реализован.
@@ -40,6 +52,8 @@ CT и COMMON — одно и то же: общая программная пла
 ## Ресурсный принцип
 
 Ресурсный бюджет относится к полной конфигурации: аппаратная платформа + CT (COMMON) + выбранные APPLICATION. Для каждой целевой конфигурации фиксировать build profile и измеренные показатели; runtime метрики измерять на устройстве.
+
+В текущей границе web actions используются два фиксированных буфера по 516 байт: CT mailbox и APPLICATION transfer copy (1032 байта суммарно против прежнего CT-буфера 1200 байт; экономия 168 байт Static RAM). Transfer copy размещён в статической памяти APPLICATION, чтобы не занимать HTTP task stack. Product/template records передаются bounded chunks; дополнительный record-sized stack buffer и heap allocation не добавляются. Снимок веса и его synchronization принадлежат ScalePrinter, а не CT.
 
 ## Изменение архитектуры
 

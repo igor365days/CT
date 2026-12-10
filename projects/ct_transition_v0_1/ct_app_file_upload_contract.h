@@ -26,9 +26,36 @@ struct CommonAppFileUploadRequest
     const uint8_t* data;
     size_t length;
     size_t totalSize;
-    uint8_t catalogKind; // 0=asset, 1=products catalog, 2=templates catalog
+    uint8_t context; // Opaque APPLICATION-owned route context; CT never interprets it.
     char filename[COMMON_APP_FILE_UPLOAD_FILENAME_MAX + 1];
 };
+
+// A deferred abort is a two-byte, worker-consumed cleanup latch. It reuses the
+// existing APPLICATION loop and mailbox consumer; it creates no task or queue.
+struct CommonAppFileUploadAbortLatch
+{
+    uint8_t context;
+    bool pending;
+};
+
+inline void commonAppFileUploadDeferAbort(CommonAppFileUploadAbortLatch& latch,
+                                          uint8_t context)
+{
+    latch.context = context;
+    latch.pending = true;
+}
+
+inline bool commonAppFileUploadTakeDeferredAbort(
+    CommonAppFileUploadAbortLatch& latch,
+    CommonAppFileUploadRequest& request)
+{
+    if (!latch.pending) return false;
+    request = {};
+    request.event = CommonAppFileUploadEvent::ABORT;
+    request.context = latch.context;
+    latch.pending = false;
+    return true;
+}
 
 inline bool commonAppFileUploadFilenameValid(const char* filename)
 {
@@ -57,13 +84,11 @@ inline bool commonAppFileUploadRequestValid(
         case CommonAppFileUploadEvent::START:
             return commonAppFileUploadFilenameValid(request.filename) &&
                    request.length == 0 && request.data == nullptr &&
-                   request.totalSize <= COMMON_APP_FILE_UPLOAD_TOTAL_MAX &&
-                   request.catalogKind <= 2;
+                   request.totalSize <= COMMON_APP_FILE_UPLOAD_TOTAL_MAX;
         case CommonAppFileUploadEvent::WRITE:
             return request.data != nullptr && request.length > 0 &&
                    request.length <= COMMON_APP_FILE_UPLOAD_CHUNK_MAX &&
-                   request.totalSize == 0 && request.catalogKind == 0 &&
-                   request.filename[0] == '\0';
+                   request.totalSize == 0 && request.filename[0] == '\0';
         case CommonAppFileUploadEvent::FINISH:
         case CommonAppFileUploadEvent::ABORT:
             return request.data == nullptr && request.length == 0 &&

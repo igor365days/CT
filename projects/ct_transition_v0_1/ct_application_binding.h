@@ -11,24 +11,24 @@ inline void appSetup() {}
 inline void appLoop() {}
 inline int appStop() { return 0; }
 
-inline bool appHandleFileUpload(const CommonAppFileUploadRequest&) { return false; }
-
-inline bool appHandleCatalogItem(const char*, const char*, size_t,
-                               uint8_t*, size_t, size_t& outputLength,
-                               uint8_t& outputType)
+inline bool appHandleFileUpload(const CommonAppFileUploadRequest&, uint8_t& errorCode)
 {
-    outputLength = 0;
-    outputType = 0;
+    errorCode = 0;
     return false;
 }
 
-inline bool appHandleWebAction(const char*, const char*, size_t)
+inline bool appHandleWebAction(const char*, const char*, size_t,
+                               uint8_t*, size_t, size_t& responseLength,
+                               uint8_t& responseType)
 {
+    responseLength = 0;
+    responseType = 0;
     return false;
 }
+
+inline void appRegisterWebRoutes() {}
 
 inline void appWebPage();
-inline void appCatalogPage(bool) { appWebPage(); }
 
 inline void appWebPage()
 {

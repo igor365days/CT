@@ -4,10 +4,12 @@
 #include <stdint.h>
 #include <string.h>
 
-// One bounded COMMON -> APPLICATION web command. The payload is opaque to
-// COMMON; APPLICATION owns its format and validation.
+// One bounded COMMON -> APPLICATION web command. Name and payload are opaque to
+// COMMON; APPLICATION owns their format, validation and response interpretation.
+// The fixed response buffer is likewise opaque to COMMON.
 static const size_t COMMON_APP_WEB_ACTION_NAME_MAX = 23;
 static const size_t COMMON_APP_WEB_ACTION_PAYLOAD_MAX = 191;
+static const size_t COMMON_APP_WEB_ACTION_RESPONSE_CAPACITY = 516;
 
 enum class CommonApplicationWebActionState : uint8_t
 {
