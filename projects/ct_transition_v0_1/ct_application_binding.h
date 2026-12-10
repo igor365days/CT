@@ -1,7 +1,8 @@
 #pragma once
 
 // Standalone CT composition: no concrete APPLICATION is selected.
-// Keep this binding intentionally inert; COMMON owns the lifecycle worker.
+// Keep this binding intentionally inert. No APPLICATION runtime is present.
+#define CT_HAS_APPLICATION 0
 
 inline void appLoadConfig() {}
 inline void appSaveConfig() {}
