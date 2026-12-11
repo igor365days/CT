@@ -56,8 +56,9 @@ Latest relevant PR CI evidence:
 - PR #9 integration [run 48567774609](https://github.com/igor365days/CT/actions/runs/48567774609): CT + ScalePrinter compilation passed for both targets.
 - PR #11 release-policy synchronization [run 48741270803](https://github.com/igor365days/CT/actions/runs/48741270803): native tests, standalone boundary check and standalone firmware compilation passed for both targets.
 - PR #11 integration [run 48741270791](https://github.com/igor365days/CT/actions/runs/48741270791): CT + ScalePrinter compilation passed for both targets.
+- Post-merge validation on current main HEAD `c3cdce10192fb3426023c5761385f1103ef33388`: [platform run 48742136500](https://github.com/igor365days/CT/actions/runs/48742136500) and [integration run 48742136539](https://github.com/igor365days/CT/actions/runs/48742136539) both completed successfully, including native tests, standalone boundary check, and both target builds.
 
-The PR #9 CI ran on code head `4cf74a217b8d6ee0610cc35fdcc279604f842cfe`; its subsequent synchronization commit only merged the current-main documentation file and did not change firmware source. The final merge commit is `c3cdce10192fb3426023c5761385f1103ef33388`. A separate post-merge CI run on that merge commit was not returned by the workflow-run lookup; do not represent the PR runs as a physical test or runtime measurement.
+The PR #9 CI ran on code head `4cf74a217b8d6ee0610cc35fdcc279604f842cfe`; its subsequent synchronization commit only merged the current-main documentation file and did not change firmware source. The final merge commit is `c3cdce10192fb3426023c5761385f1103ef33388`, and post-merge platform/integration CI passed on that exact main HEAD. These CI results do not represent physical testing or runtime resource measurements.
 
 The CT + ScalePrinter workflow is a temporary compatibility check only; it is not part of the standalone CT product or release. Keep it until a generic integration workflow exists in the APPLICATION repository and passes for both targets.
 
