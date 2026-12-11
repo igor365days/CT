@@ -1008,6 +1008,7 @@ static const char* commonApplicationStateName()
 {
     switch (applicationLifecycleState)
     {
+        case ApplicationLifecycleState::NOT_SELECTED: return "NOT_SELECTED";
         case ApplicationLifecycleState::NOT_STARTED: return "NOT_STARTED";
         case ApplicationLifecycleState::STARTING: return "STARTING";
         case ApplicationLifecycleState::RUNNING: return "RUNNING";
@@ -7134,6 +7135,10 @@ IPAddress commonGetIPAddress()
 // or one concrete application binding at this include point.
 #include "ct_application_binding.h"
 
+#ifndef CT_HAS_APPLICATION
+#define CT_HAS_APPLICATION 1
+#endif
+
 // COMMON-owned asynchronous Wi-Fi provisioning and scan manager.
 #include "ct_wifi_provisioning_manager.h"
 
@@ -7265,7 +7270,12 @@ void setup()
     // APPLICATION configuration
     // --------------------------------------------------------
 
+#if CT_HAS_APPLICATION
     appLoadConfig();
+#else
+    applicationLifecycleState = ApplicationLifecycleState::NOT_SELECTED;
+    applicationStateChangedAtMs = millis();
+#endif
 
     // --------------------------------------------------------
     // Network
@@ -7303,9 +7313,12 @@ void setup()
     startWebServer();
     commonLifecycleState = CommonLifecycleState::WEB_READY;
 
-    // APPLICATION starts only after the COMMON web server is available.
-    // Its callbacks now run in a separate FreeRTOS task.
+    // Start the APPLICATION worker only when a concrete binding is linked.
+#if CT_HAS_APPLICATION
     applicationRuntimeStart();
+#else
+    Serial.println("APPLICATION runtime not started: no APPLICATION selected.");
+#endif
 
 #if CT_ENABLE_BLE
     // BLE GATT is a COMMON provisioning transport, available only in Setup/Recovery.
@@ -7340,9 +7353,11 @@ void loop()
 #if CT_ENABLE_BLE
     commonBleProvisioningLoop();
 #endif
+#if CT_HAS_APPLICATION
     commonProcessApplicationLifecycleReports();
     commonMonitorApplicationTaskExit();
     commonMonitorApplicationHeartbeat();
+#endif
 
 #if CT_RUNTIME_TEST_CONSOLE
     commonProcessApplicationRuntimeTestConsole();
