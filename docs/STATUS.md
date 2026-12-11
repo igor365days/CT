@@ -6,7 +6,7 @@ Last updated: 2026-12-11. GitHub is the source of truth.
 
 - Repository: `igor365days/CT`
 - Primary branch: `main`
-- Current main HEAD before this final status correction: `c01869b3f946a19cb904e51614e9a14aa25a0c00` (merge commit for PR #14).
+- Current main HEAD before this physical-validation record: `a3d1a04750645f57495f899e94c1abcf6bb525f2` (merge commit for PR #15).
 - PR #1 (ecosystem operating model): merged.
 - PR #2 (CT / APPLICATION web boundary): merged.
 - PR #3 (standalone CT platform baseline): merged as `714647c43c1a9ede7d56c77e28bc8095577f4c03`.
@@ -18,6 +18,7 @@ Last updated: 2026-12-11. GitHub is the source of truth.
 - PR #12 (remove application-specific CT details and strengthen boundary guard): merged as `f4885b29df6c967af1121e89b58c4e94756ebe33`.
 - PR #13 (refresh CT status after PR #12 and prepare v1.0.0): merged as `e6f529ada0db48de439af212fe5859870fff8218`.
 - PR #14 (finalize CT status and v1.0.0 release candidate record): merged as `c01869b3f946a19cb904e51614e9a14aa25a0c00`.
+- PR #15 (correct final CT status and identify v1.0.0 release candidate): merged as `a3d1a04750645f57495f899e94c1abcf6bb525f2`.
 
 The primary firmware product is standalone CT. It does not include a concrete APPLICATION and does not require APPLICATION sources.
 
@@ -53,7 +54,7 @@ The governing policy is in [RELEASING.md](RELEASING.md).
 - Stable tags use immutable `vMAJOR.MINOR.PATCH` names.
 - Successful CI on the exact tagged commit is the stable-release gate. Physical hardware tests are separate and do not block stable publication.
 - The tag-triggered workflow is `.github/workflows/ct-release.yml`. It accepts stable SemVer tags, runs native tests and the standalone boundary check, builds standalone firmware for both targets using Arduino ESP32 core `3.3.12` and `min_spiffs`, generates build metadata and SHA-256 checksums, and publishes the four defined release assets.
-- The workflow configuration has been inspected. Its first tag-triggered execution and publication have not yet been exercised; the v1.0.0 run will be the first end-to-end validation of packaging and GitHub Release publication.
+- The first tag-triggered release workflow completed successfully for `v1.0.0` on the exact approved commit `a3d1a04750645f57495f899e94c1abcf6bb525f2`.
 - The release metadata marks physical hardware tests as `not_performed` unless separate evidence is available.
 
 ## CI and verification evidence
@@ -86,20 +87,53 @@ The governing policy is in [RELEASING.md](RELEASING.md).
 - Intended first stable release: `v1.0.0`.
 - Proposed release source: the merge commit of PR #15, which will contain this final status correction. Its exact SHA will be presented for explicit release approval after PR #15 is merged.
 - PR #13 and PR #14 were documentation-only. Their platform and integration CI passed on the PR heads; each merge commit retained the tested tree. The release workflow will perform the mandatory native tests, boundary check, and builds on both targets against the exact approved PR #15 merge commit.
-- No `v1.0.0` tag or GitHub Release exists.
-- The exact source commit must be explicitly approved before creating the immutable `v1.0.0` tag.
-- After tagging, verify the tag points to the approved commit, the release workflow succeeds, all four expected assets are published, and SHA-256 checksums match independently.
-- Physical hardware validation remains separate and must be recorded per target. The release must not be described as hardware-validated based on CI.
+- Stable release `v1.0.0` is published at https://github.com/igor365days/CT/releases/tag/v1.0.0.
+- Immutable tag `v1.0.0` points to approved commit `a3d1a04750645f57495f899e94c1abcf6bb525f2`.
+- Release workflow [run 48764864466](https://github.com/igor365days/CT/actions/runs/48764864466) completed with **success**. Native CT contract tests, standalone boundary validation, ESP32-C3 build, Classic ESP32 build, metadata/checksum generation, and GitHub Release publication all passed.
+- All four expected assets are published: ESP32-C3 firmware, Classic ESP32 firmware, build metadata, and SHA-256 checksum file. GitHub reports the uploaded asset digests; the workflow completed successfully. No independent download-and-recompute verification is recorded here.
+- Physical hardware validation is recorded separately below. The release must not be described as hardware-validated based on CI.
 
 ## Open work
 
-- Complete the first stable release procedure for `v1.0.0` after explicit approval of the exact PR #15 merge commit.
-- Execute and record physical tests separately on ESP32-C3 and Classic ESP32.
+- Extend physical validation only where needed: dedicated OTA update/rollback verification, longer-duration stability, and attached-peripheral tests if/when relevant.
 - Move the temporary CT-side external-APPLICATION integration check to a generic integration workflow in the APPLICATION repository; retire the temporary CT workflow only after the replacement passes for both targets.
 - Continue CT platform development in separate, scoped changes after the first stable baseline is documented and published.
+
+## Physical hardware validation — CT v1.0.0
+
+Physical validation was reported by the user on 2026-12-11 for both supported targets after installing the release firmware. The supplied `/status` screenshots show `CT v1.0.0`, `COMMON lifecycle: WEB_READY`, `APPLICATION lifecycle: NOT_SELECTED`, normal mode, completed COMMON configuration, and an active Wi-Fi connection. The user confirmed that both controllers operate and restart successfully, and subsequently confirmed that the checks were working.
+
+| Check / observation | ESP32-C3 | Classic ESP32 |
+|---|---|---|
+| Board identification | ESP32-C3 | ESP32-D0WD-V3 |
+| CT version | 1.0.0 | 1.0.0 |
+| COMMON lifecycle | WEB_READY | WEB_READY |
+| APPLICATION lifecycle | NOT_SELECTED (expected standalone state) | NOT_SELECTED (expected standalone state) |
+| Wi-Fi | Connected; RSSI -53 dBm in screenshot | Connected; RSSI -21 dBm in screenshot |
+| Web status page | Displayed | Displayed |
+| Restart / continued operation | User-confirmed working | User-confirmed working |
+| Configuration after power cycle | User-confirmed working | User-confirmed working |
+
+### Runtime snapshots from `/status`
+
+Values are observations at page-open time, not controlled stress-test results.
+
+| Metric | ESP32-C3 | Classic ESP32 |
+|---|---:|---:|
+| Free heap | 182 KB | 211 KB |
+| Minimum free heap since boot | 155 KB | 193–194 KB |
+| Largest free heap block | 111–112 KB | 107–108 KB |
+| Free loop-task stack minimum | 4700 words | 4768 words |
+| Firmware size reported by device | 1189 KB | 1105 KB |
+| OTA space reported by device | 1920 KB | 1920 KB |
+| APPLICATION task | Not created | Not created |
+| APPLICATION queue overflows | 0 | 0 |
+
+The small variation between the page header and detailed memory panel reflects separate live snapshots. Stack values are FreeRTOS words, not bytes. CPU usage, long-duration stability, and a dedicated OTA update/rollback cycle were not independently measured in this test record. The physical validation does not change the CI-only stable-release gate or the immutable `v1.0.0` release assets.
 
 ## Resource and verification limits
 
 - Previously recorded Flash/global RAM figures are compile-time measurements only.
-- No runtime free-heap, minimum-free-heap, largest-free-block, stack high-water, or CPU measurements are claimed here.
-- No physical hardware test results are claimed here.
+- Runtime heap observations from the two live status pages are recorded below. They are point-in-time snapshots, not long-duration minima or controlled benchmark results.
+- CPU utilization and dedicated stack high-water measurements were not recorded.
+- Physical tests are user-reported and supported by the supplied status-page screenshots; no independent lab instrumentation or raw serial logs are available.
