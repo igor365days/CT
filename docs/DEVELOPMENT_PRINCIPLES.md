@@ -1,20 +1,20 @@
-# Project development principles
+# CT development principles
 
-These rules govern implementation priorities for CT Modular / ScalePrinter.
+These rules govern implementation priorities for the standalone CT platform.
 
 ## 1. Primary objective: reach a working result quickly
 
-The highest priority is the **fastest practical delivery of a working prototype**, followed by the **fastest practical transition to a tested working unit**.
+The highest priority is the fastest practical delivery of a working CT platform, followed by validation on the actual supported controller hardware.
 
 Work in this order:
 
-1. Implement the minimum complete end-to-end functionality.
+1. Implement the minimum complete platform functionality.
 2. Build and run available automated tests.
-3. Deliver the prototype for physical testing on the actual controller, scales and printer.
+3. Validate the firmware on the actual controller.
 4. Fix issues found in real tests.
-5. Stabilize the tested configuration and produce the working unit.
+5. Stabilize the tested configuration.
 
-Prefer completing a usable vertical slice over polishing isolated subsystems or expanding speculative safeguards. Do not delay the prototype for nonessential abstractions, exhaustive edge-case coverage, or hypothetical scenarios.
+Prefer completing a usable vertical slice over polishing isolated subsystems or expanding speculative safeguards. Do not delay delivery for nonessential abstractions, exhaustive edge-case coverage, or hypothetical scenarios.
 
 ## 2. Operating assumptions
 
@@ -25,7 +25,7 @@ Unless actual evidence indicates otherwise, assume:
 - the filesystem is healthy;
 - network connections and software components operate normally.
 
-Do not design or test elaborate power-loss recovery, rollback, backup, or restart-recovery mechanisms solely for hypothetical outages. Do not add redundant state machines or recovery layers without a demonstrated operational need.
+Do not design elaborate power-loss recovery, rollback, backup, or restart-recovery mechanisms solely for hypothetical outages. Do not add redundant state machines or recovery layers without a demonstrated operational need.
 
 ## 3. Handle real errors, not imagined failure scenarios
 
@@ -36,17 +36,17 @@ Keep checks that protect normal operation and input/data correctness, including:
 - buffer and size limits;
 - insufficient storage space;
 - actual filesystem read/write/rename failures;
-- failed network or device operations when observed in normal operation.
+- failed network or hardware operations observed in normal operation.
 
 These checks must remain proportionate to the feature. A real error must be handled clearly, but speculative recovery machinery is not a development goal.
 
 ## 4. Resource discipline
 
-Every component must have a concrete purpose. Minimize Flash, static RAM, runtime heap, fragmentation, stack, temporary buffers, CPU load, background activity, network resources and storage writes.
+Every component must have a concrete purpose. Minimize Flash, static RAM, runtime heap, fragmentation, stack, temporary buffers, CPU load, background activity, network resources, and storage writes.
 
-Reuse existing COMMON mechanisms. Avoid unnecessary libraries, tasks, timers, polling, duplicate state, dynamic allocation and abstractions. Measure resource use for meaningful changes and retain enough margin for reliable operation.
+Reuse existing CT mechanisms. Avoid unnecessary libraries, tasks, timers, polling, duplicate state, dynamic allocation, and abstractions. Measure resource use for meaningful changes and retain enough margin for reliable operation.
 
-Resource optimization must not become a reason to postpone the working prototype. First choose the simplest implementation that meets the actual requirements; optimize measured bottlenecks and meaningful resource costs.
+Resource optimization must not become a reason to postpone required platform functionality. First choose the simplest implementation that meets actual requirements; optimize measured bottlenecks and meaningful resource costs.
 
 ## 5. Engineering workflow
 
@@ -64,12 +64,12 @@ Keep automated verification distinct from physical hardware verification. Never 
 
 Before adding functionality or defensive complexity, ask:
 
-- Does it directly advance the working prototype or solve a demonstrated problem?
+- Does it directly advance the CT platform or solve a demonstrated problem?
 - Is there already a mechanism that can be reused?
 - What is its measurable resource cost?
 - Can the same requirement be met with a smaller implementation?
 - Will it delay delivery without improving a tested requirement?
 
-If it does not materially advance the prototype, solve a real problem, or protect a required behavior, defer it.
+If it does not materially advance the platform, solve a real problem, or protect a required behavior, defer it.
 
-**Project priority: maximum practical functionality and reliability, delivered as quickly as possible, with the minimum justified complexity and resource consumption.**
+**Project priority: deliver a functional, reliable, universal CT platform with the minimum justified complexity and resource consumption.**

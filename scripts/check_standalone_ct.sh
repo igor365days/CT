@@ -2,30 +2,49 @@
 set -eu
 
 SOURCE_DIR="projects/ct_transition_v0_1"
+TEST_DIR="tests/native"
+WORKFLOW_DIR=".github/workflows"
+TEMP_INTEGRATION_WORKFLOW="$WORKFLOW_DIR/scaleprinter-integration.yml"
 
-if [ ! -d "$SOURCE_DIR" ]; then
-  echo "ERROR: CT firmware source directory not found: $SOURCE_DIR" >&2
-  exit 1
-fi
+for directory in "$SOURCE_DIR" "$TEST_DIR" "$WORKFLOW_DIR"; do
+  if [ ! -d "$directory" ]; then
+    echo "ERROR: required CT boundary directory not found: $directory" >&2
+    exit 1
+  fi
+done
 
-# These names and symbols belong to concrete applications, not the CT platform.
-# Scan firmware source only; architecture documentation may describe applications.
-if grep -R -n -E 'ScalePrinter|scaleprinter|CAS_PRII|ScaleProfile|ZPL' \
-  "$SOURCE_DIR" --include='*.ino' --include='*.h'; then
-  echo "ERROR: application-specific implementation detected in standalone CT source." >&2
-  exit 1
-fi
+# Concrete APPLICATION names, protocols, formats and page handlers must not
+# enter CT firmware, native tests, or CT-only CI/release workflows.
+# The one explicitly allowlisted temporary integration workflow is excluded:
+# it remains until the APPLICATION repository owns a passing generic workflow.
+FORBIDDEN='ScalePrinter|scaleprinter|appScaleProfilesPage|appSettingsPage|appTemplateBuilderPage|CAS_PRII|ScaleProfile|HPRT|HD600|ZPL|weightSnapshot|productTemplate'
 
-# The standalone binding must exist and must not select a concrete application.
-BINDING="$SOURCE_DIR/ct_application_binding.h"
-if [ ! -f "$BINDING" ]; then
-  echo "ERROR: standalone CT binding is missing." >&2
-  exit 1
-fi
+check_tree() {
+  label="$1"
+  shift
+  if grep -R -n -E "$FORBIDDEN" "$@" \
+    --include='*.ino' --include='*.h' --include='*.hpp' \
+    --include='*.c' --include='*.cc' --include='*.cpp' --include='*.cxx' \
+    --include='*.sh' --include='*.yml' --include='*.yaml' \
+    --include='*.json' --include='*.ini' --include='*.toml' \
+    --include='*.properties'; then
+    echo "ERROR: application-specific dependency detected in $label." >&2
+    exit 1
+  fi
+}
 
-if grep -n -E 'ScalePrinter|scaleprinter|CAS_PRII|ScaleProfile|ZPL' "$BINDING"; then
-  echo "ERROR: standalone CT binding references a concrete application." >&2
-  exit 1
-fi
+check_tree "CT firmware source" "$SOURCE_DIR"
+check_tree "native tests" "$TEST_DIR"
+
+# Check CT platform and release workflows, while retaining the temporary
+# external-APPLICATION compatibility workflow as an explicit exception.
+for workflow in "$WORKFLOW_DIR"/*.yml "$WORKFLOW_DIR"/*.yaml; do
+  [ -f "$workflow" ] || continue
+  [ "$workflow" = "$TEMP_INTEGRATION_WORKFLOW" ] && continue
+  if grep -n -E "$FORBIDDEN" "$workflow"; then
+    echo "ERROR: application-specific dependency detected in CT workflow: $workflow" >&2
+    exit 1
+  fi
+done
 
 echo "Standalone CT boundary check: PASS"
