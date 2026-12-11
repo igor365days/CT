@@ -6,13 +6,16 @@ Last updated: 2026-12-11. GitHub is the source of truth.
 
 - Repository: `igor365days/CT`
 - Primary branch: `main`
-- Current main HEAD: `c3cdce10192fb3426023c5761385f1103ef33388`.
+- Current main HEAD at this status update: `f4885b29df6c967af1121e89b58c4e94756ebe33` (merge commit for PR #12).
 - PR #1 (ecosystem operating model): merged.
 - PR #2 (CT / APPLICATION web boundary): merged.
 - PR #3 (standalone CT platform baseline): merged as `714647c43c1a9ede7d56c77e28bc8095577f4c03`.
 - PR #4 (standalone CT release pipeline): merged as `0e95d6bdb0140da6712e95dbabd75f0ddfac1c10`.
-- PR #10 (Git PR / merge / rollback workflow): merged as `95a337dab58b8873c182ef68f411427011fb32ca`.
+- PR #6 (initial CT release policy): merged; superseded and synchronized by PR #11.
 - PR #9 (standalone APPLICATION lifecycle): merged as `c3cdce10192fb3426023c5761385f1103ef33388`.
+- PR #10 (Git PR / merge / rollback workflow): merged as `95a337dab58b8873c182ef68f411427011fb32ca`.
+- PR #11 (CT release policy and CI-only stable release gate): merged as `fa788228b3aa6a71bbba6de090d90feefabdc34c`.
+- PR #12 (remove application-specific CT details and strengthen boundary guard): merged as `f4885b29df6c967af1121e89b58c4e94756ebe33`.
 
 The primary firmware product is standalone CT. It does not include a concrete APPLICATION and does not require APPLICATION sources.
 
@@ -35,47 +38,58 @@ The primary firmware product is standalone CT. It does not include a concrete AP
 - Supported targets: ESP32-C3 and Classic ESP32.
 - Build profile: Espressif Arduino core `3.3.12`, partition `min_spiffs`.
 - The platform CI runs native CT tests, the targeted source-boundary guard, and standalone firmware compilation for both targets.
+- PR #12 made the TCP service documentation generic, renamed the CT development-principles documents, neutralized a native file-storage test fixture, and expanded the source-boundary guard across firmware source, native tests, and CT-only workflows. It did not change firmware runtime behavior or the public API.
+- The temporary `scaleprinter-integration.yml` workflow remains an external compatibility check only; it is not part of the standalone CT product or release.
 
-## Release policy
+## Release policy and pipeline
 
-The governing rules are in [RELEASING.md](RELEASING.md).
+The governing policy is in [RELEASING.md](RELEASING.md).
 
-- Versioning: Semantic Versioning `MAJOR.MINOR.PATCH`, shared by all supported targets.
+- Versioning: Semantic Versioning `MAJOR.MINOR.PATCH`, shared by ESP32-C3 and Classic ESP32.
 - Development builds are identified by commit SHA and CI run, not by stable version tags.
-- RC versions use SemVer prerelease identifiers (for example `v1.0.0-rc.1`); the current stable release workflow does not publish RCs.
-- Stable release tags are immutable and are created only on an approved commit after mandatory CI passes for both targets.
-- **Physical hardware tests are separate from the stable release gate.** A successful CI run is sufficient for the release gate; physical testing can be recorded independently before or after publication.
-- Never describe a release as hardware-validated without separate successful hardware-test evidence.
+- Stable tags use immutable `vMAJOR.MINOR.PATCH` names.
+- Successful CI on the exact tagged commit is the stable-release gate. Physical hardware tests are separate and do not block stable publication.
+- The tag-triggered workflow is `.github/workflows/ct-release.yml`. It accepts stable SemVer tags, runs native tests and the standalone boundary check, builds standalone firmware for both targets using Arduino ESP32 core `3.3.12` and `min_spiffs`, generates build metadata and SHA-256 checksums, and publishes the four defined release assets.
+- The workflow configuration has been inspected. Its first tag-triggered execution and publication have not yet been exercised; the v1.0.0 run will be the first end-to-end validation of packaging and GitHub Release publication.
+- The release metadata marks physical hardware tests as `not_performed` unless separate evidence is available.
 
-## CI and verification limits
+## CI and verification evidence
 
-Latest relevant PR CI evidence:
-- PR #10 platform validation [run 48739807501](https://github.com/igor365days/CT/actions/runs/48739807501): native tests, standalone boundary check and ESP32-C3 / Classic ESP32 firmware compilation passed.
-- PR #10 integration [run 48739807537](https://github.com/igor365days/CT/actions/runs/48739807537): CT + ScalePrinter compilation passed for both targets.
-- PR #9 platform validation [run 48567774386](https://github.com/igor365days/CT/actions/runs/48567774386): native tests, standalone boundary check and ESP32-C3 / Classic ESP32 firmware compilation passed for the lifecycle code head.
-- PR #9 integration [run 48567774609](https://github.com/igor365days/CT/actions/runs/48567774609): CT + ScalePrinter compilation passed for both targets.
-- PR #11 release-policy synchronization [run 48741270803](https://github.com/igor365days/CT/actions/runs/48741270803): native tests, standalone boundary check and standalone firmware compilation passed for both targets.
-- PR #11 integration [run 48741270791](https://github.com/igor365days/CT/actions/runs/48741270791): CT + ScalePrinter compilation passed for both targets.
-- Post-merge validation on current main HEAD `c3cdce10192fb3426023c5761385f1103ef33388`: [platform run 48742136500](https://github.com/igor365days/CT/actions/runs/48742136500) and [integration run 48742136539](https://github.com/igor365days/CT/actions/runs/48742136539) both completed successfully, including native tests, standalone boundary check, and both target builds.
+### PR #12 final merge commit
 
-The PR #9 CI ran on code head `4cf74a217b8d6ee0610cc35fdcc279604f842cfe`; its subsequent synchronization commit only merged the current-main documentation file and did not change firmware source. The final merge commit is `c3cdce10192fb3426023c5761385f1103ef33388`, and post-merge platform/integration CI passed on that exact main HEAD. These CI results do not represent physical testing or runtime resource measurements.
+- Main HEAD: `f4885b29df6c967af1121e89b58c4e94756ebe33`.
+- CT platform validation [run 48752997531](https://github.com/igor365days/CT/actions/runs/48752997531), workflow run #40, event `push` on `main`: **success** on the exact merge commit.
+- The run completed all three jobs successfully:
+  - native-tests: native lifecycle and service contract tests passed;
+  - firmware / ESP32-C3: standalone boundary check and firmware compilation passed;
+  - firmware / Classic ESP32: standalone boundary check and firmware compilation passed.
+- CT + APPLICATION integration [run 48742528781](https://github.com/igor365days/CT/actions/runs/48742528781), PR run #34 on PR head `2e5b3386f35d3455729a7822cd674b719424372f`: **success**, including both target integration builds. This integration run is evidence for the PR head, not a post-merge run on the merge commit.
 
-The CT + ScalePrinter workflow is a temporary compatibility check only; it is not part of the standalone CT product or release. Keep it until a generic integration workflow exists in the APPLICATION repository and passes for both targets.
+### Earlier platform evidence
 
-CI does not establish physical hardware behavior or runtime heap/stack margins. Physical Wi-Fi recovery, WebServer/authentication, storage recovery, OTA behavior, peripherals, runtime Heap/Stack and CPU tests remain separately tracked.
+- PR #11 release-policy synchronization: platform run [48741270803](https://github.com/igor365days/CT/actions/runs/48741270803) and integration run [48741270791](https://github.com/igor365days/CT/actions/runs/48741270791) passed.
+- PR #9 post-merge main validation: platform run [48742136500](https://github.com/igor365days/CT/actions/runs/48742136500) and integration run [48742136539](https://github.com/igor365days/CT/actions/runs/48742136539) passed on main HEAD `c3cdce10192fb3426023c5761385f1103ef33388`.
+- CI evidence establishes native-test and compile outcomes for the recorded commits, toolchain, targets, and partition profile. It does not establish physical operation or runtime resource margins.
 
-Previously recorded Flash/global RAM figures are compile-time measurements only. No runtime resource measurements are claimed here.
+## Release state and v1.0.0 preparation
 
-## Release state
-
-- First intended stable version: `v1.0.0`.
-- GitHub Release and stable tag: not verified as published.
-- Physical hardware validation: separate activity; status must be recorded per target and does not block stable publication.
+- Intended first stable release: `v1.0.0`.
+- Release source candidate currently under consideration: main commit `f4885b29df6c967af1121e89b58c4e94756ebe33`.
+- The exact candidate commit has passed the mandatory platform CI gate on both supported targets, as recorded above.
+- No `v1.0.0` tag or GitHub Release has been created or verified as published.
+- The exact source commit must be explicitly approved before creating the immutable `v1.0.0` tag.
+- After tagging, verify the tag points to the approved commit, the release workflow succeeds, all four expected assets are published, and SHA-256 checksums match independently.
+- Physical hardware validation remains separate and must be recorded per target. The release must not be described as hardware-validated based on CI.
 
 ## Open work
 
-- PR #11: release policy and CI-only stable release gate; open and being synchronized with the current main.
-- PR #6: original release-policy PR; remains open pending replacement by PR #11.
-- Complete the audit and remove any remaining APPLICATION-specific dependency from CT source/build/test configuration.
-- Strengthen `scripts/check_standalone_ct.sh` to cover all relevant source/configuration files and missing forbidden identifiers.
-- Keep the temporary CT + ScalePrinter integration workflow until the APPLICATION repository has a generic integration workflow passing for both targets.
+- Complete the first stable release procedure for `v1.0.0` after explicit approval of the exact source commit.
+- Execute and record physical tests separately on ESP32-C3 and Classic ESP32.
+- Move the temporary CT-side external-APPLICATION integration check to a generic integration workflow in the APPLICATION repository; retire the temporary CT workflow only after the replacement passes for both targets.
+- Continue CT platform development in separate, scoped changes after the first stable baseline is documented and published.
+
+## Resource and verification limits
+
+- Previously recorded Flash/global RAM figures are compile-time measurements only.
+- No runtime free-heap, minimum-free-heap, largest-free-block, stack high-water, or CPU measurements are claimed here.
+- No physical hardware test results are claimed here.
