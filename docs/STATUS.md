@@ -6,7 +6,7 @@ Last updated: 2026-12-11. GitHub is the source of truth.
 
 - Repository: `igor365days/CT`
 - Primary branch: `main`
-- Current main HEAD at this status update: `f4885b29df6c967af1121e89b58c4e94756ebe33` (merge commit for PR #12).
+- Current main HEAD: `e6f529ada0db48de439af212fe5859870fff8218` (merge commit for PR #13).
 - PR #1 (ecosystem operating model): merged.
 - PR #2 (CT / APPLICATION web boundary): merged.
 - PR #3 (standalone CT platform baseline): merged as `714647c43c1a9ede7d56c77e28bc8095577f4c03`.
@@ -16,6 +16,7 @@ Last updated: 2026-12-11. GitHub is the source of truth.
 - PR #10 (Git PR / merge / rollback workflow): merged as `95a337dab58b8873c182ef68f411427011fb32ca`.
 - PR #11 (CT release policy and CI-only stable release gate): merged as `fa788228b3aa6a71bbba6de090d90feefabdc34c`.
 - PR #12 (remove application-specific CT details and strengthen boundary guard): merged as `f4885b29df6c967af1121e89b58c4e94756ebe33`.
+- PR #13 (refresh CT status after PR #12 and prepare v1.0.0): merged as `e6f529ada0db48de439af212fe5859870fff8218`.
 
 The primary firmware product is standalone CT. It does not include a concrete APPLICATION and does not require APPLICATION sources.
 
@@ -39,6 +40,7 @@ The primary firmware product is standalone CT. It does not include a concrete AP
 - Build profile: Espressif Arduino core `3.3.12`, partition `min_spiffs`.
 - The platform CI runs native CT tests, the targeted source-boundary guard, and standalone firmware compilation for both targets.
 - PR #12 made the TCP service documentation generic, renamed the CT development-principles documents, neutralized a native file-storage test fixture, and expanded the source-boundary guard across firmware source, native tests, and CT-only workflows. It did not change firmware runtime behavior or the public API.
+- PR #13 changed only `docs/STATUS.md`.
 - The temporary `scaleprinter-integration.yml` workflow remains an external compatibility check only; it is not part of the standalone CT product or release.
 
 ## Release policy and pipeline
@@ -57,13 +59,20 @@ The governing policy is in [RELEASING.md](RELEASING.md).
 
 ### PR #12 final merge commit
 
-- Main HEAD: `f4885b29df6c967af1121e89b58c4e94756ebe33`.
+- Main commit: `f4885b29df6c967af1121e89b58c4e94756ebe33`.
 - CT platform validation [run 48752997531](https://github.com/igor365days/CT/actions/runs/48752997531), workflow run #40, event `push` on `main`: **success** on the exact merge commit.
 - The run completed all three jobs successfully:
   - native-tests: native lifecycle and service contract tests passed;
   - firmware / ESP32-C3: standalone boundary check and firmware compilation passed;
   - firmware / Classic ESP32: standalone boundary check and firmware compilation passed.
 - CT + APPLICATION integration [run 48742528781](https://github.com/igor365days/CT/actions/runs/48742528781), PR run #34 on PR head `2e5b3386f35d3455729a7822cd674b719424372f`: **success**, including both target integration builds. This integration run is evidence for the PR head, not a post-merge run on the merge commit.
+
+### PR #13 documentation validation
+
+- PR #13 head: `1a1090052e9e0bc8d460a55e8056ae040285c96a`.
+- Platform validation [run 48754510862](https://github.com/igor365days/CT/actions/runs/48754510862): **success**; native tests and standalone ESP32-C3 / Classic ESP32 builds passed.
+- CT + APPLICATION integration [run 48754511161](https://github.com/igor365days/CT/actions/runs/48754511161): **success** for both target integration builds.
+- PR #13 was documentation-only. Its merge commit `e6f529ada0db48de439af212fe5859870fff8218` has the same Git tree `e561734d718c97c2a887bcbccba594218a7affb8` as the CI-tested PR head. The workflow runs were reported on the PR head SHA, not on the merge commit SHA.
 
 ### Earlier platform evidence
 
@@ -74,9 +83,10 @@ The governing policy is in [RELEASING.md](RELEASING.md).
 ## Release state and v1.0.0 preparation
 
 - Intended first stable release: `v1.0.0`.
-- Release source candidate currently under consideration: main commit `f4885b29df6c967af1121e89b58c4e94756ebe33`.
-- The exact candidate commit has passed the mandatory platform CI gate on both supported targets, as recorded above.
-- No `v1.0.0` tag or GitHub Release has been created or verified as published.
+- Proposed release source commit for approval: `e6f529ada0db48de439af212fe5859870fff8218` (current `main` HEAD).
+- This commit contains the completed CT status update and has the same source tree as PR #13 head `1a1090052e9e0bc8d460a55e8056ae040285c96a`, on which platform and integration CI both passed.
+- The CI runs above are recorded against the PR head SHA, not the exact merge commit SHA. The tag-triggered release workflow must still run successfully against the exact approved tag commit before publication can be considered complete.
+- No `v1.0.0` tag or GitHub Release exists.
 - The exact source commit must be explicitly approved before creating the immutable `v1.0.0` tag.
 - After tagging, verify the tag points to the approved commit, the release workflow succeeds, all four expected assets are published, and SHA-256 checksums match independently.
 - Physical hardware validation remains separate and must be recorded per target. The release must not be described as hardware-validated based on CI.
