@@ -6,11 +6,13 @@ Last updated: 2026-12-11. GitHub is the source of truth.
 
 - Repository: `igor365days/CT`
 - Primary branch: `main`
-- Current main HEAD at this update: `8befe3b24ab8e0e968b455ee426dbd0417357efd`.
-- PR #1 (ecosystem architecture documentation): merged.
+- Current main HEAD: `c3cdce10192fb3426023c5761385f1103ef33388`.
+- PR #1 (ecosystem operating model): merged.
 - PR #2 (CT / APPLICATION web boundary): merged.
 - PR #3 (standalone CT platform baseline): merged as `714647c43c1a9ede7d56c77e28bc8095577f4c03`.
 - PR #4 (standalone CT release pipeline): merged as `0e95d6bdb0140da6712e95dbabd75f0ddfac1c10`.
+- PR #10 (Git PR / merge / rollback workflow): merged as `95a337dab58b8873c182ef68f411427011fb32ca`.
+- PR #9 (standalone APPLICATION lifecycle): merged as `c3cdce10192fb3426023c5761385f1103ef33388`.
 
 The primary firmware product is standalone CT. It does not include a concrete APPLICATION and does not require APPLICATION sources.
 
@@ -19,8 +21,11 @@ The primary firmware product is standalone CT. It does not include a concrete AP
 - Hardware is the concrete ESP32 target and its physical resources.
 - CT (COMMON) owns controller lifecycle, configuration and storage, networking, HTTP server and authentication, transport services, OTA, diagnostics, and public APPLICATION APIs.
 - APPLICATION owns product-specific behavior in its own repository and uses CT through the public API.
-- The current main runtime still starts one APPLICATION worker unconditionally; PR #9 proposes an explicit no-APPLICATION mode and is not merged yet.
-- A multi-application dispatcher is not implemented.
+- Standalone binding sets `CT_HAS_APPLICATION=0`; concrete APPLICATION bindings retain the default `CT_HAS_APPLICATION=1`.
+- The lifecycle model includes terminal `NOT_SELECTED` state for the no-APPLICATION composition.
+- In standalone mode CT skips APPLICATION configuration loading, lifecycle queue and worker startup, and APPLICATION lifecycle report/task-exit/heartbeat processing.
+- With a concrete APPLICATION, the existing APPLICATION runtime path remains enabled.
+- One APPLICATION worker is supported by the current composition. A multi-application dispatcher is not implemented.
 
 ## Standalone firmware
 
@@ -29,7 +34,7 @@ The primary firmware product is standalone CT. It does not include a concrete AP
 - Boundary regression check: `scripts/check_standalone_ct.sh`
 - Supported targets: ESP32-C3 and Classic ESP32.
 - Build profile: Espressif Arduino core `3.3.12`, partition `min_spiffs`.
-- The platform CI checks native CT tests, the targeted source-boundary guard, and standalone firmware compilation for both targets.
+- The platform CI runs native CT tests, the targeted source-boundary guard, and standalone firmware compilation for both targets.
 
 ## Release policy
 
@@ -44,11 +49,17 @@ The governing rules are in [RELEASING.md](RELEASING.md).
 
 ## CI and verification limits
 
-Latest recorded platform CI for main HEAD `8befe3b24ab8e0e968b455ee426dbd0417357efd`:
-- [CT platform validation #29](https://github.com/igor365days/CT/actions/runs/48561013048): native tests, standalone-boundary check and firmware compile passed for ESP32-C3 and Classic ESP32.
-- [CT + ScalePrinter integration #25](https://github.com/igor365days/CT/actions/runs/48561012976): integration firmware compile passed for ESP32-C3 and Classic ESP32.
+Latest relevant PR CI evidence:
+- PR #10 platform validation [run 48739807501](https://github.com/igor365days/CT/actions/runs/48739807501): native tests, standalone boundary check and ESP32-C3 / Classic ESP32 firmware compilation passed.
+- PR #10 integration [run 48739807537](https://github.com/igor365days/CT/actions/runs/48739807537): CT + ScalePrinter compilation passed for both targets.
+- PR #9 platform validation [run 48567774386](https://github.com/igor365days/CT/actions/runs/48567774386): native tests, standalone boundary check and ESP32-C3 / Classic ESP32 firmware compilation passed for the lifecycle code head.
+- PR #9 integration [run 48567774609](https://github.com/igor365days/CT/actions/runs/48567774609): CT + ScalePrinter compilation passed for both targets.
+- PR #11 release-policy synchronization [run 48741270803](https://github.com/igor365days/CT/actions/runs/48741270803): native tests, standalone boundary check and standalone firmware compilation passed for both targets.
+- PR #11 integration [run 48741270791](https://github.com/igor365days/CT/actions/runs/48741270791): CT + ScalePrinter compilation passed for both targets.
 
-The integration workflow is a compatibility check only; it is not part of the standalone CT product or release.
+The PR #9 CI ran on code head `4cf74a217b8d6ee0610cc35fdcc279604f842cfe`; its subsequent synchronization commit only merged the current-main documentation file and did not change firmware source. The final merge commit is `c3cdce10192fb3426023c5761385f1103ef33388`. A separate post-merge CI run on that merge commit was not returned by the workflow-run lookup; do not represent the PR runs as a physical test or runtime measurement.
+
+The CT + ScalePrinter workflow is a temporary compatibility check only; it is not part of the standalone CT product or release. Keep it until a generic integration workflow exists in the APPLICATION repository and passes for both targets.
 
 CI does not establish physical hardware behavior or runtime heap/stack margins. Physical Wi-Fi recovery, WebServer/authentication, storage recovery, OTA behavior, peripherals, runtime Heap/Stack and CPU tests remain separately tracked.
 
@@ -58,11 +69,12 @@ Previously recorded Flash/global RAM figures are compile-time measurements only.
 
 - First intended stable version: `v1.0.0`.
 - GitHub Release and stable tag: not verified as published.
-- Physical hardware validation: separate activity; status must be recorded per target and must not block stable publication.
+- Physical hardware validation: separate activity; status must be recorded per target and does not block stable publication.
 
 ## Open work
 
-- PR #6: release policy and CI-only release gate; open and being synchronized with current main.
-- PR #9: standalone APPLICATION lifecycle; open.
-- PR #10: Git PR/merge/revert workflow documentation; open.
-- Full removal of any remaining APPLICATION-specific dependency from CT source/build/test configuration remains the next technical audit. The temporary CT + ScalePrinter integration workflow must remain until the APPLICATION repository provides a generic integration workflow that passes for both targets.
+- PR #11: release policy and CI-only stable release gate; open and being synchronized with the current main.
+- PR #6: original release-policy PR; remains open pending replacement by PR #11.
+- Complete the audit and remove any remaining APPLICATION-specific dependency from CT source/build/test configuration.
+- Strengthen `scripts/check_standalone_ct.sh` to cover all relevant source/configuration files and missing forbidden identifiers.
+- Keep the temporary CT + ScalePrinter integration workflow until the APPLICATION repository has a generic integration workflow passing for both targets.
