@@ -6,7 +6,7 @@ Last updated: 2026-12-11. GitHub is the source of truth.
 
 - Repository: `igor365days/CT`
 - Primary branch: `main`
-- Current main HEAD: `e6f529ada0db48de439af212fe5859870fff8218` (merge commit for PR #13).
+- Current main HEAD before this final status correction: `c01869b3f946a19cb904e51614e9a14aa25a0c00` (merge commit for PR #14).
 - PR #1 (ecosystem operating model): merged.
 - PR #2 (CT / APPLICATION web boundary): merged.
 - PR #3 (standalone CT platform baseline): merged as `714647c43c1a9ede7d56c77e28bc8095577f4c03`.
@@ -17,6 +17,7 @@ Last updated: 2026-12-11. GitHub is the source of truth.
 - PR #11 (CT release policy and CI-only stable release gate): merged as `fa788228b3aa6a71bbba6de090d90feefabdc34c`.
 - PR #12 (remove application-specific CT details and strengthen boundary guard): merged as `f4885b29df6c967af1121e89b58c4e94756ebe33`.
 - PR #13 (refresh CT status after PR #12 and prepare v1.0.0): merged as `e6f529ada0db48de439af212fe5859870fff8218`.
+- PR #14 (finalize CT status and v1.0.0 release candidate record): merged as `c01869b3f946a19cb904e51614e9a14aa25a0c00`.
 
 The primary firmware product is standalone CT. It does not include a concrete APPLICATION and does not require APPLICATION sources.
 
@@ -40,7 +41,7 @@ The primary firmware product is standalone CT. It does not include a concrete AP
 - Build profile: Espressif Arduino core `3.3.12`, partition `min_spiffs`.
 - The platform CI runs native CT tests, the targeted source-boundary guard, and standalone firmware compilation for both targets.
 - PR #12 made the TCP service documentation generic, renamed the CT development-principles documents, neutralized a native file-storage test fixture, and expanded the source-boundary guard across firmware source, native tests, and CT-only workflows. It did not change firmware runtime behavior or the public API.
-- PR #13 changed only `docs/STATUS.md`.
+- PR #13 and PR #14 changed only `docs/STATUS.md`.
 - The temporary `scaleprinter-integration.yml` workflow remains an external compatibility check only; it is not part of the standalone CT product or release.
 
 ## Release policy and pipeline
@@ -83,9 +84,8 @@ The governing policy is in [RELEASING.md](RELEASING.md).
 ## Release state and v1.0.0 preparation
 
 - Intended first stable release: `v1.0.0`.
-- Proposed release source commit for approval: `e6f529ada0db48de439af212fe5859870fff8218` (current `main` HEAD).
-- This commit contains the completed CT status update and has the same source tree as PR #13 head `1a1090052e9e0bc8d460a55e8056ae040285c96a`, on which platform and integration CI both passed.
-- The CI runs above are recorded against the PR head SHA, not the exact merge commit SHA. The tag-triggered release workflow must still run successfully against the exact approved tag commit before publication can be considered complete.
+- Proposed release source: the merge commit of PR #15, which will contain this final status correction. Its exact SHA will be presented for explicit release approval after PR #15 is merged.
+- PR #13 and PR #14 were documentation-only. Their platform and integration CI passed on the PR heads; each merge commit retained the tested tree. The release workflow will perform the mandatory native tests, boundary check, and builds on both targets against the exact approved PR #15 merge commit.
 - No `v1.0.0` tag or GitHub Release exists.
 - The exact source commit must be explicitly approved before creating the immutable `v1.0.0` tag.
 - After tagging, verify the tag points to the approved commit, the release workflow succeeds, all four expected assets are published, and SHA-256 checksums match independently.
@@ -93,7 +93,7 @@ The governing policy is in [RELEASING.md](RELEASING.md).
 
 ## Open work
 
-- Complete the first stable release procedure for `v1.0.0` after explicit approval of the exact source commit.
+- Complete the first stable release procedure for `v1.0.0` after explicit approval of the exact PR #15 merge commit.
 - Execute and record physical tests separately on ESP32-C3 and Classic ESP32.
 - Move the temporary CT-side external-APPLICATION integration check to a generic integration workflow in the APPLICATION repository; retire the temporary CT workflow only after the replacement passes for both targets.
 - Continue CT platform development in separate, scoped changes after the first stable baseline is documented and published.
