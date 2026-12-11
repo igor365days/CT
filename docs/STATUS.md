@@ -82,16 +82,13 @@ The governing policy is in [RELEASING.md](RELEASING.md).
 - PR #9 post-merge main validation: platform run [48742136500](https://github.com/igor365days/CT/actions/runs/48742136500) and integration run [48742136539](https://github.com/igor365days/CT/actions/runs/48742136539) passed on main HEAD `c3cdce10192fb3426023c5761385f1103ef33388`.
 - CI evidence establishes native-test and compile outcomes for the recorded commits, toolchain, targets, and partition profile. It does not establish physical operation or runtime resource margins.
 
-## Release state and v1.0.0 preparation
+## Release state — v1.0.0
 
-- Intended first stable release: `v1.0.0`.
-- Proposed release source: the merge commit of PR #15, which will contain this final status correction. Its exact SHA will be presented for explicit release approval after PR #15 is merged.
-- PR #13 and PR #14 were documentation-only. Their platform and integration CI passed on the PR heads; each merge commit retained the tested tree. The release workflow will perform the mandatory native tests, boundary check, and builds on both targets against the exact approved PR #15 merge commit.
 - Stable release `v1.0.0` is published at https://github.com/igor365days/CT/releases/tag/v1.0.0.
-- Immutable tag `v1.0.0` points to approved commit `a3d1a04750645f57495f899e94c1abcf6bb525f2`.
+- Tag `v1.0.0` points to the approved source commit `a3d1a04750645f57495f899e94c1abcf6bb525f2`.
 - Release workflow [run 48764864466](https://github.com/igor365days/CT/actions/runs/48764864466) completed with **success**. Native CT contract tests, standalone boundary validation, ESP32-C3 build, Classic ESP32 build, metadata/checksum generation, and GitHub Release publication all passed.
-- All four expected assets are published: ESP32-C3 firmware, Classic ESP32 firmware, build metadata, and SHA-256 checksum file. GitHub reports the uploaded asset digests; the workflow completed successfully. No independent download-and-recompute verification is recorded here.
-- Physical hardware validation is recorded separately below. The release must not be described as hardware-validated based on CI.
+- All four expected assets are published: ESP32-C3 firmware, Classic ESP32 firmware, build metadata, and SHA-256 checksum file. GitHub reports uploaded asset digests; independent download-and-recompute verification is not recorded here.
+- Physical hardware validation is recorded separately below. CI success and release publication are not evidence of physical hardware operation.
 
 ## Open work
 
