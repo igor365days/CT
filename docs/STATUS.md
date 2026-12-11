@@ -1,11 +1,12 @@
 # CT — current status
 
-Last updated: 2026-12-10. GitHub is the source of truth.
+Last updated: 2026-12-11. GitHub is the source of truth.
 
 ## Repository and product
 
 - Repository: `igor365days/CT`
 - Primary branch: `main`
+- Current main HEAD at this update: `8befe3b24ab8e0e968b455ee426dbd0417357efd`.
 - PR #1 (ecosystem architecture documentation): merged.
 - PR #2 (CT / APPLICATION web boundary): merged.
 - PR #3 (standalone CT platform baseline): merged as `714647c43c1a9ede7d56c77e28bc8095577f4c03`.
@@ -18,8 +19,8 @@ The primary firmware product is standalone CT. It does not include a concrete AP
 - Hardware is the concrete ESP32 target and its physical resources.
 - CT (COMMON) owns controller lifecycle, configuration and storage, networking, HTTP server and authentication, transport services, OTA, diagnostics, and public APPLICATION APIs.
 - APPLICATION owns product-specific behavior in its own repository and uses CT through the public API.
-
-The current runtime composition supports one APPLICATION worker. A multi-application dispatcher is not implemented.
+- The current main runtime still starts one APPLICATION worker unconditionally; PR #9 proposes an explicit no-APPLICATION mode and is not merged yet.
+- A multi-application dispatcher is not implemented.
 
 ## Standalone firmware
 
@@ -28,6 +29,7 @@ The current runtime composition supports one APPLICATION worker. A multi-applica
 - Boundary regression check: `scripts/check_standalone_ct.sh`
 - Supported targets: ESP32-C3 and Classic ESP32.
 - Build profile: Espressif Arduino core `3.3.12`, partition `min_spiffs`.
+- The platform CI checks native CT tests, the targeted source-boundary guard, and standalone firmware compilation for both targets.
 
 ## Release policy
 
@@ -42,13 +44,11 @@ The governing rules are in [RELEASING.md](RELEASING.md).
 
 ## CI and verification limits
 
-Mandatory stable-release CI:
-- native CT contract tests;
-- standalone source-boundary check;
-- standalone ESP32-C3 firmware compile;
-- standalone Classic ESP32 firmware compile;
-- build metadata and SHA-256 generation;
-- verification that the four release assets are published and checksums match.
+Latest recorded platform CI for main HEAD `8befe3b24ab8e0e968b455ee426dbd0417357efd`:
+- [CT platform validation #29](https://github.com/igor365days/CT/actions/runs/48561013048): native tests, standalone-boundary check and firmware compile passed for ESP32-C3 and Classic ESP32.
+- [CT + ScalePrinter integration #25](https://github.com/igor365days/CT/actions/runs/48561012976): integration firmware compile passed for ESP32-C3 and Classic ESP32.
+
+The integration workflow is a compatibility check only; it is not part of the standalone CT product or release.
 
 CI does not establish physical hardware behavior or runtime heap/stack margins. Physical Wi-Fi recovery, WebServer/authentication, storage recovery, OTA behavior, peripherals, runtime Heap/Stack and CPU tests remain separately tracked.
 
@@ -57,14 +57,12 @@ Previously recorded Flash/global RAM figures are compile-time measurements only.
 ## Release state
 
 - First intended stable version: `v1.0.0`.
-- GitHub Release and stable tag: not yet verified as published.
+- GitHub Release and stable tag: not verified as published.
 - Physical hardware validation: separate activity; status must be recorded per target and must not block stable publication.
 
-## Next steps
+## Open work
 
-1. Merge the approved release-policy update.
-2. Verify current main HEAD and mandatory CI on the exact intended release commit.
-3. Create the stable tag only after the CI gate passes.
-4. Verify the four release assets and SHA-256 values.
-5. Track physical hardware tests separately for ESP32-C3 and Classic ESP32.
-6. Move generic CT + APPLICATION integration firmware compilation into the relevant APPLICATION repository using a pinned CT tag/SHA; retire the temporary CT-side integration workflow only after the replacement passes.
+- PR #6: release policy and CI-only release gate; open and being synchronized with current main.
+- PR #9: standalone APPLICATION lifecycle; open.
+- PR #10: Git PR/merge/revert workflow documentation; open.
+- Full removal of any remaining APPLICATION-specific dependency from CT source/build/test configuration remains the next technical audit. The temporary CT + ScalePrinter integration workflow must remain until the APPLICATION repository provides a generic integration workflow that passes for both targets.

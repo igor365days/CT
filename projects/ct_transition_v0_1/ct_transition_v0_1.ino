@@ -73,7 +73,7 @@ const D={
 'Перезагрузка и сброс настроек':['Restart and reset settings','Перезапуск і скидання налаштувань','Перезагрузка и сброс настроек'],
 'Состояние контроллера':['Controller status','Стан контролера','Состояние контроллера'],
 '← Вернуться в COMMON':['← Back to COMMON','← Повернутися до COMMON','← Вернуться в COMMON'],
-'Версия COMMON:':['COMMON version:','Версія COMMON:','Версия COMMON:'],
+'Версия CT:':['CT version:','Версія CT:','Версия CT:'],
 'Режим:':['Mode:','Режим:','Режим:'],
 'Настройка COMMON:':['COMMON setup:','Налаштування COMMON:','Настройка COMMON:'],
 'завершена':['complete','завершено','завершена'],
@@ -577,7 +577,7 @@ function startWifiScan(){
 // COMMON — CONSTANTS
 // ============================================================
 
-const char* FIRMWARE_VERSION = "0.42-CT-TRANSITION-0.1";
+const char* FIRMWARE_VERSION = "1.0.0";
 
 // APPLICATION-provided optional text shown in the COMMON header.
 static String commonAppHeaderInfo = "";
@@ -4101,7 +4101,7 @@ void htmlHeaderStream(HtmlStreamWriter& html, const String& title)
         "<div class='container'>";
 
     html += "<div class='topbar'>";
-    html += "<div class='header-title'>Common v";
+    html += "<div class='header-title'>CT v";
     html += FIRMWARE_VERSION;
     html += " WIFI";
     if (commonAppHeaderInfo.length() > 0)
@@ -4417,7 +4417,7 @@ void handleCommonStatus()
     html += "<div><b>APPLICATION last error:</b> "; html += applicationLastErrorCode; html += "</div></div></div>";
 
     html += "<div class='info'><div class='status-info-grid'>";
-    html += "<div><b>Версия COMMON:</b> "; html += FIRMWARE_VERSION; html += "</div>";
+    html += "<div><b>Версия CT:</b> "; html += FIRMWARE_VERSION; html += "</div>";
     html += "<div><b>Режим:</b> "; html.writeEscaped(currentMode); html += "</div>";
     html += "<div><b>Настройка COMMON:</b> "; html += commonConfigured ? "завершена" : "не завершена"; html += "</div>";
     html += "<div><b>Device ID:</b> "; html.writeEscaped(deviceId); html += "</div>";
@@ -7167,7 +7167,7 @@ void setup()
     );
 
     Serial.print(
-        "COMMON v"
+        "CT v"
     );
 
     Serial.println(
