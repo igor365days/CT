@@ -1,12 +1,12 @@
 # CT — current status
 
-Last updated: 2026-12-11. GitHub is the source of truth.
+Last updated: 2026-12-14. GitHub is the source of truth.
 
 ## Repository and product
 
 - Repository: `igor365days/CT`
 - Primary branch: `main`
-- Current main HEAD before this physical-validation record: `a3d1a04750645f57495f899e94c1abcf6bb525f2` (merge commit for PR #15).
+- Current `main` HEAD: `2e17a4e43e149bdbd663978d5d93ca68a837fd1b` (merge commit for PR #16; records CT v1.0.0 physical validation).
 - PR #1 (ecosystem operating model): merged.
 - PR #2 (CT / APPLICATION web boundary): merged.
 - PR #3 (standalone CT platform baseline): merged as `714647c43c1a9ede7d56c77e28bc8095577f4c03`.
@@ -91,6 +91,10 @@ The governing policy is in [RELEASING.md](RELEASING.md).
 - Physical hardware validation is recorded separately below. CI success and release publication are not evidence of physical hardware operation.
 
 ## Open work
+
+- The current CT main HEAD includes PR #16, which records user-reported CT v1.0.0 physical validation. The immutable release tag `v1.0.0` remains at `a3d1a04750645f57495f899e94c1abcf6bb525f2`; do not move it.
+- Open Issue #5 tracks independent verification of the v1.0.0 release assets/checksums and remaining release follow-up.
+- Open Issue #8 tracks the standalone no-APPLICATION lifecycle semantics. Check its current code/history before acting; PR #9 and the v1.0.0 status already describe the NOT_SELECTED implementation, so avoid duplicating resolved work.
 
 - Extend physical validation only where needed: dedicated OTA update/rollback verification, longer-duration stability, and attached-peripheral tests if/when relevant.
 - Move the temporary CT-side external-APPLICATION integration check to a generic integration workflow in the APPLICATION repository; retire the temporary CT workflow only after the replacement passes for both targets.
