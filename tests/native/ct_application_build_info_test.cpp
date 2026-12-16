@@ -2,9 +2,13 @@
 #include <string.h>
 
 #include "../../projects/ct_transition_v0_1/ct_build_info.h"
+#include "../../projects/ct_transition_v0_1/ct_build_display.h"
 
 int main()
 {
+    assert(strcmp(ctBuildBranchDisplayValue("release/1.2"), "release/1.2") == 0);
+    assert(strcmp(ctBuildBranchDisplayValue(""), "не указана (сборка по SHA)") == 0);
+    assert(strcmp(ctBuildBranchDisplayValue(nullptr), "не указана (сборка по SHA)") == 0);
 #ifdef EXPECT_INTEGRATION_METADATA
     assert(strcmp(CT_APP_BUILD_NAME, "Example Application") == 0);
     assert(strcmp(CT_APP_BUILD_VERSION, "2.4.1") == 0);
