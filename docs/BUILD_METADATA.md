@@ -14,7 +14,7 @@ The integration build generates ct_build_info.h in the staged CT sketch. It reta
 |---|---|---|
 | CT_APP_BUILD_NAME | APPLICATION display name | Empty means no APPLICATION selected |
 | CT_APP_BUILD_VERSION | APPLICATION version | Row omitted |
-| CT_APP_BUILD_COMMIT | Full or abbreviated Git commit SHA | Row omitted |
+| CT_APP_BUILD_COMMIT | Full 40-character Git commit SHA supplied by the integration build | Row omitted |
 | CT_APP_BUILD_BRANCH | Git branch | Row omitted |
 | CT_APP_BUILD_PR | APPLICATION Pull Request number | Row omitted when not applicable |
 | CT_APP_BUILD_RUN | CI build/run number | Row omitted |
