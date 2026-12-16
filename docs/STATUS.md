@@ -91,7 +91,7 @@ The governing policy is in RELEASING.md.
 - The seven APPLICATION fields remain separate from CT_BUILD_* identity. Standalone CT uses safe empty defaults.
 - Reusable integration procedure: docs/APPLICATION_BUILD_INTEGRATION.md; concise contract: docs/BUILD_METADATA.md.
 - ScalePrinter integration is validated separately by the APPLICATION repository's exact-HEAD CI and delivery package; CT's standalone release pipeline does not depend on ScalePrinter.
-- **Open defect found in integration CI:** in `projects/ct_transition_v0_1/ct_transition_v0_1.ino` at lines 4459–4478, six empty-string checks compare against the multi-character literal `'\\0'` instead of the null character ` '\0'`. GCC reports `-Wmultichar` and always-true/false `-Wtype-limits`; the `/status` APPLICATION block can therefore render empty optional fields incorrectly. This is CT-owned rendering logic and must be corrected in CT before the metadata display is accepted.
+- **Open defect found in integration CI:** in `projects/ct_transition_v0_1/ct_transition_v0_1.ino` at lines 4459–4478, six empty-string checks compare against the multi-character literal `'\\0'` instead of the null character ` '\0'`. GCC reports `-Wmultichar` and always-true/false `-Wtype-limits`; the `/status` APPLICATION block can therefore render empty optional fields incorrectly. This is CT-owned rendering logic. CT PR #19 (head b942f2505df76ecc499591857d2c7bb0a5cd2851) corrects the six literals and adds a source-level regression check. Native tests, standalone builds for both targets, and CT + ScalePrinter integration builds pass on that PR head without these warnings. The fix is not part of main until PR #19 is merged.
 
 ## Release state — v1.0.0
 
