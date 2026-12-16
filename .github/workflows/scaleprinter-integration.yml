@@ -1,4 +1,4 @@
-name: CT + ScalePrinter integration
+name: CT + APPLICATION integration
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ on:
         default: "main"
         type: string
       scaleprinter_ref:
-        description: "ScalePrinter branch, tag or exact commit SHA"
+        description: "APPLICATION branch, tag or exact commit SHA"
         required: true
         default: "main"
         type: string
@@ -40,16 +40,16 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ct_ref || github.event.pull_request.head.sha || github.sha }}
-      - name: Check out ScalePrinter APPLICATION
+      - name: Check out APPLICATION
         uses: actions/checkout@v4
         with:
           repository: igor365days/ScalePrinter
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.scaleprinter_ref || 'main' }}
-          path: external/ScalePrinter
+          path: external/application
       - name: Record exact source revisions
         run: |
           echo "CT commit: $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
-          echo "ScalePrinter commit: $(git -C external/ScalePrinter rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "APPLICATION commit: $(git -C external/application rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: arduino/setup-arduino-cli@v2
       - name: Install Espressif core
         run: |
@@ -58,10 +58,12 @@ jobs:
           arduino-cli core update-index
           arduino-cli core install esp32:esp32@3.3.12
       - name: Stage combined firmware
+        env:
+          APPLICATION_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.scaleprinter_ref || 'main' }}
         run: |
           set -euo pipefail
           SOURCE="projects/ct_transition_v0_1"
-          APP="external/ScalePrinter/applications/scaleprinter"
+          APP="external/application/applications/scaleprinter"
           DEST="build-src/ct_transition_v0_1"
           mkdir -p "$DEST"
           cp "$SOURCE/ct_transition_v0_1.ino" "$DEST/"
@@ -71,20 +73,37 @@ jobs:
             [ "$(basename "$file")" = "ct_application_binding.h" ] || cp "$file" "$DEST/"
           done
           CT_SHA="$(git rev-parse HEAD)"
+          APP_SHA="$(git -C external/application rev-parse HEAD)"
+          APP_BRANCH=""
+          if [ "$APPLICATION_REF" = "main" ] || git -C external/application show-ref --verify --quiet "refs/remotes/origin/$APPLICATION_REF"; then
+            APP_BRANCH="$APPLICATION_REF"
+          fi
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+            APP_BUILD_TYPE="pull_request"
+          else
+            APP_BUILD_TYPE="integration"
+          fi
           cat > "$DEST/ct_build_info.h" <<EOF
           #pragma once
-          #define CT_BUILD_COMMIT "${CT_SHA:0:7}"
-          #define CT_BUILD_BRANCH "${GITHUB_REF_NAME}"
+          #define CT_BUILD_COMMIT "$CT_SHA"
+          #define CT_BUILD_BRANCH "${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
           #define CT_BUILD_RUN "#${GITHUB_RUN_NUMBER}"
-          #define CT_BUILD_STAGE "ct-scaleprinter"
+          #define CT_BUILD_STAGE "ct-application-integration"
+          #define CT_APP_BUILD_NAME "ScalePrinter"
+          #define CT_APP_BUILD_VERSION ""
+          #define CT_APP_BUILD_COMMIT "$APP_SHA"
+          #define CT_APP_BUILD_BRANCH "$APP_BRANCH"
+          #define CT_APP_BUILD_PR ""
+          #define CT_APP_BUILD_RUN "#${GITHUB_RUN_NUMBER}"
+          #define CT_APP_BUILD_TYPE "$APP_BUILD_TYPE"
           #define CT_ENABLE_BLE 0
           EOF
-      - name: Compile CT + ScalePrinter
+      - name: Compile CT + APPLICATION
         run: |
           arduino-cli compile --fqbn "${{ matrix.fqbn }}" --warnings all --output-dir "build/${{ matrix.target }}" build-src/ct_transition_v0_1
       - uses: actions/upload-artifact@v4
         with:
-          name: ct-scaleprinter-${{ matrix.target }}
+          name: ct-application-${{ matrix.target }}
           path: build/${{ matrix.target }}/
           if-no-files-found: error
           retention-days: 14

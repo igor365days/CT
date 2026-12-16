@@ -1,0 +1,49 @@
+# APPLICATION build metadata contract
+
+## Purpose
+
+CT's system-owned `/status` page reports the identity of the firmware composition that was compiled. APPLICATION identity is supplied by the integration build as compile-time metadata. CT does not inspect an APPLICATION, include its headers for identification, or query it at runtime.
+
+The metadata is independent of the APPLICATION lifecycle and public API. It adds no task, timer, polling, network request, persistent state, or runtime registry.
+
+## Contract
+
+The integration build generates `ct_build_info.h` in the staged CT sketch. It retains the CT macros and may define these optional APPLICATION macros:
+
+| Macro | Meaning | Empty/default behavior |
+|---|---|---|
+| `CT_APP_BUILD_NAME` | APPLICATION display name | Empty means no APPLICATION selected |
+| `CT_APP_BUILD_VERSION` | APPLICATION version | Row omitted |
+| `CT_APP_BUILD_COMMIT` | Full or abbreviated Git commit SHA | Row omitted |
+| `CT_APP_BUILD_BRANCH` | Git branch | Row omitted |
+| `CT_APP_BUILD_PR` | APPLICATION Pull Request number | Row omitted when not applicable |
+| `CT_APP_BUILD_RUN` | CI build/run number | Row omitted |
+| `CT_APP_BUILD_TYPE` | Build type: `standalone`, `integration`, `pull_request`, `release`, or another documented pipeline value | Defaults to `standalone` |
+
+All values are C string literals. The integration build must escape backslashes, quotes, and control characters when generating the header. Do not place untrusted raw input directly into a C preprocessor string literal.
+
+The macros are optional. `projects/ct_transition_v0_1/ct_build_info.h` supplies safe defaults, so standalone CT builds compile without APPLICATION metadata. An empty name renders “APPLICATION not selected”; other empty fields are omitted. A non-empty name enables the APPLICATION metadata block.
+
+## Ownership and separation
+
+- CT owns `/status`, its HTML, and all rendering.
+- CT build identity remains in `CT_BUILD_*` macros and is displayed separately.
+- APPLICATION identity uses only `CT_APP_BUILD_*` macros.
+- CT does not include an APPLICATION header, source file, library, or name-specific condition.
+- The integration pipeline stages the selected APPLICATION binding and writes the metadata header before compilation.
+- APPLICATION repositories should publish their name and version as build inputs to their integration pipeline. The pipeline supplies the exact checked-out commit, the source branch when known, PR number when applicable, CI run number, and build type.
+- A field that cannot be established must remain empty; do not substitute the CT commit or branch for APPLICATION values.
+
+## HTML and resource constraints
+
+Every metadata value is emitted through `HtmlStreamWriter::writeEscaped()`. Empty optional values are not rendered. The page uses its existing streaming writer and a bounded initial buffer; metadata is static flash-resident string data. No persistent RAM state is added.
+
+## Validation
+
+Run:
+
+```sh
+sh tests/native/run_ct_application_build_info_tests.sh
+```
+
+The test compiles the defaults (standalone) and a fully populated integration metadata set. The normal CT platform and release workflows run this test. The integration workflow compiles the combined firmware for ESP32-C3 and Classic ESP32.

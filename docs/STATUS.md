@@ -1,6 +1,6 @@
 # CT — current status
 
-Last updated: 2026-12-11. GitHub is the source of truth.
+Last updated: 2026-12-16. GitHub is the source of truth.
 
 ## Repository and product
 
@@ -91,6 +91,8 @@ The governing policy is in [RELEASING.md](RELEASING.md).
 - Physical hardware validation is recorded separately below. CI success and release publication are not evidence of physical hardware operation.
 
 ## Open work
+
+- PR `feature/application-build-identification` adds generic compile-time APPLICATION build metadata to CT `/status`; it remains unmerged pending CI and review.
 
 - Extend physical validation only where needed: dedicated OTA update/rollback verification, longer-duration stability, and attached-peripheral tests if/when relevant.
 - Move the temporary CT-side external-APPLICATION integration check to a generic integration workflow in the APPLICATION repository; retire the temporary CT workflow only after the replacement passes for both targets.
