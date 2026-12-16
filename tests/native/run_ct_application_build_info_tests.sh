@@ -24,12 +24,12 @@ from pathlib import Path
 
 source = Path("projects/ct_transition_v0_1/ct_transition_v0_1.ino").read_text(encoding="utf-8")
 expected = (
-    r"CT_APP_BUILD_NAME[0] == '\\0'",
-    r"CT_APP_BUILD_VERSION[0] != '\\0'",
-    r"CT_APP_BUILD_COMMIT[0] != '\\0'",
-    r"CT_APP_BUILD_BRANCH[0] != '\\0'",
-    r"CT_APP_BUILD_PR[0] != '\\0'",
-    r"CT_APP_BUILD_RUN[0] != '\\0'",
+    r"CT_APP_BUILD_NAME[0] == '\0'",
+    r"CT_APP_BUILD_VERSION[0] != '\0'",
+    r"CT_APP_BUILD_COMMIT[0] != '\0'",
+    r"CT_APP_BUILD_BRANCH[0] != '\0'",
+    r"CT_APP_BUILD_PR[0] != '\0'",
+    r"CT_APP_BUILD_RUN[0] != '\0'",
 )
 for expression in expected:
     if expression not in source:
