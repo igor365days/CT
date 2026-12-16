@@ -4,7 +4,7 @@
 
 CT's system-owned /status page reports the identity of the firmware composition that was compiled. APPLICATION identity is supplied by the integration build as compile-time metadata. CT does not inspect an APPLICATION, include its headers for identification, or query it at runtime.
 
-The metadata is independent of the APPLICATION lifecycle and public API. It adds no task, timer, polling, network request, persistent state, or runtime registry.
+The metadata is independent of the APPLICATION lifecycle and public API. It adds no task, timer, polling, network request, persistent state, or runtime registry. In GitHub Actions pull-request builds, the source branch is taken from `GITHUB_HEAD_REF` (falling back to `GITHUB_REF_NAME` for non-PR events); `GITHUB_SHA` continues to identify the exact checked-out build tree, which may be the PR merge commit.
 
 For CT identity, an empty `CT_BUILD_BRANCH` is valid when a build is pinned to an immutable commit SHA and no trustworthy branch name is available. The `/status` page must display `не указана (сборка по SHA)` for that empty value. A non-empty branch is displayed unchanged. CT does not infer a branch from the SHA or substitute an APPLICATION branch.
 
