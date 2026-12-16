@@ -107,6 +107,7 @@ An APPLICATION integration change is ready for review only when all applicable c
 
 - Metadata generator tests cover escaping, empty/default values, boundary lengths, invalid values, and deterministic output.
 - The generated header compiles with the pinned CT revision.
+- CT's APPLICATION status empty-string checks produce no -Wmultichar or -Wtype-limits warnings; a source-level regression check in run_ct_application_build_info_tests.sh verifies all six comparisons use the null character literal.
 - CT identity and APPLICATION identity remain distinct in the generated definitions.
 - The application integration compiles for ESP32-C3.
 - The application integration compiles for Classic ESP32.
