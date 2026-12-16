@@ -48,7 +48,7 @@ Run:
 sh tests/native/run_ct_application_build_info_tests.sh
 ```
 
-The test compiles the defaults (standalone) and a fully populated integration metadata set. It also covers CT source-branch display with both a non-empty branch and an empty branch. The normal CT platform and release workflows run this test. The integration workflow compiles the combined firmware for ESP32-C3 and Classic ESP32.
+The test compiles the defaults (standalone) and a fully populated integration metadata set. It also covers CT source-branch display with both a non-empty branch and an empty branch. The CT platform workflow runs this test. The tag-triggered release workflow runs its existing native contract tests but does not currently invoke this metadata-specific script. The integration workflow compiles the combined firmware for ESP32-C3 and Classic ESP32.
 
 The metadata header is generated from the exact refs checked out by the integration job; the generated values are build inputs, not a runtime handshake.
 
