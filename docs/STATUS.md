@@ -8,6 +8,7 @@ Last updated: 2026-12-16. GitHub is the source of truth.
 - An empty CT branch is valid when the immutable source SHA is known but a trustworthy branch name is unavailable. CT does not infer a branch from SHA or substitute an APPLICATION branch.
 - The display fallback is render-time only and retains `HtmlStreamWriter::writeEscaped()`; no runtime task, timer, network lookup, or dynamic state is added.
 - Native regression coverage includes both non-empty and empty CT branch values; platform CI runs it for standalone CT, and integration CI compiles the CT + APPLICATION composition for both targets.
+- PR builds now record `GITHUB_HEAD_REF` as the source branch instead of the synthetic `NN/merge` ref; `CT_BUILD_COMMIT` remains the exact checked-out SHA (the merge commit for pull-request validation).
 
 ## Repository and product
 
