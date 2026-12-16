@@ -66,6 +66,27 @@ jobs:
           #define CT_BUILD_BRANCH "${GITHUB_REF_NAME}"
           #define CT_BUILD_RUN "#${GITHUB_RUN_NUMBER}"
           #define CT_BUILD_STAGE "ct-release"
+          #ifndef CT_APP_BUILD_NAME
+          #define CT_APP_BUILD_NAME ""
+          #endif
+          #ifndef CT_APP_BUILD_VERSION
+          #define CT_APP_BUILD_VERSION ""
+          #endif
+          #ifndef CT_APP_BUILD_COMMIT
+          #define CT_APP_BUILD_COMMIT ""
+          #endif
+          #ifndef CT_APP_BUILD_BRANCH
+          #define CT_APP_BUILD_BRANCH ""
+          #endif
+          #ifndef CT_APP_BUILD_PR
+          #define CT_APP_BUILD_PR ""
+          #endif
+          #ifndef CT_APP_BUILD_RUN
+          #define CT_APP_BUILD_RUN ""
+          #endif
+          #ifndef CT_APP_BUILD_TYPE
+          #define CT_APP_BUILD_TYPE "standalone"
+          #endif
           #define CT_ENABLE_BLE 0
           EOF
 
