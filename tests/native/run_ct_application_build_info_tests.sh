@@ -1,7 +1,6 @@
 #!/usr/bin/env sh
 set -eu
 
-SOURCE="projects/ct_transition_v0_1/ct_build_info.h"
 TEST="tests/native/ct_application_build_info_test.cpp"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT

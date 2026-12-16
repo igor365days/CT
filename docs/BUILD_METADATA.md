@@ -20,7 +20,7 @@ The integration build generates `ct_build_info.h` in the staged CT sketch. It re
 | `CT_APP_BUILD_RUN` | CI build/run number | Row omitted |
 | `CT_APP_BUILD_TYPE` | Build type: `standalone`, `integration`, `pull_request`, `release`, or another documented pipeline value | Defaults to `standalone` |
 
-All values are C string literals. The integration build must escape backslashes, quotes, and control characters when generating the header. Do not place untrusted raw input directly into a C preprocessor string literal.
+All values are C string literals. CT enforces compile-time maximums: name 64 characters, version 32, commit 40, branch 96, PR number 12, CI run 16, and build type 24. Values exceeding these limits fail compilation rather than being silently truncated. The integration build must escape backslashes, quotes, and control characters when generating the header. Do not place untrusted raw input directly into a C preprocessor string literal.
 
 The macros are optional. `projects/ct_transition_v0_1/ct_build_info.h` supplies safe defaults, so standalone CT builds compile without APPLICATION metadata. An empty name renders “APPLICATION not selected”; other empty fields are omitted. A non-empty name enables the APPLICATION metadata block.
 
@@ -30,7 +30,7 @@ The macros are optional. `projects/ct_transition_v0_1/ct_build_info.h` supplies 
 - CT build identity remains in `CT_BUILD_*` macros and is displayed separately.
 - APPLICATION identity uses only `CT_APP_BUILD_*` macros.
 - CT does not include an APPLICATION header, source file, library, or name-specific condition.
-- The integration pipeline stages the selected APPLICATION binding and writes the metadata header before compilation.
+- The integration pipeline stages the selected APPLICATION binding and writes the metadata header before compilation. The current CT-side compatibility workflow still builds the ScalePrinter composition; this does not limit the metadata contract, which is application-agnostic.
 - APPLICATION repositories should publish their name and version as build inputs to their integration pipeline. The pipeline supplies the exact checked-out commit, the source branch when known, PR number when applicable, CI run number, and build type.
 - A field that cannot be established must remain empty; do not substitute the CT commit or branch for APPLICATION values.
 

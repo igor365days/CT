@@ -4439,6 +4439,15 @@ void handleCommonStatus()
     html += "<div><b>Свободная RAM:</b> "; html += (unsigned long)(ESP.getFreeHeap() / 1024UL); html += " КБ</div>";
     html += "</div></div>";
 
+    // Compile-time bounds keep generated metadata small and deterministic.
+    static_assert(sizeof(CT_APP_BUILD_NAME) <= 65, "CT_APP_BUILD_NAME exceeds 64 characters");
+    static_assert(sizeof(CT_APP_BUILD_VERSION) <= 33, "CT_APP_BUILD_VERSION exceeds 32 characters");
+    static_assert(sizeof(CT_APP_BUILD_COMMIT) <= 41, "CT_APP_BUILD_COMMIT exceeds 40 characters");
+    static_assert(sizeof(CT_APP_BUILD_BRANCH) <= 97, "CT_APP_BUILD_BRANCH exceeds 96 characters");
+    static_assert(sizeof(CT_APP_BUILD_PR) <= 13, "CT_APP_BUILD_PR exceeds 12 characters");
+    static_assert(sizeof(CT_APP_BUILD_RUN) <= 17, "CT_APP_BUILD_RUN exceeds 16 characters");
+    static_assert(sizeof(CT_APP_BUILD_TYPE) <= 25, "CT_APP_BUILD_TYPE exceeds 24 characters");
+
     html += "<div class='info'><b>Идентификация сборки CT</b><div class='status-info-grid'>";
     html += "<div><b>Тип сборки:</b> "; html.writeEscaped(CT_BUILD_STAGE); html += "</div>";
     html += "<div><b>Ветка исходников:</b> "; html.writeEscaped(CT_BUILD_BRANCH); html += "</div>";
