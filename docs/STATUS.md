@@ -91,6 +91,7 @@ The governing policy is in RELEASING.md.
 - The seven APPLICATION fields remain separate from CT_BUILD_* identity. Standalone CT uses safe empty defaults.
 - Reusable integration procedure: docs/APPLICATION_BUILD_INTEGRATION.md; concise contract: docs/BUILD_METADATA.md.
 - ScalePrinter integration is validated separately by the APPLICATION repository's exact-HEAD CI and delivery package; CT's standalone release pipeline does not depend on ScalePrinter.
+- **Open defect found in integration CI:** in `projects/ct_transition_v0_1/ct_transition_v0_1.ino` at lines 4459–4478, six empty-string checks compare against the multi-character literal `'\\0'` instead of the null character ` '\0'`. GCC reports `-Wmultichar` and always-true/false `-Wtype-limits`; the `/status` APPLICATION block can therefore render empty optional fields incorrectly. This is CT-owned rendering logic and must be corrected in CT before the metadata display is accepted.
 
 ## Release state — v1.0.0
 
