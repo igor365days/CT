@@ -6,8 +6,7 @@ Last updated: 2026-12-16. GitHub is the source of truth.
 
 - Repository: igor365days/CT
 - Primary branch: main
-- Current main HEAD: `ec47679b6a60f64919878ac17dd60ab8d6beb5d3` (documentation-only STATUS correction).
-- APPLICATION status-renderer fix merge commit: `d761928fcf34a5f73fd15de9539a8760915d07f1`.
+- APPLICATION status-renderer fix merged at `d761928fcf34a5f73fd15de9539a8760915d07f1`; subsequent commits on `main` update STATUS documentation only. Query GitHub for the live branch tip.
 - The generic APPLICATION build metadata contract was introduced by PR #18 and is present in CT main at commit 1405cfc1d135c4bfc281f1be7341e66b5e9f4db3. Query GitHub for the live main HEAD before integration work.
 - PR #1 (ecosystem operating model): merged.
 - PR #2 (CT / APPLICATION web boundary): merged.
