@@ -91,7 +91,7 @@ The governing policy is in RELEASING.md.
 - The seven APPLICATION fields remain separate from CT_BUILD_* identity. Standalone CT uses safe empty defaults.
 - Reusable integration procedure: docs/APPLICATION_BUILD_INTEGRATION.md; concise contract: docs/BUILD_METADATA.md.
 - ScalePrinter integration is validated separately by the APPLICATION repository's exact-HEAD CI and delivery package; CT's standalone release pipeline does not depend on ScalePrinter.
-- **Open defect found in integration CI:** in `projects/ct_transition_v0_1/ct_transition_v0_1.ino` at lines 4459–4478, six empty-string checks compare against the multi-character literal `'\\0'` instead of the null character ` '\0'`. GCC reports `-Wmultichar` and always-true/false `-Wtype-limits`; the `/status` APPLICATION block can therefore render empty optional fields incorrectly. This is CT-owned rendering logic. CT PR #19 (head b942f2505df76ecc499591857d2c7bb0a5cd2851) corrects the six literals and adds a source-level regression check. Native tests, standalone builds for both targets, and CT + ScalePrinter integration builds pass on that PR head without these warnings. The fix is not part of main until PR #19 is merged.
+- **Resolved defect — CT PR #19 merged:** six APPLICATION empty-string comparisons in `projects/ct_transition_v0_1/ct_transition_v0_1.ino` now compare against the null character. The fix and source-level regression test are in CT main at merge commit `d761928fcf34a5f73fd15de9539a8760915d07f1`. Native tests, standalone firmware builds for Classic ESP32 and ESP32-C3, and CT + ScalePrinter integration builds passed. ScalePrinter's exact-main integration and both-board physical `/status` verification subsequently passed against this CT merge SHA. The previous `-Wmultichar` / `-Wtype-limits` issue is closed.
 
 ## Release state — v1.0.0
 
@@ -103,7 +103,7 @@ The governing policy is in RELEASING.md.
 
 ## Open work
 
-- APPLICATION repositories should adopt docs/APPLICATION_BUILD_INTEGRATION.md and pin a CT commit containing the merged metadata contract.
+- Continue adoption of `docs/APPLICATION_BUILD_INTEGRATION.md` in APPLICATION repositories; ScalePrinter has adopted the contract and pins CT merge SHA `d761928fcf34a5f73fd15de9539a8760915d07f1`.
 - Move the temporary CT-side external-APPLICATION integration check to a generic integration workflow in the APPLICATION repository; retire the temporary CT workflow only after the replacement passes for both targets.
 - Extend physical validation only where needed: dedicated OTA update/rollback verification, longer-duration stability, and attached-peripheral tests if/when relevant.
 
