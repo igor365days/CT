@@ -109,7 +109,7 @@ An APPLICATION integration change is ready for review only when all applicable c
 
 - Metadata generator tests cover escaping, empty/default values, boundary lengths, invalid values, and deterministic output.
 - The generated header compiles with the pinned CT revision.
-- The integration compile has no `-Wmultichar` or `-Wtype-limits` warnings in CT's `CT_APP_BUILD_*[0]` empty-string checks; these checks must compare with the C null character literal ` '\0'`. A successful compile with those warnings is not proof that `/status` renders empty optional fields correctly. The regression check is proposed in CT PR #19 and will be part of the main platform/release workflows after that PR is merged.
+- The integration compile has no `-Wmultichar` or `-Wtype-limits` warnings in CT's `CT_APP_BUILD_*[0]` empty-string checks; these checks must compare with the C null character literal ` '\0'`. A successful compile with those warnings is not proof that `/status` renders empty optional fields correctly. The regression check is included in CT main by PR #19 and runs in the main platform and release workflows. It verifies all six correct C null-character comparisons and rejects the former multi-character literal.
 - CT identity and APPLICATION identity remain distinct in the generated definitions.
 - The application integration compiles for ESP32-C3.
 - The application integration compiles for Classic ESP32.
