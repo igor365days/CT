@@ -92,6 +92,15 @@ The governing policy is in RELEASING.md.
 - Exact-main platform run 49806465350 passed native tests and standalone ESP32-C3 / Classic ESP32 builds. Exact-main CT + APPLICATION integration run 49806465267 passed both target builds.
 - The PR #19 defect is closed; it is no longer open work.
 
+### PR #20 — CT source branch display fallback
+
+- PR #20: https://github.com/igor365days/CT/pull/20
+- Purpose: keep the CT source-branch row visible when `CT_BUILD_BRANCH` is empty, with the explicit display value `не указана (сборка по SHA)`. Non-empty branch values are unchanged; commit SHA, build run, build stage, and APPLICATION identity remain separate.
+- Current head before this validation update: `eacc7bd70727530e49e3c860053959f5521ae6a0`; the branch is synchronized with main at `d761928fcf34a5f73fd15de9539a8760915d07f1` (7 commits ahead, 0 behind).
+- Exact-head platform run 49809871421 failed only in the new native metadata script because its source scan used the wrong escaped representation for the C null character literal. Both standalone target compile jobs passed. Integration run 49809871571 passed both target builds.
+- The native-script correction and this status update are pending in PR #20. CI must be rerun on the resulting exact head before the PR is ready.
+- No physical validation of the PR #20 firmware is recorded yet.
+
 ### PR #18 — generic APPLICATION build identity
 
 - PR #18: https://github.com/igor365days/CT/pull/18
