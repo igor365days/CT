@@ -88,11 +88,11 @@ The governing policy is in RELEASING.md.
 
 - PR #20: https://github.com/igor365days/CT/pull/20
 - Purpose: keep the CT source-branch row visible when `CT_BUILD_BRANCH` is empty, with the explicit display value `не указана (сборка по SHA)`. Non-empty branch values are unchanged; commit SHA, build run, build stage, and APPLICATION identity remain separate.
-- Current implementation head before main synchronization: `db61624924f323cc1cf74263ad1d43c3786df377`. The branch was 13 commits ahead and 3 commits behind main; the three main commits changed only `docs/STATUS.md`.
-- Exact-head platform run 49813916017 passed: native tests, standalone ESP32-C3, and standalone Classic ESP32.
-- Exact-head CT + APPLICATION integration run 49813916024 passed both target builds.
-- The earlier exact-head run on `d08b6b43e0721bd28ea8c417dcd4ddfc8e6e3dd7` also passed platform validation (49813240014); its integration run (49813239954) passed both target builds.
-- No physical validation of the PR #20 firmware is recorded yet. After the branch is synchronized and its resulting exact-head CI passes, flash verification of the `/status` display remains necessary.
+- Current PR head: `31f3f75da668e7d4e53cdae49d1d56d1aeed0856`; base `main` at `5a0ff1684da1df749e2656d330747435edf4ddee`. The branch is 20 commits ahead and 0 behind main; GitHub reports the PR mergeable. The branch tree is synchronized with main and the PR changes exactly eight files.
+- Exact-head platform run 49824376947 passed all jobs: native tests, standalone ESP32-C3, and standalone Classic ESP32.
+- Exact-head CT + APPLICATION integration run 49824377271 passed both target builds.
+- Earlier CI runs on superseded heads are historical and are not needed as current validation evidence.
+- Physical validation of the PR #20 firmware has not been performed. After OTA installation, verify that a non-empty CT branch is displayed unchanged and an empty branch displays `не указана (сборка по SHA)` on `/status`.
 
 ### PR #18 — generic APPLICATION build identity
 
