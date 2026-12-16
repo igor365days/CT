@@ -4,7 +4,9 @@
 
 CT's system-owned /status page reports the identity of the firmware composition that was compiled. APPLICATION identity is supplied by the integration build as compile-time metadata. CT does not inspect an APPLICATION, include its headers for identification, or query it at runtime.
 
-The metadata is independent of the APPLICATION lifecycle and public API. It adds no task, timer, polling, network request, persistent state, or runtime registry.
+The metadata is independent of the APPLICATION lifecycle and public API. It adds no task, timer, polling, network request, persistent state, or runtime registry. In GitHub Actions pull-request builds, the source branch is taken from `GITHUB_HEAD_REF` (falling back to `GITHUB_REF_NAME` for non-PR events); `GITHUB_SHA` continues to identify the exact checked-out build tree, which may be the PR merge commit.
+
+For CT identity, an empty `CT_BUILD_BRANCH` is valid when a build is pinned to an immutable commit SHA and no trustworthy branch name is available. The `/status` page must display `не указана (сборка по SHA)` for that empty value. A non-empty branch is displayed unchanged. CT does not infer a branch from the SHA or substitute an APPLICATION branch.
 
 ## Contract
 
@@ -36,7 +38,7 @@ The macros are optional. projects/ct_transition_v0_1/ct_build_info.h supplies sa
 
 ## HTML and resource constraints
 
-Every metadata value is emitted through HtmlStreamWriter::writeEscaped(). Empty optional values are not rendered. The page uses its existing streaming writer and a bounded initial buffer; metadata is static flash-resident string data. No persistent RAM state is added.
+Every metadata value is emitted through HtmlStreamWriter::writeEscaped(). Empty optional values are not rendered, except the CT source-branch row, which remains visible with the explicit SHA-build explanation when `CT_BUILD_BRANCH` is empty. The page uses its existing streaming writer and a bounded initial buffer; metadata is static flash-resident string data. No persistent RAM state is added.
 
 ## Validation
 
@@ -46,7 +48,7 @@ Run:
 sh tests/native/run_ct_application_build_info_tests.sh
 ```
 
-The test compiles the defaults (standalone) and a fully populated integration metadata set. The normal CT platform and release workflows run this test. The integration workflow compiles the combined firmware for ESP32-C3 and Classic ESP32.
+The test compiles the defaults (standalone) and a fully populated integration metadata set. It also covers CT source-branch display with both a non-empty branch and an empty branch. The CT platform workflow runs this test. The tag-triggered release workflow runs its existing native contract tests but does not currently invoke this metadata-specific script. The integration workflow compiles the combined firmware for ESP32-C3 and Classic ESP32.
 
 The metadata header is generated from the exact refs checked out by the integration job; the generated values are build inputs, not a runtime handshake.
 

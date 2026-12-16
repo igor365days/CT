@@ -62,7 +62,7 @@ jobs:
           cat > build-src/ct_transition_v0_1/ct_build_info.h <<EOF
           #pragma once
           #define CT_BUILD_COMMIT "${GITHUB_SHA:0:7}"
-          #define CT_BUILD_BRANCH "${GITHUB_REF_NAME}"
+          #define CT_BUILD_BRANCH "${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
           #define CT_BUILD_RUN "#${GITHUB_RUN_NUMBER}"
           #define CT_BUILD_STAGE "ct-platform"
           #ifndef CT_APP_BUILD_NAME

@@ -34,6 +34,8 @@ The APPLICATION integration must pass these optional macros to the staged CT bui
 
 CT identity remains separate and must continue to come from CT_BUILD_*. Never place APPLICATION values into CT identity fields, or substitute the CT commit/branch for missing APPLICATION metadata.
 
+For CT source identity, `CT_BUILD_BRANCH` may be empty when the build is pinned to an immutable SHA and the build context cannot provide a trustworthy branch name. This is valid provenance: do not infer a branch from the SHA and do not copy the APPLICATION branch into CT metadata. CT `/status` displays `не указана (сборка по SHA)` for an empty CT branch; a non-empty CT branch is displayed unchanged.
+
 Use the exact field limits enforced by the CT contract: name 64 characters, version 32, commit 40, branch 96, PR 12, run 16, and build type 24. Empty or unknown values remain empty; do not invent values or silently truncate them.
 
 ## Source pinning and provenance
@@ -107,7 +109,7 @@ An APPLICATION integration change is ready for review only when all applicable c
 
 - Metadata generator tests cover escaping, empty/default values, boundary lengths, invalid values, and deterministic output.
 - The generated header compiles with the pinned CT revision.
-- The integration compile has no `-Wmultichar` or `-Wtype-limits` warnings in CT's `CT_APP_BUILD_*[0]` empty-string checks; these checks must compare with the C null character literal ` '\0'`. A successful compile with those warnings is not proof that `/status` renders empty optional fields correctly. The regression check is proposed in CT PR #19 and will be part of the main platform/release workflows after that PR is merged.
+- The integration compile has no `-Wmultichar` or `-Wtype-limits` warnings in CT's `CT_APP_BUILD_*[0]` empty-string checks; these checks must compare with the C null character literal ` '\0'`. A successful compile with those warnings is not proof that `/status` renders empty optional fields correctly. The regression check is included in CT main by PR #19 and runs in the main platform workflow. It verifies all six correct C null-character comparisons and rejects the former multi-character literal. The tag-triggered release workflow currently runs its existing native contract tests but does not invoke this metadata-specific script.
 - CT identity and APPLICATION identity remain distinct in the generated definitions.
 - The application integration compiles for ESP32-C3.
 - The application integration compiles for Classic ESP32.
