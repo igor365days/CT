@@ -20,6 +20,7 @@ Last updated: 2026-12-16. GitHub is the source of truth.
 - PR #14 (finalize CT status and v1.0.0 release candidate record): merged as c01869b3f946a19cb904e51614e9a14aa25a0c00.
 - PR #15 (correct final CT status and identify v1.0.0 release candidate): merged as a3d1a04750645f57495f899e94c1abcf6bb525f2.
 - PR #18 (generic APPLICATION build identity and /status rendering): merged as 1405cfc1d135c4bfc281f1be7341e66b5e9f4db3.
+- PR #19 (correct APPLICATION metadata empty-string checks): merged as d761928fcf34a5f73fd15de9539a8760915d07f1. The six comparisons now use the C null character literal `\\0`; native CI also checks the source expressions.
 
 The primary firmware product is standalone CT. It does not include a concrete APPLICATION and does not require APPLICATION sources.
 
@@ -82,6 +83,14 @@ The governing policy is in RELEASING.md.
 - PR #11 release-policy synchronization: platform run 48741270803 and integration run 48741270791 passed.
 - PR #9 post-merge main validation: platform run 48742136500 and integration run 48742136539 passed on main HEAD c3cdce10192fb3426023c5761385f1103ef33388.
 - CI evidence establishes native-test and compile outcomes for the recorded commits, toolchain, targets, and partition profile. It does not establish physical operation or runtime resource margins.
+
+### PR #19 — APPLICATION metadata empty-string checks
+
+- PR #19 is merged into main at `d761928fcf34a5f73fd15de9539a8760915d07f1`.
+- Six APPLICATION metadata empty-string comparisons use the C null character literal `\\0`, not the multi-character literal `\\\\0`.
+- `tests/native/run_ct_application_build_info_tests.sh` checks all six source expressions and rejects the invalid multi-character form.
+- Exact-main platform run 49806465350 passed native tests and standalone ESP32-C3 / Classic ESP32 builds. Exact-main CT + APPLICATION integration run 49806465267 passed both target builds.
+- The PR #19 defect is closed; it is no longer open work.
 
 ### PR #18 — generic APPLICATION build identity
 

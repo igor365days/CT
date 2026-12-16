@@ -34,6 +34,8 @@ The APPLICATION integration must pass these optional macros to the staged CT bui
 
 CT identity remains separate and must continue to come from CT_BUILD_*. Never place APPLICATION values into CT identity fields, or substitute the CT commit/branch for missing APPLICATION metadata.
 
+For CT source identity, `CT_BUILD_BRANCH` may be empty when the build is pinned to an immutable SHA and the build context cannot provide a trustworthy branch name. This is valid provenance: do not infer a branch from the SHA and do not copy the APPLICATION branch into CT metadata. CT `/status` displays `не указана (сборка по SHA)` for an empty CT branch; a non-empty CT branch is displayed unchanged.
+
 Use the exact field limits enforced by the CT contract: name 64 characters, version 32, commit 40, branch 96, PR 12, run 16, and build type 24. Empty or unknown values remain empty; do not invent values or silently truncate them.
 
 ## Source pinning and provenance
