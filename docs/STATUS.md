@@ -6,6 +6,7 @@ Last updated: 2026-12-16. GitHub is the source of truth.
 
 - Repository: igor365days/CT
 - Primary branch: main
+- APPLICATION status-renderer fix merged at `d761928fcf34a5f73fd15de9539a8760915d07f1`; subsequent commits on `main` update STATUS documentation only. Query GitHub for the live branch tip.
 - The generic APPLICATION build metadata contract was introduced by PR #18 and is present in CT main at commit 1405cfc1d135c4bfc281f1be7341e66b5e9f4db3. Query GitHub for the live main HEAD before integration work.
 - PR #1 (ecosystem operating model): merged.
 - PR #2 (CT / APPLICATION web boundary): merged.
@@ -20,8 +21,6 @@ Last updated: 2026-12-16. GitHub is the source of truth.
 - PR #14 (finalize CT status and v1.0.0 release candidate record): merged as c01869b3f946a19cb904e51614e9a14aa25a0c00.
 - PR #15 (correct final CT status and identify v1.0.0 release candidate): merged as a3d1a04750645f57495f899e94c1abcf6bb525f2.
 - PR #18 (generic APPLICATION build identity and /status rendering): merged as 1405cfc1d135c4bfc281f1be7341e66b5e9f4db3.
-- PR #19 (correct APPLICATION metadata empty-string checks): merged as d761928fcf34a5f73fd15de9539a8760915d07f1. The six comparisons now use the C null character literal `\\0`; native CI also checks the source expressions.
-- PR #20 (CT source branch display fallback): open, awaiting exact-head CI completion and subsequent physical `/status` verification.
 
 The primary firmware product is standalone CT. It does not include a concrete APPLICATION and does not require APPLICATION sources.
 
@@ -85,23 +84,15 @@ The governing policy is in RELEASING.md.
 - PR #9 post-merge main validation: platform run 48742136500 and integration run 48742136539 passed on main HEAD c3cdce10192fb3426023c5761385f1103ef33388.
 - CI evidence establishes native-test and compile outcomes for the recorded commits, toolchain, targets, and partition profile. It does not establish physical operation or runtime resource margins.
 
-### PR #19 — APPLICATION metadata empty-string checks
-
-- PR #19 is merged into main at `d761928fcf34a5f73fd15de9539a8760915d07f1`.
-- Six APPLICATION metadata empty-string comparisons use the C null character literal `\\0`, not the multi-character literal `\\\\0`.
-- `tests/native/run_ct_application_build_info_tests.sh` checks all six source expressions and rejects the invalid multi-character form.
-- Exact-main platform run 49806465350 passed native tests and standalone ESP32-C3 / Classic ESP32 builds. Exact-main CT + APPLICATION integration run 49806465267 passed both target builds.
-- The PR #19 defect is closed; it is no longer open work.
-
 ### PR #20 — CT source branch display fallback
 
 - PR #20: https://github.com/igor365days/CT/pull/20
 - Purpose: keep the CT source-branch row visible when `CT_BUILD_BRANCH` is empty, with the explicit display value `не указана (сборка по SHA)`. Non-empty branch values are unchanged; commit SHA, build run, build stage, and APPLICATION identity remain separate.
-- Current head: `d08b6b43e0721bd28ea8c417dcd4ddfc8e6e3dd7`; synchronized with main at `d761928fcf34a5f73fd15de9539a8760915d07f1` (10 commits ahead, 0 behind).
-- Platform run 49813240014 and CT + APPLICATION integration run 49813239954 were started on this exact head. Native tests passed; the remaining target builds were still running at the time of the recorded check.
-- The earlier platform failure 49809871421 was caused by the source-scan escaping error in the native script; that script has since been corrected. Earlier integration run 49809871571 passed both target builds.
-- No physical validation of the PR #20 firmware is recorded yet.
-- No physical validation of the PR #20 firmware is recorded yet.
+- Current implementation head before main synchronization: `db61624924f323cc1cf74263ad1d43c3786df377`. The branch was 13 commits ahead and 3 commits behind main; the three main commits changed only `docs/STATUS.md`.
+- Exact-head platform run 49813916017 passed: native tests, standalone ESP32-C3, and standalone Classic ESP32.
+- Exact-head CT + APPLICATION integration run 49813916024 passed both target builds.
+- The earlier exact-head run on `d08b6b43e0721bd28ea8c417dcd4ddfc8e6e3dd7` also passed platform validation (49813240014); its integration run (49813239954) passed both target builds.
+- No physical validation of the PR #20 firmware is recorded yet. After the branch is synchronized and its resulting exact-head CI passes, flash verification of the `/status` display remains necessary.
 
 ### PR #18 — generic APPLICATION build identity
 
@@ -111,7 +102,7 @@ The governing policy is in RELEASING.md.
 - The seven APPLICATION fields remain separate from CT_BUILD_* identity. Standalone CT uses safe empty defaults.
 - Reusable integration procedure: docs/APPLICATION_BUILD_INTEGRATION.md; concise contract: docs/BUILD_METADATA.md.
 - ScalePrinter integration is validated separately by the APPLICATION repository's exact-HEAD CI and delivery package; CT's standalone release pipeline does not depend on ScalePrinter.
-
+- **Resolved defect — CT PR #19 merged:** six APPLICATION empty-string comparisons in `projects/ct_transition_v0_1/ct_transition_v0_1.ino` now compare against the null character. The fix and source-level regression test are in CT main at merge commit `d761928fcf34a5f73fd15de9539a8760915d07f1`. Native tests, standalone firmware builds for Classic ESP32 and ESP32-C3, and CT + ScalePrinter integration builds passed. ScalePrinter's exact-main integration and both-board physical `/status` verification subsequently passed against this CT merge SHA. The previous `-Wmultichar` / `-Wtype-limits` issue is closed.
 
 ## Release state — v1.0.0
 
@@ -123,7 +114,7 @@ The governing policy is in RELEASING.md.
 
 ## Open work
 
-- APPLICATION repositories should adopt docs/APPLICATION_BUILD_INTEGRATION.md and pin a CT commit containing the merged metadata contract.
+- Continue adoption of `docs/APPLICATION_BUILD_INTEGRATION.md` in APPLICATION repositories; ScalePrinter has adopted the contract and pins CT merge SHA `d761928fcf34a5f73fd15de9539a8760915d07f1`.
 - Move the temporary CT-side external-APPLICATION integration check to a generic integration workflow in the APPLICATION repository; retire the temporary CT workflow only after the replacement passes for both targets.
 - Extend physical validation only where needed: dedicated OTA update/rollback verification, longer-duration stability, and attached-peripheral tests if/when relevant.
 

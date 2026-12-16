@@ -43,7 +43,6 @@
 
 // COMMON-owned generic logical UART service and target pin mapping.
 #include "ct_build_info.h"
-#include "ct_build_display.h"
 #include "ct_uart_service.h"
 #include "ct_tcp_service.h"
 #include "ct_app_storage.h"
@@ -4451,32 +4450,32 @@ void handleCommonStatus()
 
     html += "<div class='info'><b>Идентификация сборки CT</b><div class='status-info-grid'>";
     html += "<div><b>Тип сборки:</b> "; html.writeEscaped(CT_BUILD_STAGE); html += "</div>";
-    html += "<div><b>Ветка исходников:</b> "; html.writeEscaped(ctBuildBranchDisplayValue(CT_BUILD_BRANCH)); html += "</div>";
+    html += "<div><b>Ветка исходников:</b> "; html.writeEscaped(CT_BUILD_BRANCH); html += "</div>";
     html += "<div><b>Коммит:</b> "; html.writeEscaped(CT_BUILD_COMMIT); html += "</div>";
     html += "<div><b>CI Build:</b> "; html.writeEscaped(CT_BUILD_RUN); html += "</div>";
     html += "</div></div>";
 
     html += "<div class='info'><b>Идентификация сборки APPLICATION</b><div class='status-info-grid'>";
-    if (CT_APP_BUILD_NAME[0] == '\\0')
+    if (CT_APP_BUILD_NAME[0] == '\0')
     {
         html += "<div>APPLICATION не выбрано</div>";
     }
     else
     {
         html += "<div><b>APPLICATION:</b> "; html.writeEscaped(CT_APP_BUILD_NAME); html += "</div>";
-        if (CT_APP_BUILD_VERSION[0] != '\\0') {
+        if (CT_APP_BUILD_VERSION[0] != '\0') {
             html += "<div><b>Версия:</b> "; html.writeEscaped(CT_APP_BUILD_VERSION); html += "</div>";
         }
-        if (CT_APP_BUILD_COMMIT[0] != '\\0') {
+        if (CT_APP_BUILD_COMMIT[0] != '\0') {
             html += "<div><b>Git commit:</b> "; html.writeEscaped(CT_APP_BUILD_COMMIT); html += "</div>";
         }
-        if (CT_APP_BUILD_BRANCH[0] != '\\0') {
+        if (CT_APP_BUILD_BRANCH[0] != '\0') {
             html += "<div><b>Git branch:</b> "; html.writeEscaped(CT_APP_BUILD_BRANCH); html += "</div>";
         }
-        if (CT_APP_BUILD_PR[0] != '\\0') {
+        if (CT_APP_BUILD_PR[0] != '\0') {
             html += "<div><b>Pull Request:</b> "; html.writeEscaped(CT_APP_BUILD_PR); html += "</div>";
         }
-        if (CT_APP_BUILD_RUN[0] != '\\0') {
+        if (CT_APP_BUILD_RUN[0] != '\0') {
             html += "<div><b>CI Build:</b> "; html.writeEscaped(CT_APP_BUILD_RUN); html += "</div>";
         }
         html += "<div><b>Build type:</b> "; html.writeEscaped(CT_APP_BUILD_TYPE); html += "</div>";
