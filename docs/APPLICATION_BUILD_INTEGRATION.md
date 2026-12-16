@@ -16,9 +16,9 @@ The standalone CT product remains independent of all APPLICATION repositories. A
 
 ## Required CT contract
 
-The CT side of the compile-time metadata contract is documented in [BUILD_METADATA.md](BUILD_METADATA.md). The implementation is introduced by [CT PR #18](https://github.com/igor365days/CT/pull/18), currently on branch feature/application-build-identification.
+The CT side of the compile-time metadata contract is documented in [BUILD_METADATA.md](BUILD_METADATA.md). The implementation was merged by [CT PR #18](https://github.com/igor365days/CT/pull/18) at commit `1405cfc1d135c4bfc281f1be7341e66b5e9f4db3`.
 
-**Dependency gate:** until PR #18 is merged and the APPLICATION build pins a CT revision containing that contract, the new CT_APP_BUILD_* macros are not available from the stable CT baseline. An integration job may validate against the exact CT PR branch/SHA, but must identify that dependency as a PR/integration build. Do not claim that an older stable CT release displays APPLICATION metadata.
+**Dependency gate:** PR #18 is merged into CT main at commit 1405cfc1d135c4bfc281f1be7341e66b5e9f4db3. An APPLICATION integration build must pin an immutable CT commit containing this contract (prefer the approved exact commit SHA); do not rely on a moving branch name as the only dependency identifier. Older CT v1.0.0 at a3d1a04750645f57495f899e94c1abcf6bb525f2 does not contain the APPLICATION metadata contract and must not be described as rendering APPLICATION identity.
 
 The APPLICATION integration must pass these optional macros to the staged CT build:
 
