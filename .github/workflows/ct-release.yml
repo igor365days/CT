@@ -53,6 +53,7 @@ jobs:
           sh tests/native/run_common_app_file_upload_contract_tests.sh
           sh tests/native/run_common_uart_service_tests.sh
           sh tests/native/run_common_tcp_service_tests.sh
+          sh tests/native/run_ct_application_build_info_tests.sh
 
       - name: Stage standalone CT source
         run: |
