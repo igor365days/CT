@@ -6,7 +6,7 @@ Last updated: 2026-12-16. GitHub is the source of truth.
 
 - Repository: igor365days/CT
 - Primary branch: main
-- Current main HEAD before this physical-validation record: a3d1a04750645f57495f899e94c1abcf6bb525f2 (merge commit for PR #15).
+- Current main HEAD: 1405cfc1d135c4bfc281f1be7341e66b5e9f4db3 (PR #18 merged; generic APPLICATION build metadata contract is part of main).
 - PR #1 (ecosystem operating model): merged.
 - PR #2 (CT / APPLICATION web boundary): merged.
 - PR #3 (standalone CT platform baseline): merged as 714647c43c1a9ede7d56c77e28bc8095577f4c03.
@@ -18,7 +18,7 @@ Last updated: 2026-12-16. GitHub is the source of truth.
 - PR #12 (remove application-specific CT details and strengthen boundary guard): merged as f4885b29df6c967af1121e89b58c4e94756ebe33.
 - PR #13 (refresh CT status after PR #12 and prepare v1.0.0): merged as e6f529ada0db48de439af212fe5859870fff8218.
 - PR #14 (finalize CT status and v1.0.0 release candidate record): merged as c01869b3f946a19cb904e51614e9a14aa25a0c00.
-- PR #15 (correct final CT status and identify v1.0.0 release candidate): merged as a3d1a04750645f57495f899e94c1abcf6bb525f2.
+- PR #15 (correct final CT status and identify v1.0.0 release candidate): merged as a3d1a04750645f57495f899e94c1abcf6bb525f2.\n- PR #18 (generic APPLICATION build identity and /status rendering): merged as 1405cfc1d135c4bfc281f1be7341e66b5e9f4db3.
 
 The primary firmware product is standalone CT. It does not include a concrete APPLICATION and does not require APPLICATION sources.
 
@@ -85,14 +85,11 @@ The governing policy is in RELEASING.md.
 ### PR #18 — generic APPLICATION build identity
 
 - PR #18: https://github.com/igor365days/CT/pull/18
-- Branch: feature/application-build-identification.
-- Current implementation head before this documentation update: 1fb46c7a5b935a9c7e62f2231f6fd38f86d1e6a5.
-- CT platform validation run 49785506360 (#49): success.
-- CT + ScalePrinter integration run 49785506327 (#44): success for the PR head; the integration workflow compiled both supported targets.
-- The PR adds optional compile-time CT_APP_BUILD_* metadata, renders APPLICATION identity separately from CT identity on CT-owned /status, and adds native contract tests.
-- The reusable cross-APPLICATION procedure is documented in docs/APPLICATION_BUILD_INTEGRATION.md; the concise macro contract remains in docs/BUILD_METADATA.md.
-- PR #18 remains open and unmerged. Its contract is not yet part of the stable CT baseline.
-- The existing ScalePrinter integration evidence does not mean that ScalePrinter has implemented and published all metadata fields or a provenance manifest in its own repository.
+- Merge commit on CT main: 1405cfc1d135c4bfc281f1be7341e66b5e9f4db3.
+- The optional CT_APP_BUILD_* contract and CT-owned /status rendering are included in main.
+- The seven APPLICATION fields remain separate from CT_BUILD_* identity. Standalone CT uses safe empty defaults.
+- Reusable integration procedure: docs/APPLICATION_BUILD_INTEGRATION.md; concise contract: docs/BUILD_METADATA.md.
+- ScalePrinter integration is validated separately by the APPLICATION repository's exact-HEAD CI and delivery package; CT's standalone release pipeline does not depend on ScalePrinter.
 
 ## Release state — v1.0.0
 
@@ -105,7 +102,7 @@ The governing policy is in RELEASING.md.
 ## Open work
 
 - Complete review of PR #18 and merge only with explicit approval.
-- APPLICATION repositories should adopt docs/APPLICATION_BUILD_INTEGRATION.md after the CT metadata contract is merged and pinned.
+- APPLICATION repositories should adopt docs/APPLICATION_BUILD_INTEGRATION.md and pin a CT commit containing the merged metadata contract.
 - Move the temporary CT-side external-APPLICATION integration check to a generic integration workflow in the APPLICATION repository; retire the temporary CT workflow only after the replacement passes for both targets.
 - Extend physical validation only where needed: dedicated OTA update/rollback verification, longer-duration stability, and attached-peripheral tests if/when relevant.
 
