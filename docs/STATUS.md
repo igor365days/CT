@@ -21,6 +21,7 @@ Last updated: 2026-12-16. GitHub is the source of truth.
 - PR #15 (correct final CT status and identify v1.0.0 release candidate): merged as a3d1a04750645f57495f899e94c1abcf6bb525f2.
 - PR #18 (generic APPLICATION build identity and /status rendering): merged as 1405cfc1d135c4bfc281f1be7341e66b5e9f4db3.
 - PR #19 (correct APPLICATION metadata empty-string checks): merged as d761928fcf34a5f73fd15de9539a8760915d07f1. The six comparisons now use the C null character literal `\\0`; native CI also checks the source expressions.
+- PR #20 (CT source branch display fallback): open, awaiting exact-head CI completion and subsequent physical `/status` verification.
 
 The primary firmware product is standalone CT. It does not include a concrete APPLICATION and does not require APPLICATION sources.
 
@@ -96,9 +97,10 @@ The governing policy is in RELEASING.md.
 
 - PR #20: https://github.com/igor365days/CT/pull/20
 - Purpose: keep the CT source-branch row visible when `CT_BUILD_BRANCH` is empty, with the explicit display value `не указана (сборка по SHA)`. Non-empty branch values are unchanged; commit SHA, build run, build stage, and APPLICATION identity remain separate.
-- Current head before this validation update: `eacc7bd70727530e49e3c860053959f5521ae6a0`; the branch is synchronized with main at `d761928fcf34a5f73fd15de9539a8760915d07f1` (7 commits ahead, 0 behind).
-- Exact-head platform run 49809871421 failed only in the new native metadata script because its source scan used the wrong escaped representation for the C null character literal. Both standalone target compile jobs passed. Integration run 49809871571 passed both target builds.
-- The native-script correction and this status update are pending in PR #20. CI must be rerun on the resulting exact head before the PR is ready.
+- Current head: `d08b6b43e0721bd28ea8c417dcd4ddfc8e6e3dd7`; synchronized with main at `d761928fcf34a5f73fd15de9539a8760915d07f1` (10 commits ahead, 0 behind).
+- Platform run 49813240014 and CT + APPLICATION integration run 49813239954 were started on this exact head. Native tests passed; the remaining target builds were still running at the time of the recorded check.
+- The earlier platform failure 49809871421 was caused by the source-scan escaping error in the native script; that script has since been corrected. Earlier integration run 49809871571 passed both target builds.
+- No physical validation of the PR #20 firmware is recorded yet.
 - No physical validation of the PR #20 firmware is recorded yet.
 
 ### PR #18 — generic APPLICATION build identity
@@ -109,7 +111,7 @@ The governing policy is in RELEASING.md.
 - The seven APPLICATION fields remain separate from CT_BUILD_* identity. Standalone CT uses safe empty defaults.
 - Reusable integration procedure: docs/APPLICATION_BUILD_INTEGRATION.md; concise contract: docs/BUILD_METADATA.md.
 - ScalePrinter integration is validated separately by the APPLICATION repository's exact-HEAD CI and delivery package; CT's standalone release pipeline does not depend on ScalePrinter.
-- **Open defect found in integration CI:** in `projects/ct_transition_v0_1/ct_transition_v0_1.ino` at lines 4459–4478, six empty-string checks compare against the multi-character literal `'\\0'` instead of the null character ` '\0'`. GCC reports `-Wmultichar` and always-true/false `-Wtype-limits`; the `/status` APPLICATION block can therefore render empty optional fields incorrectly. This is CT-owned rendering logic. CT PR #19 (head b942f2505df76ecc499591857d2c7bb0a5cd2851) corrects the six literals and adds a source-level regression check. Native tests, standalone builds for both targets, and CT + ScalePrinter integration builds pass on that PR head without these warnings. The fix is not part of main until PR #19 is merged.
+
 
 ## Release state — v1.0.0
 
