@@ -2,6 +2,13 @@
 
 Last updated: 2026-12-16. GitHub is the source of truth.
 
+## Current change in progress
+
+- CT `/status` source-branch rendering: a non-empty `CT_BUILD_BRANCH` is displayed unchanged; an empty value is displayed as `не указана (сборка по SHA)`.
+- An empty CT branch is valid when the immutable source SHA is known but a trustworthy branch name is unavailable. CT does not infer a branch from SHA or substitute an APPLICATION branch.
+- The display fallback is render-time only and retains `HtmlStreamWriter::writeEscaped()`; no runtime task, timer, network lookup, or dynamic state is added.
+- Native regression coverage includes both non-empty and empty CT branch values; platform CI runs it for standalone CT, and integration CI compiles the CT + APPLICATION composition for both targets.
+
 ## Repository and product
 
 - Repository: igor365days/CT
@@ -59,6 +66,14 @@ The governing policy is in RELEASING.md.
 - The release metadata marks physical hardware tests as not_performed unless separate evidence is available.
 
 ## CI and verification evidence
+
+### CT source-branch display fallback (in progress)
+
+- Change is being prepared on `fix/ct-status-empty-build-branch`, based on main HEAD `4a7ac2fea539684f809d145a6fd3ce686eac7be7`.
+- Native regression test covers unchanged non-empty branch display and the explicit empty-branch SHA-build explanation.
+- Required CI: standalone native tests and firmware builds for ESP32-C3 / Classic ESP32, plus CT + APPLICATION integration builds for both targets.
+- Physical `/status` rendering must be checked by the user after installing the resulting firmware; CI establishes compilation only.
+
 
 ### PR #12 final merge commit
 

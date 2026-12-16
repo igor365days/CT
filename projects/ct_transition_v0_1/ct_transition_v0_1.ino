@@ -43,6 +43,7 @@
 
 // COMMON-owned generic logical UART service and target pin mapping.
 #include "ct_build_info.h"
+#include "ct_build_display.h"
 #include "ct_uart_service.h"
 #include "ct_tcp_service.h"
 #include "ct_app_storage.h"
@@ -4450,7 +4451,7 @@ void handleCommonStatus()
 
     html += "<div class='info'><b>Идентификация сборки CT</b><div class='status-info-grid'>";
     html += "<div><b>Тип сборки:</b> "; html.writeEscaped(CT_BUILD_STAGE); html += "</div>";
-    html += "<div><b>Ветка исходников:</b> "; html.writeEscaped(CT_BUILD_BRANCH); html += "</div>";
+    html += "<div><b>Ветка исходников:</b> "; html.writeEscaped(ctBuildBranchDisplayValue(CT_BUILD_BRANCH)); html += "</div>";
     html += "<div><b>Коммит:</b> "; html.writeEscaped(CT_BUILD_COMMIT); html += "</div>";
     html += "<div><b>CI Build:</b> "; html.writeEscaped(CT_BUILD_RUN); html += "</div>";
     html += "</div></div>";

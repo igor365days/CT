@@ -6,6 +6,8 @@ CT's system-owned /status page reports the identity of the firmware composition 
 
 The metadata is independent of the APPLICATION lifecycle and public API. It adds no task, timer, polling, network request, persistent state, or runtime registry.
 
+For CT identity, an empty `CT_BUILD_BRANCH` is valid when a build is pinned to an immutable commit SHA and no trustworthy branch name is available. The `/status` page must display `не указана (сборка по SHA)` for that empty value. A non-empty branch is displayed unchanged. CT does not infer a branch from the SHA or substitute an APPLICATION branch.
+
 ## Contract
 
 The integration build generates ct_build_info.h in the staged CT sketch. It retains the CT macros and may define these optional APPLICATION macros:
@@ -36,7 +38,7 @@ The macros are optional. projects/ct_transition_v0_1/ct_build_info.h supplies sa
 
 ## HTML and resource constraints
 
-Every metadata value is emitted through HtmlStreamWriter::writeEscaped(). Empty optional values are not rendered. The page uses its existing streaming writer and a bounded initial buffer; metadata is static flash-resident string data. No persistent RAM state is added.
+Every metadata value is emitted through HtmlStreamWriter::writeEscaped(). Empty optional values are not rendered, except the CT source-branch row, which remains visible with the explicit SHA-build explanation when `CT_BUILD_BRANCH` is empty. The page uses its existing streaming writer and a bounded initial buffer; metadata is static flash-resident string data. No persistent RAM state is added.
 
 ## Validation
 
@@ -46,7 +48,7 @@ Run:
 sh tests/native/run_ct_application_build_info_tests.sh
 ```
 
-The test compiles the defaults (standalone) and a fully populated integration metadata set. The normal CT platform and release workflows run this test. The integration workflow compiles the combined firmware for ESP32-C3 and Classic ESP32.
+The test compiles the defaults (standalone) and a fully populated integration metadata set. It also covers CT source-branch display with both a non-empty branch and an empty branch. The normal CT platform and release workflows run this test. The integration workflow compiles the combined firmware for ESP32-C3 and Classic ESP32.
 
 The metadata header is generated from the exact refs checked out by the integration job; the generated values are build inputs, not a runtime handshake.
 
