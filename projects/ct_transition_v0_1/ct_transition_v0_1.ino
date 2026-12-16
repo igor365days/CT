@@ -4457,26 +4457,26 @@ void handleCommonStatus()
     html += "</div></div>";
 
     html += "<div class='info'><b>Идентификация сборки APPLICATION</b><div class='status-info-grid'>";
-    if (CT_APP_BUILD_NAME[0] == '\\0')
+    if (CT_APP_BUILD_NAME[0] == '\0')
     {
         html += "<div>APPLICATION не выбрано</div>";
     }
     else
     {
         html += "<div><b>APPLICATION:</b> "; html.writeEscaped(CT_APP_BUILD_NAME); html += "</div>";
-        if (CT_APP_BUILD_VERSION[0] != '\\0') {
+        if (CT_APP_BUILD_VERSION[0] != '\0') {
             html += "<div><b>Версия:</b> "; html.writeEscaped(CT_APP_BUILD_VERSION); html += "</div>";
         }
-        if (CT_APP_BUILD_COMMIT[0] != '\\0') {
+        if (CT_APP_BUILD_COMMIT[0] != '\0') {
             html += "<div><b>Git commit:</b> "; html.writeEscaped(CT_APP_BUILD_COMMIT); html += "</div>";
         }
-        if (CT_APP_BUILD_BRANCH[0] != '\\0') {
+        if (CT_APP_BUILD_BRANCH[0] != '\0') {
             html += "<div><b>Git branch:</b> "; html.writeEscaped(CT_APP_BUILD_BRANCH); html += "</div>";
         }
-        if (CT_APP_BUILD_PR[0] != '\\0') {
+        if (CT_APP_BUILD_PR[0] != '\0') {
             html += "<div><b>Pull Request:</b> "; html.writeEscaped(CT_APP_BUILD_PR); html += "</div>";
         }
-        if (CT_APP_BUILD_RUN[0] != '\\0') {
+        if (CT_APP_BUILD_RUN[0] != '\0') {
             html += "<div><b>CI Build:</b> "; html.writeEscaped(CT_APP_BUILD_RUN); html += "</div>";
         }
         html += "<div><b>Build type:</b> "; html.writeEscaped(CT_APP_BUILD_TYPE); html += "</div>";
