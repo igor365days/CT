@@ -69,6 +69,10 @@ The manifest records the full source SHA, CI run, toolchain, partition profile, 
 
 The development workflow uploads one complete package as a GitHub Actions artifact (14-day retention). The stable tag-triggered workflow publishes the same package as GitHub Release assets. The CI run URL and any authentication/expiration requirements must be stated in the handoff.
 
+## Stable package dry-run
+
+Pull requests targeting `main` automatically run the same stable-package dry-run. The release workflow also supports manual `workflow_dispatch` with `dry_run=true`. It builds the canonical stable CT version from the selected branch, runs native tests and both firmware builds, creates the same package, validates the manifest and checksums, and uploads the package as a workflow artifact. Neither dry-run path creates or moves a tag or publishes a GitHub Release. Manual dispatch with `dry_run=false` is rejected. The dry-run jobs receive read-only repository permissions; only the tag-triggered publish job receives `contents:write`.
+
 ## 6. Release procedure
 
 1. Review changes and update relevant documentation.

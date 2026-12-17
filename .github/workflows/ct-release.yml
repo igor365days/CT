@@ -3,9 +3,18 @@ on:
   push:
     tags:
       - "v*"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build and verify a stable package without creating a tag or GitHub Release"
+        required: true
+        type: boolean
+        default: true
 permissions:
   actions: read
-  contents: write
+  contents: read
 concurrency:
   group: ct-stable-release-${{ github.ref_name }}
   cancel-in-progress: false
@@ -19,6 +28,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Reject stable tag reuse or existing release
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -37,6 +47,7 @@ jobs:
             fi
           done <<< "$RUNS"
       - name: Validate stable tag and standalone boundary
+        if: github.event_name == 'push'
         run: |
           set -euo pipefail
           SOURCE_VERSION="$(python3 - <<'PY'
@@ -56,6 +67,18 @@ jobs:
           sh scripts/check_standalone_ct.sh
           echo "CT source commit: $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "Release version: $SOURCE_VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Validate stable dry-run request
+        if: github.event_name != 'push'
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$DRY_RUN" != "true" ]]; then
+            echo "Manual CT release workflow supports dry-run only; stable publication requires an approved tag push." >&2
+            exit 1
+          fi
+          sh scripts/check_standalone_ct.sh
+          echo "Stable package dry-run source: $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Native CT tests
         run: |
           set -euo pipefail
@@ -100,13 +123,37 @@ jobs:
           arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core update-index
           arduino-cli core install esp32:esp32@3.3.12
+      - name: Resolve stable package version
+        id: identity
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          SOURCE_VERSION="$(python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path("projects/ct_transition_v0_1/ct_transition_v0_1.ino").read_text(encoding="utf-8")
+          match = re.search(r'FIRMWARE_VERSION\s*=\s*"([^"]+)"', text)
+          if not match:
+              raise SystemExit("CT FIRMWARE_VERSION source not found")
+          print(match.group(1))
+          PY
+          )"
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            [[ "$GITHUB_REF_NAME" == "v$SOURCE_VERSION" ]]
+            BUILD_TYPE="stable"
+          else
+            if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then [[ "$DRY_RUN" == "true" ]]; fi
+            BUILD_TYPE="stable-dry-run"
+          fi
+          echo "version=$SOURCE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "build_type=$BUILD_TYPE" >> "$GITHUB_OUTPUT"
       - name: Stage standalone CT with release identity
         env:
-          CT_VERSION: ${{ github.ref_name }}
+          CT_VERSION: ${{ steps.identity.outputs.version }}
         shell: bash
         run: |
           set -euo pipefail
-          CT_VERSION="$(printf '%s' "$CT_VERSION" | sed 's/^v//')"
           SOURCE="projects/ct_transition_v0_1"
           SOURCE_VERSION="$(python3 - <<'PY'
           import re
@@ -136,10 +183,11 @@ jobs:
           text = pattern.sub(lambda item: item.group(1) + '"' + os.environ["CT_VERSION"] + '";', text, count=1)
           sketch.write_text(text, encoding="utf-8")
           PY
+          if [ -n "$GITHUB_HEAD_REF" ]; then BUILD_BRANCH="$GITHUB_HEAD_REF"; else BUILD_BRANCH="$GITHUB_REF_NAME"; fi
           cat > "$DEST/ct_build_info.h" <<EOF
           #pragma once
           #define CT_BUILD_COMMIT "$GITHUB_SHA"
-          #define CT_BUILD_BRANCH "$GITHUB_REF_NAME"
+          #define CT_BUILD_BRANCH "$BUILD_BRANCH"
           #define CT_BUILD_RUN "#$GITHUB_RUN_NUMBER"
           #define CT_BUILD_STAGE "ct-release"
           #define CT_APP_BUILD_NAME ""
@@ -156,11 +204,10 @@ jobs:
           TARGET: ${{ matrix.target }}
           BOARD: ${{ matrix.board }}
           FQBN: ${{ matrix.fqbn }}
-          CT_VERSION: ${{ github.ref_name }}
+          CT_VERSION: ${{ steps.identity.outputs.version }}
         shell: bash
         run: |
           set -euo pipefail
-          CT_VERSION="$(printf '%s' "$CT_VERSION" | sed 's/^v//')"
           BUILD_DIR="build/compile/$TARGET"
           OUT_DIR="build/out/$TARGET"
           mkdir -p "$BUILD_DIR" "$OUT_DIR"
@@ -225,16 +272,39 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="$(printf '%s' "$GITHUB_REF_NAME" | sed 's/^v//')"
+          SOURCE_VERSION="$(python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path("projects/ct_transition_v0_1/ct_transition_v0_1.ino").read_text(encoding="utf-8")
+          match = re.search(r'FIRMWARE_VERSION\s*=\s*"([^"]+)"', text)
+          if not match:
+              raise SystemExit("CT FIRMWARE_VERSION source not found")
+          print(match.group(1))
+          PY
+          )"
+          VERSION="$SOURCE_VERSION"
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            BUILD_TYPE="stable"
+            PACKAGE_REF="$GITHUB_REF_NAME"
+            PACKAGE_BRANCH=""
+          elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            BUILD_TYPE="stable-dry-run"
+            PACKAGE_REF="refs/heads/$GITHUB_HEAD_REF"
+            PACKAGE_BRANCH="$GITHUB_HEAD_REF"
+          else
+            BUILD_TYPE="stable-dry-run"
+            PACKAGE_REF="$GITHUB_REF"
+            PACKAGE_BRANCH="$GITHUB_REF_NAME"
+          fi
           python3 tools/package_ct_delivery.py \
             --repo-root . \
             --artifacts-dir build/target-artifacts \
             --output-dir build/delivery \
             --commit "$GITHUB_SHA" \
-            --ref "$GITHUB_REF_NAME" \
-            --branch "" \
+            --ref "$PACKAGE_REF" \
+            --branch "$PACKAGE_BRANCH" \
             --version "$VERSION" \
-            --build-type stable \
+            --build-type "$BUILD_TYPE" \
             --repository "$GITHUB_REPOSITORY" \
             --workflow "$GITHUB_WORKFLOW" \
             --run-id "$GITHUB_RUN_ID" \
@@ -254,6 +324,19 @@ jobs:
           path: build/delivery/
           if-no-files-found: error
           retention-days: 90
+  publish:
+    name: Publish immutable stable CT release
+    if: github.event_name == 'push'
+    needs: [native-tests, firmware, package-and-publish]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ct-complete-delivery-${{ github.sha }}
+          path: build/delivery
       - name: Refuse to overwrite an existing stable release
         env:
           GH_TOKEN: ${{ github.token }}

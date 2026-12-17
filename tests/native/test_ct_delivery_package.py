@@ -93,6 +93,21 @@ class CTDeliveryTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 delivery.verify_clean_checkout(root)
 
+    def test_stable_dry_run_uses_canonical_version_without_a_tag(self):
+        delivery.validate_version_identity(
+            "stable-dry-run", "1.2.3", "refs/heads/feat/release-dry-run", "1.2.3"
+        )
+
+    def test_stable_dry_run_rejects_tag_ref_or_version_mismatch(self):
+        with self.assertRaises(SystemExit):
+            delivery.validate_version_identity(
+                "stable-dry-run", "1.2.3", "refs/tags/v1.2.3", "1.2.3"
+            )
+        with self.assertRaises(SystemExit):
+            delivery.validate_version_identity(
+                "stable-dry-run", "1.2.4", "refs/heads/main", "1.2.3"
+            )
+
     def test_staged_version_is_replaced_without_changing_source_version(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "ct_transition_v0_1.ino"

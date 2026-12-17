@@ -56,6 +56,17 @@ def read_ct_version(repo: Path) -> str:
     return version
 
 
+def validate_version_identity(build_type: str, version: str, ref: str, source_version: str) -> None:
+    if build_type == "stable":
+        if version != source_version or ref != "v" + source_version:
+            raise SystemExit("stable tag, package version and CT source version do not match")
+    elif build_type == "stable-dry-run":
+        if version != source_version or not ref.startswith("refs/heads/"):
+            raise SystemExit("stable dry-run must use the canonical CT version from a branch ref")
+    elif version != source_version + "-dev":
+        raise SystemExit("development package version must be the source version plus -dev")
+
+
 def set_staged_version(sketch: Path, source_version: str, build_version: str) -> None:
     text = sketch.read_text(encoding="utf-8")
     pattern = re.compile(r'(const\s+char\s*\*\s*FIRMWARE_VERSION\s*=\s*)"([^"]+)"\s*;')
@@ -161,7 +172,7 @@ def main() -> int:
     parser.add_argument("--ref", required=True)
     parser.add_argument("--branch", default="")
     parser.add_argument("--version", required=True)
-    parser.add_argument("--build-type", choices=("development", "stable"), required=True)
+    parser.add_argument("--build-type", choices=("development", "stable", "stable-dry-run"), required=True)
     parser.add_argument("--repository", required=True)
     parser.add_argument("--workflow", required=True)
     parser.add_argument("--run-id", required=True)
@@ -193,11 +204,7 @@ def main() -> int:
         raise SystemExit(f"source checkout SHA mismatch: expected {args.commit}, got {checkout_sha}")
     actual_version = read_ct_version(repo)
     verify_ota_writer_contract(repo)
-    if args.build_type == "stable":
-        if args.version != actual_version or args.ref != "v" + actual_version:
-            raise SystemExit("stable tag, package version and CT source version do not match")
-    elif args.version != actual_version + "-dev":
-        raise SystemExit("development package version must be the source version plus -dev")
+    validate_version_identity(args.build_type, args.version, args.ref, actual_version)
     build_id = args.commit[:8]
 
     targets = []
