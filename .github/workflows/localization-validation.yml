@@ -30,7 +30,7 @@ jobs:
           python-version: "3.12"
       - name: Validate catalogs and generator behavior
         run: |
-          python3 -m unittest tests/native/test_localization_catalogs.py
+          python3 tests/native/test_localization_catalogs.py
           python3 tools/localization/build_catalogs.py \
             --catalog localization/ct.json \
             --locales en,uk,ru --check-only
