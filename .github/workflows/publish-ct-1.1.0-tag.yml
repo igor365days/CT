@@ -68,5 +68,5 @@ jobs:
           set -euo pipefail
           gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/ct-release.yml/dispatches" \
             -f ref="v1.1.0" \
-            -f inputs[dry_run]="false"
+            -f "inputs[dry_run]=false"
           echo "Dispatched stable release workflow for v1.1.0"
