@@ -20,6 +20,8 @@ The canonical CT product version is FIRMWARE_VERSION in projects/ct_transition_v
 
 A tag is created only on an approved, reviewed commit. Never move, delete-and-recreate, or reuse a published version tag. If a candidate fails, fix the source and publish a new candidate identifier. If a stable release needs a correction, publish the next PATCH version; never replace existing stable assets.
 
+The repository must also protect the `v*` tag namespace with a GitHub tag ruleset that blocks tag updates and deletion for release maintainers. The release workflow serializes runs per tag, rejects a tag that has a prior release, and checks retained workflow history for a previous run of the same tag against a different commit. The workflow check is an additional safeguard; repository tag protection is the control that prevents ref movement itself.
+
 ## 3. Stable release gate: CI only
 
 A stable CT release is authorized by successful automated CI for the exact tagged commit. Physical hardware testing is a separate engineering activity and is not a prerequisite for publishing a stable release.

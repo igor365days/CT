@@ -29,7 +29,7 @@ TARGETS = {
 }
 EXCLUDED_DIRS = {
     ".git", ".venv", "__pycache__", ".pytest_cache", ".mypy_cache",
-    "node_modules", "build", "dist", ".pio",
+    "node_modules", "build", "build-src", "dist", ".pio",
 }
 EXCLUDED_FILES = {".github/workflows/scaleprinter-integration.yml"}
 
@@ -111,6 +111,34 @@ def find_target_artifact(root: Path, target_key: str) -> Path:
     return matches[0]
 
 
+def verify_clean_checkout(repo: Path) -> None:
+    try:
+        status = subprocess.check_output(
+            ["git", "-C", str(repo), "status", "--porcelain", "--untracked-files=all"],
+            text=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise SystemExit(f"cannot verify source checkout status: {error}")
+    unexpected = []
+    for line in status.splitlines():
+        path = line[3:].split(" -> ")[-1]
+        if path.split("/", 1)[0] not in EXCLUDED_DIRS:
+            unexpected.append(line)
+    if unexpected:
+        raise SystemExit(
+            "source checkout contains modified or untracked source files: "
+            + "; ".join(unexpected[:10])
+        )
+
+
+def write_zip_entry(archive: zipfile.ZipFile, name: str, data: bytes, mode: int = 0o100644) -> None:
+    info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+    info.create_system = 3
+    info.external_attr = mode << 16
+    info.compress_type = zipfile.ZIP_DEFLATED
+    archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
+
+
 def add_source_tree(archive: zipfile.ZipFile, source: Path) -> None:
     for path in sorted(source.rglob("*")):
         relative = path.relative_to(source)
@@ -118,8 +146,10 @@ def add_source_tree(archive: zipfile.ZipFile, source: Path) -> None:
             continue
         if relative.as_posix() in EXCLUDED_FILES:
             continue
-        if path.is_file():
-            archive.write(path, (Path("CT") / relative).as_posix())
+        if path.is_file() and not path.is_symlink():
+            executable = bool(path.stat().st_mode & 0o111)
+            mode = 0o100755 if executable else 0o100644
+            write_zip_entry(archive, (Path("CT") / relative).as_posix(), path.read_bytes(), mode)
 
 
 def main() -> int:
@@ -147,6 +177,9 @@ def main() -> int:
 
     repo = args.repo_root.resolve()
     output = args.output_dir.resolve()
+    if output.exists() and any(output.iterdir()):
+        raise SystemExit(f"delivery output directory must be empty: {output}")
+    verify_clean_checkout(repo)
     output.mkdir(parents=True, exist_ok=True)
     if not re.fullmatch(r"[0-9a-f]{40}", args.commit):
         raise SystemExit("CT source commit must be a full 40-character lowercase Git SHA")
@@ -310,12 +343,20 @@ def main() -> int:
         add_source_tree(archive, repo)
         for path in sorted(staged_dir.rglob("*")):
             if path.is_file():
-                archive.write(path, (Path("BUILD/ct_transition_v0_1") / path.relative_to(staged_dir)).as_posix())
-        archive.writestr(
+                write_zip_entry(
+                    archive,
+                    (Path("BUILD/ct_transition_v0_1") / path.relative_to(staged_dir)).as_posix(),
+                    path.read_bytes(),
+                    0o100644,
+                )
+        embedded_manifest = json.loads(json.dumps(manifest))
+        embedded_manifest["ci"].pop("created_at_utc", None)
+        write_zip_entry(
+            archive,
             "BUILD/manifest.json",
-            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+            (json.dumps(embedded_manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8"),
         )
-        archive.writestr("BUILD/README.md", f"""# CT reproducible source package
+        write_zip_entry(archive, "BUILD/README.md", f"""# CT reproducible source package
 
 This archive contains standalone CT only. No concrete APPLICATION source or binding is included.
 
@@ -323,7 +364,6 @@ This archive contains standalone CT only. No concrete APPLICATION source or bind
 - CT source version: {actual_version}
 - Full source SHA: {args.commit}
 - Build ID: {build_id}
-- CI run: {args.run_url}
 - Arduino CLI: {arduino_cli_version}
 - Espressif Arduino core: {args.arduino_core_version}
 - Partition scheme: {args.partition}
@@ -355,7 +395,7 @@ use Upload. With Arduino CLI, run the matching command:
 For an already running controller, use the supplied board-specific OTA BIN
 through the controller's authenticated OTA update page. Do not upload a merged
 or full-flash image through the OTA page.
-""")
+""".encode("utf-8"))
     with zipfile.ZipFile(source_zip) as archive:
         bad = archive.testzip()
         if bad:

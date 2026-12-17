@@ -55,6 +55,8 @@ One archive is shared by both targets because both images use the same CT source
 
 The archive excludes .git, build caches and temporary artifacts. It must not contain APPLICATION source, ScalePrinter or application-specific bindings. The generated staged sketch is included separately from the original repository tree so the effective development version and exact build identity can be reproduced.
 
+SOURCE ZIP entries use a fixed timestamp, normalized file modes and stable ordering. The packager rejects modified source files and unexpected untracked files; CI-generated `build/` and `build-src/` directories are excluded. Repeating packaging with the same source commit, target artifacts and build-identity inputs must produce the same SOURCE ZIP bytes. The external manifest retains the actual CI run timestamp and URL.
+
 ## Manifest and checksums
 
 The external manifest records:

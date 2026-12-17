@@ -79,6 +79,20 @@ class CTDeliveryTests(unittest.TestCase):
             self.assertFalse(any(".git/" in name or "build/" in name for name in names))
             self.assertFalse(any("scaleprinter" in name.lower() for name in names))
 
+    def test_rejects_dirty_source_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-b", "main", str(root)], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.name", "CT tests"], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.email", "ct-tests@example.invalid"], check=True)
+            source = root / "README.md"
+            source.write_text("clean", encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "add", "README.md"], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-m", "source"], check=True, capture_output=True)
+            source.write_text("modified", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                delivery.verify_clean_checkout(root)
+
     def test_staged_version_is_replaced_without_changing_source_version(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "ct_transition_v0_1.ino"
@@ -125,6 +139,9 @@ class CTDeliveryTests(unittest.TestCase):
             (project / "ct_build_info.h").write_text("#pragma once\n", encoding="utf-8")
             workflow = repo / ".github/workflows"
             workflow.mkdir(parents=True)
+            generated = repo / "build-src/ct_transition_v0_1"
+            generated.mkdir(parents=True)
+            (generated / "generated-only.h").write_text("temporary build input", encoding="utf-8")
             (workflow / "scaleprinter-integration.yml").write_text("external integration only", encoding="utf-8")
             (repo / "README.md").write_text("Standalone CT source", encoding="utf-8")
             subprocess.run(["git", "init", "-b", "main", str(repo)], check=True, capture_output=True)
@@ -192,6 +209,16 @@ class CTDeliveryTests(unittest.TestCase):
             with patch.object(sys, "argv", argv):
                 self.assertEqual(delivery.main(), 0)
 
+            source_zip_path = output / f"CT-v{effective_version}_SOURCE_{commit[:8]}.zip"
+            first_source_digest = delivery.sha256(source_zip_path)
+            output_repeat = base / "delivery-repeat"
+            repeat_argv = list(argv)
+            repeat_argv[repeat_argv.index("--output-dir") + 1] = str(output_repeat)
+            with patch.object(sys, "argv", repeat_argv):
+                self.assertEqual(delivery.main(), 0)
+            repeated_source = output_repeat / source_zip_path.name
+            self.assertEqual(delivery.sha256(repeated_source), first_source_digest)
+
             build_id = commit[:8]
             expected = {
                 f"CT-v{effective_version}_ESP32_{build_id}.bin",
@@ -223,6 +250,7 @@ class CTDeliveryTests(unittest.TestCase):
                 self.assertIn("CT/projects/ct_transition_v0_1/ct_transition_v0_1.ino", names)
                 self.assertIn("BUILD/ct_transition_v0_1/ct_transition_v0_1.ino", names)
                 self.assertFalse(any("scaleprinter" in name.lower() for name in names))
+                self.assertFalse(any(name.startswith("CT/build-src/") for name in names))
                 staged = archive.read("BUILD/ct_transition_v0_1/ct_transition_v0_1.ino").decode("utf-8")
                 self.assertIn('FIRMWARE_VERSION = "1.2.3-dev";', staged)
             self.assertFalse((output / "staged-source").exists())

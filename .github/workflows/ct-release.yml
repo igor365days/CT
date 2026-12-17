@@ -4,7 +4,11 @@ on:
     tags:
       - "v*"
 permissions:
+  actions: read
   contents: write
+concurrency:
+  group: ct-stable-release-${{ github.ref_name }}
+  cancel-in-progress: false
 jobs:
   native-tests:
     name: Native CT contract tests
@@ -14,6 +18,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Reject stable tag reuse or existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "A GitHub Release already exists for this stable tag; published releases are immutable." >&2
+            exit 1
+          fi
+          RUNS="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/ct-release.yml/runs?per_page=100" --jq '.workflow_runs[] | select(.head_branch == env.GITHUB_REF_NAME) | [.id, .head_sha] | @tsv')"
+          while read -r run_id run_sha; do
+            [ -n "$run_id" ] || continue
+            [ "$run_id" = "$GITHUB_RUN_ID" ] && continue
+            if [ "$run_sha" != "$GITHUB_SHA" ]; then
+              echo "Stable tag $GITHUB_REF_NAME was already used for commit $run_sha; refusing reuse for $GITHUB_SHA." >&2
+              exit 1
+            fi
+          done <<< "$RUNS"
       - name: Validate stable tag and standalone boundary
         run: |
           set -euo pipefail
