@@ -47,7 +47,7 @@ jobs:
           sh tests/native/run_ct_application_build_info_tests.sh
           python3 tests/native/test_ct_delivery_package.py
   firmware:
-    name: Standalone CT ${ matrix.target }}
+    name: Standalone CT ${{ matrix.target }}
     needs: native-tests
     runs-on: ubuntu-latest
     strategy:
@@ -63,7 +63,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${ github.ref }}
+          ref: ${{ github.ref }}
           fetch-depth: 0
       - name: Check standalone CT boundary
         run: sh scripts/check_standalone_ct.sh
@@ -80,7 +80,7 @@ jobs:
           arduino-cli core install esp32:esp32@3.3.12
       - name: Stage standalone CT with release identity
         env:
-          CT_VERSION: ${ github.ref_name }}
+          CT_VERSION: ${{ github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail
@@ -108,10 +108,10 @@ jobs:
           EOF
       - name: Compile standalone CT and identify OTA application image
         env:
-          TARGET: ${ matrix.target }}
-          BOARD: ${ matrix.board }}
-          FQBN: ${ matrix.fqbn }}
-          CT_VERSION: ${ github.ref_name }}
+          TARGET: ${{ matrix.target }}
+          BOARD: ${{ matrix.board }}
+          FQBN: ${{ matrix.fqbn }}
+          CT_VERSION: ${{ github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail
@@ -155,8 +155,8 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: ct-firmware-${ matrix.target }}-${ github.sha }}
-          path: build/out/${ matrix.target }}/
+          name: ct-firmware-${{ matrix.target }}-${{ github.sha }}
+          path: build/out/${{ matrix.target }}/
           if-no-files-found: error
           retention-days: 14
   package-and-publish:
@@ -166,7 +166,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${ github.ref }}
+          ref: ${{ github.ref }}
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
@@ -204,15 +204,15 @@ jobs:
           cat build/delivery/CT-v"$VERSION"_BUILD-MANIFEST_*.json | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: ct-complete-delivery-${ github.sha }}
+          name: ct-complete-delivery-${{ github.sha }}
           path: build/delivery/
           if-no-files-found: error
           retention-days: 90
       - name: Publish immutable stable release assets
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${ github.ref_name }}
-          name: CT ${ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          name: CT ${{ github.ref_name }}
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |

@@ -35,7 +35,7 @@ jobs:
           sh tests/native/run_ct_application_build_info_tests.sh
           python3 tests/native/test_ct_delivery_package.py
   firmware:
-    name: Standalone CT ${ matrix.target }}
+    name: Standalone CT ${{ matrix.target }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -90,7 +90,7 @@ jobs:
           arduino-cli core install esp32:esp32@3.3.12
       - name: Stage standalone CT with exact build identity
         env:
-          CT_VERSION: ${ steps.identity.outputs.version }}
+          CT_VERSION: ${{ steps.identity.outputs.version }}
         shell: bash
         run: |
           set -euo pipefail
@@ -118,10 +118,10 @@ jobs:
           EOF
       - name: Compile standalone CT and identify OTA application image
         env:
-          TARGET: ${ matrix.target }}
-          BOARD: ${ matrix.board }}
-          FQBN: ${ matrix.fqbn }}
-          CT_VERSION: ${ steps.identity.outputs.version }}
+          TARGET: ${{ matrix.target }}
+          BOARD: ${{ matrix.board }}
+          FQBN: ${{ matrix.fqbn }}
+          CT_VERSION: ${{ steps.identity.outputs.version }}
         shell: bash
         run: |
           set -euo pipefail
@@ -164,8 +164,8 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: ct-firmware-${ matrix.target }}-${ github.sha }}
-          path: build/out/${ matrix.target }}/
+          name: ct-firmware-${{ matrix.target }}-${{ github.sha }}
+          path: build/out/${{ matrix.target }}/
           if-no-files-found: error
           retention-days: 14
   delivery:
@@ -228,7 +228,7 @@ jobs:
           cat build/delivery/CT-v"$VERSION"_BUILD-MANIFEST_*.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: ct-complete-delivery-${ github.sha }}
+          name: ct-complete-delivery-${{ github.sha }}
           path: build/delivery/
           if-no-files-found: error
           retention-days: 14
