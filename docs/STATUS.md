@@ -94,6 +94,15 @@ The governing policy is in RELEASING.md.
 - ScalePrinter integration is validated separately by the APPLICATION repository's exact-HEAD CI and delivery package; CT's standalone release pipeline does not depend on ScalePrinter.
 - **Resolved defect — CT PR #19 merged:** six APPLICATION empty-string comparisons in `projects/ct_transition_v0_1/ct_transition_v0_1.ino` now compare against the null character. The fix and source-level regression test are in CT main at merge commit `d761928fcf34a5f73fd15de9539a8760915d07f1`. Native tests, standalone firmware builds for Classic ESP32 and ESP32-C3, and CT + ScalePrinter integration builds passed. ScalePrinter's exact-main integration and both-board physical `/status` verification subsequently passed against this CT merge SHA. The previous `-Wmultichar` / `-Wtype-limits` issue is closed.
 
+## Next stable release — v1.1.0 preparation
+
+- The original stable release v1.0.0 remains immutable at tag `v1.0.0`.
+- Following the accumulated compatible platform and build-metadata changes on main, the next release version has been selected as CT 1.1.0.
+- Canonical `FIRMWARE_VERSION` is updated to `1.1.0` on branch `release/ct-1.1.0`.
+- This is a release-preparation change only. No stable tag or GitHub Release has been created.
+- Release candidate validation must run on the exact PR commit for native tests, standalone ESP32-C3 and Classic ESP32 builds, and package generation/verification. The physical tests previously performed on CT 1.0.0 do not constitute physical validation of the new 1.1.0 binary.
+- Stable publication remains a separate action after PR review/merge and successful release CI.
+
 ## Release state — v1.0.0
 
 - Stable release v1.0.0 is published at https://github.com/igor365days/CT/releases/tag/v1.0.0.
