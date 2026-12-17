@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "namespace": "ct",
+  "default_locale": "en",
+  "locales": ["en", "uk", "ru"],
+  "messages": {
+    "ct.application.none.title": {
+      "en": "No application selected",
+      "uk": "Застосунок не вибрано",
+      "ru": "Приложение не выбрано"
+    },
+    "ct.application.none.description": {
+      "en": "CT is running without a concrete APPLICATION.",
+      "uk": "CT працює без вибраного APPLICATION.",
+      "ru": "CT работает без выбранного APPLICATION."
+    },
+    "ct.language.english": {
+      "en": "English",
+      "uk": "Англійська",
+      "ru": "Английский"
+    }
+  }
+}
