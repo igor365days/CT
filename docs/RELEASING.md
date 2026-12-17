@@ -71,20 +71,30 @@ The development workflow uploads one complete package as a GitHub Actions artifa
 
 ## Stable package dry-run
 
-Pull requests targeting `main` automatically run the same stable-package dry-run. The release workflow also supports manual `workflow_dispatch` with `dry_run=true`. It builds the canonical stable CT version from the selected branch, runs native tests and both firmware builds, creates the same package, validates the manifest and checksums, and uploads the package as a workflow artifact. Neither dry-run path creates or moves a tag or publishes a GitHub Release. Manual dispatch with `dry_run=false` is rejected. The dry-run jobs receive read-only repository permissions; only the tag-triggered publish job receives `contents:write`.
+Pull requests targeting `main` automatically run the stable-package dry-run. Manual dispatch of `ct-release.yml` with `dry_run=true` is also available for package validation without publishing. Dry-run never creates/moves a tag or publishes a GitHub Release.
 
-## 6. Release procedure
+For a real stable release, use the normal tag-triggered path described below. Do not use a release-specific helper workflow or manually dispatch `ct-release.yml` with `dry_run=false`; the stable publication path is triggered by pushing the approved immutable tag.
 
-1. Review changes and update relevant documentation.
-2. Confirm the intended MAJOR/MINOR/PATCH increment.
-3. Select and approve the exact source commit.
-4. Confirm all mandatory CI checks and complete package validation pass for that exact commit and both targets.
-5. Create the immutable stable tag vX.Y.Z on that commit.
-6. Let the tag-triggered workflow build and publish both OTA images, the common SOURCE ZIP, manifest, checksums and verification report.
-7. Verify the release points to the tagged commit and all assets are present with matching SHA-256 values.
-8. Record the release URL, workflow run, commit, asset sizes/hashes and separate physical-validation status in docs/STATUS.md.
 
-Do not create a stable tag while CI is failing, incomplete, or tied to a different commit.
+## 6. Standard stable release procedure
+
+The standard path is deliberately short: merge the release preparation PR, create one immutable version tag on the approved merge commit, then let the tag-triggered workflow build and publish everything automatically.
+
+1. **Prepare the release PR.** Update the canonical `FIRMWARE_VERSION` in `projects/ct_transition_v0_1/ct_transition_v0_1.ino`, update only relevant release documentation/STATUS, and review the change. Do not create a tag yet.
+2. **Wait for PR CI.** Require native tests, standalone boundary validation, ESP32-C3 and Classic ESP32 builds, and package dry-run validation to pass. Integration checks may run as compatibility evidence but do not add APPLICATION to the CT release.
+3. **Approve and merge the PR.** The resulting merge commit on `main` is the release source commit. Confirm `main` contains the intended version and CI is green for the merged commit.
+4. **Create the tag once.** In GitHub, create `vX.Y.Z` pointing directly to that exact approved merge commit. The tag must equal the canonical source version. Never move or recreate a published tag.
+5. **Automatic publication.** Pushing the tag triggers `.github/workflows/ct-release.yml`. It checks tag/version/commit identity, runs native tests and both standalone firmware builds, validates the OTA images, packages SOURCE ZIP, manifest, checksums and verification report, then publishes the GitHub Release. No separate helper workflow or second dispatch is needed.
+6. **Verify and record.** Confirm the workflow completed successfully, the GitHub Release exists for the same tag/commit, and all six delivery assets are present. Record the release URL, workflow run, commit and asset inventory in `docs/STATUS.md`.
+7. **Physical tests remain separate.** The CI-only stable release gate does not wait for hardware testing. Record physical validation separately, with explicit per-board status.
+
+### Tag creation safety
+
+- Create a tag only after PR merge and successful CI on the exact merge commit.
+- If a tag already exists, verify it points directly to the intended commit. Do not try to create it again, move it, or delete/recreate it.
+- If the tag points elsewhere or a release already exists, stop. Correct the process by preparing a new PATCH version; do not overwrite published assets.
+- Do not use the temporary `Publish CT 1.1.0 tag` helper for future releases. It was a one-time recovery mechanism for v1.1.0 only.
+
 
 ## 7. Product boundary and dependencies
 
