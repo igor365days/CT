@@ -313,6 +313,18 @@ commit and development/stable version used for these binaries. The complete
 original repository, tests, scripts, CI definitions and documentation are under
 CT/. The firmware files delivered beside this archive are application-only
 OTA images; they are not full-flash images.
+
+## Upload
+
+For USB upload, select the matching board and serial port in Arduino IDE and
+use Upload. With Arduino CLI, run the matching command:
+
+    arduino-cli upload --fqbn esp32:esp32:esp32c3:PartitionScheme=min_spiffs --port SERIAL_PORT BUILD/ct_transition_v0_1
+    arduino-cli upload --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs --port SERIAL_PORT BUILD/ct_transition_v0_1
+
+For an already running controller, use the supplied board-specific OTA BIN
+through the controller's authenticated OTA update page. Do not upload a merged
+or full-flash image through the OTA page.
 """)
     with zipfile.ZipFile(source_zip) as archive:
         bad = archive.testzip()
