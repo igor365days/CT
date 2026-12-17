@@ -31,6 +31,7 @@ EXCLUDED_DIRS = {
     ".git", ".venv", "__pycache__", ".pytest_cache", ".mypy_cache",
     "node_modules", "build", "dist", ".pio",
 }
+EXCLUDED_FILES = {".github/workflows/scaleprinter-integration.yml"}
 
 
 def sha256(path: Path) -> str:
@@ -72,6 +73,14 @@ def verify_ota_image(path: Path, expected_chip_id: int) -> None:
         )
 
 
+def verify_ota_writer_contract(repo: Path) -> None:
+    source = (repo / "projects/ct_transition_v0_1/ct_transition_v0_1.ino").read_text(encoding="utf-8")
+    if not re.search(r"Update\\.begin\\s*\\([^;]*\\bU_FLASH\\b", source, re.DOTALL):
+        raise SystemExit("CT OTA writer does not use the application flash partition (U_FLASH)")
+    if not re.search(r"Update\\.end\\s*\\(\\s*true\\s*\\)", source):
+        raise SystemExit("CT OTA writer finalization contract was not found")
+
+
 def find_target_artifact(root: Path, target_key: str) -> Path:
     spec = TARGETS[target_key]
     matches = []
@@ -92,6 +101,8 @@ def add_source_tree(archive: zipfile.ZipFile, source: Path) -> None:
     for path in sorted(source.rglob("*")):
         relative = path.relative_to(source)
         if any(part in EXCLUDED_DIRS for part in relative.parts):
+            continue
+        if relative.as_posix() in EXCLUDED_FILES:
             continue
         if path.is_file():
             archive.write(path, (Path("CT") / relative).as_posix())
@@ -134,6 +145,7 @@ def main() -> int:
     if checkout_sha != args.commit:
         raise SystemExit(f"source checkout SHA mismatch: expected {args.commit}, got {checkout_sha}")
     actual_version = read_ct_version(repo)
+    verify_ota_writer_contract(repo)
     if args.build_type == "stable":
         if args.version != actual_version or args.ref != "v" + actual_version:
             raise SystemExit("stable tag, package version and CT source version do not match")
@@ -256,6 +268,7 @@ def main() -> int:
             "standalone_boundary": args.boundary_check,
             "both_target_builds": "passed",
             "ota_image_magic_and_chip_id": "passed",
+            "ota_writer_contract": "passed",
             "source_archive_integrity": "passed",
             "sha256_recalculation": "passed",
             "physical_hardware": args.physical_status,

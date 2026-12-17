@@ -208,6 +208,14 @@ jobs:
           path: build/delivery/
           if-no-files-found: error
           retention-days: 90
+      - name: Refuse to overwrite an existing stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "A GitHub Release already exists for this stable tag; published releases are immutable." >&2
+            exit 1
+          fi
       - name: Publish immutable stable release assets
         uses: softprops/action-gh-release@v2
         with:

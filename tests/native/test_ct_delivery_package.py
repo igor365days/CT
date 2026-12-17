@@ -63,6 +63,9 @@ class CTDeliveryTests(unittest.TestCase):
             (root / "build/output.bin").write_bytes(b"x")
             (root / "projects").mkdir()
             (root / "projects/ct.ino").write_text("CT")
+            workflow = root / ".github/workflows"
+            workflow.mkdir(parents=True)
+            (workflow / "scaleprinter-integration.yml").write_text("external application binding")
             archive_path = Path(tmp) / "source.zip"
             with zipfile.ZipFile(archive_path, "w") as archive:
                 delivery.add_source_tree(archive, root)
@@ -70,6 +73,28 @@ class CTDeliveryTests(unittest.TestCase):
                 names = archive.namelist()
             self.assertIn("CT/projects/ct.ino", names)
             self.assertFalse(any(".git/" in name or "build/" in name for name in names))
+            self.assertFalse(any("scaleprinter" in name.lower() for name in names))
+
+    def test_ct_ota_writer_uses_application_partition(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project = root / "projects/ct_transition_v0_1"
+            project.mkdir(parents=True)
+            (project / "ct_transition_v0_1.ino").write_text(
+                "Update.begin(updateSize, U_FLASH); Update.end(true);", encoding="utf-8"
+            )
+            delivery.verify_ota_writer_contract(root)
+
+    def test_rejects_missing_ota_application_partition_contract(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project = root / "projects/ct_transition_v0_1"
+            project.mkdir(parents=True)
+            (project / "ct_transition_v0_1.ino").write_text(
+                "Update.begin(updateSize); Update.end(true);", encoding="utf-8"
+            )
+            with self.assertRaises(SystemExit):
+                delivery.verify_ota_writer_contract(root)
 
 
 if __name__ == "__main__":
