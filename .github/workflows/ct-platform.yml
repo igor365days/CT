@@ -34,6 +34,8 @@ jobs:
           sh tests/native/run_common_tcp_service_tests.sh
           sh tests/native/run_ct_application_build_info_tests.sh
           python3 tests/native/test_ct_delivery_package.py
+          python3 tests/native/test_localization.py
+          python3 tools/build_localization.py --catalog localization/ct.json --locales en,uk,ru --cpp-output /tmp/ct_localization_generated.h
   firmware:
     name: Standalone CT ${{ matrix.target }}
     runs-on: ubuntu-latest

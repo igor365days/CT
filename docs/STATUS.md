@@ -191,3 +191,13 @@ The small variation between the page header and detailed memory panel reflects s
   - Release CI [run #17](https://github.com/igor365days/CT/actions/runs/50071212883): passed native tests, both standalone target builds, and package assembly/verification. The release publication job was skipped as expected for a PR validation run; this was not a release publication.
   - CT + ScalePrinter Integration CI [run #97](https://github.com/igor365days/CT/actions/runs/50071213034): passed integration compilation for ESP32-C3 and Classic ESP32.
 - These CI results establish the recorded test and compilation outcomes for the PR head only. They do not establish physical operation or runtime resource margins for CT v1.1.0. Physical validation is recorded separately above based on user confirmation; no per-board measurements for v1.1.0 are available in this record.
+
+
+## Localization architecture — implementation started
+
+- The default and mandatory fallback locale is English (`en`).
+- Source catalogs are owned by CT and individual APPLICATION repositories; catalog keys use stable namespaced identifiers.
+- Catalogs are validated and compiled during firmware preparation. Runtime JSON parsing is not part of the design.
+- The generator rejects missing English text, duplicate keys/properties, invalid namespaces/locales, invalid UTF-8/JSON, NUL bytes, and inconsistent named placeholders.
+- The generator emits compact C++ flash-resident lookup data and a JavaScript catalog from the same source catalog. The selected locale set is a build input and must include `en`; untranslated selected-language entries fall back to English.
+- This first implementation step adds the catalog format, generator, and native validation. Runtime API wiring, migration of the existing CT UI dictionary, and APPLICATION catalog integration remain follow-up implementation work; existing UI behavior is unchanged in this step.
