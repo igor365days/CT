@@ -175,3 +175,14 @@ The small variation between the page header and detailed memory panel reflects s
 - No stable tag or GitHub Release was created by this PR workflow. The release publication job was skipped for dry-run.
 - Remaining release-protection limitation: GitHub tag ruleset protecting v* against updates/deletion is not configured; workflow-level checks are additional safeguards, not an absolute replacement.
 - Acceptance checks for this PR are complete based on CI, package verification and user-reported physical validation. PR #21 was merged after explicit user approval. Stable tag creation and GitHub Release publication remain separate actions and have not been performed.
+
+
+## Stable release CT v1.1.0 — published
+
+- Published: 2026-12-17; GitHub Release: https://github.com/igor365days/CT/releases/tag/v1.1.0.
+- Release tag `v1.1.0` points directly to approved source commit `cf10b4baeeb4110630ab2f2edaff6238ca26d534`.
+- PR #22 prepared the version; PRs #23–#26 resolved one-time tag/dispatch issues. The final standard release run was CT release workflow #15, run ID `50058574471`, on main workflow commit `a9aa7443715dd977096616ed77c49d606d4a8b13`.
+- All release jobs passed: native contract tests, standalone ESP32-C3 build, standalone Classic ESP32 build, complete package assembly/verification, and immutable GitHub Release publication.
+- Published assets: ESP32-C3 BIN, Classic ESP32 BIN, SOURCE ZIP, BUILD MANIFEST, SHA256SUMS and VERIFICATION report.
+- The one-time helper workflow `.github/workflows/publish-ct-1.1.0-tag.yml` is not part of the future release process. Future releases use the normal tag-triggered `ct-release.yml` path documented in `docs/RELEASING.md`.
+- Physical validation of v1.1.0 is separate and remains not_tested until the user completes board testing.
