@@ -151,7 +151,7 @@ The small variation between the page header and detailed memory panel reflects s
 ## Standardized standalone CT delivery — implementation in progress
 
 - Implementation branch: feat/standard-ct-delivery.
-- Canonical CT version source: CT_FIRMWARE_VERSION in projects/ct_transition_v0_1/ct_build_info.h. Stable tags must match it; development package names use the explicit -dev suffix and the source SHA as BUILD_ID.
+- Canonical CT version source: FIRMWARE_VERSION in projects/ct_transition_v0_1/ct_transition_v0_1.ino. Stable tags must match it; development package names use the explicit -dev suffix and the source SHA as BUILD_ID.
 - Development CI is being extended to assemble one complete two-target package: Classic ESP32 OTA image, ESP32-C3 OTA image, common standalone CT SOURCE ZIP, manifest, SHA256SUMS and verification report.
 - The tag-triggered stable release workflow is being aligned with the same package generator; stable tag creation remains a separate approved action.
 - The package validator checks both target metadata records, source SHA equality, application image headers/chip IDs, source ZIP contents/integrity and SHA-256 values. Physical hardware status remains separate from CI.

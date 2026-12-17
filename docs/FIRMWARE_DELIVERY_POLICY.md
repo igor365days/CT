@@ -25,7 +25,7 @@ Use the same CT version and short source SHA for all three primary files:
 
 BUILD_ID is the first eight characters of the full CT source commit SHA. The manifest records the full 40-character SHA.
 
-The canonical product version is CT_FIRMWARE_VERSION in projects/ct_transition_v0_1/ct_build_info.h. Do not infer a product version from a CI run number.
+The canonical product version is FIRMWARE_VERSION in projects/ct_transition_v0_1/ct_transition_v0_1.ino. Do not infer a product version from a CI run number.
 
 - Stable builds use the exact SemVer version from an immutable matching tag vMAJOR.MINOR.PATCH.
 - Development builds use the source version with the explicit -dev suffix, for example 1.0.0-dev. The short SHA remains the BUILD_ID.

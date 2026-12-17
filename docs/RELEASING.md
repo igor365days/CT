@@ -10,7 +10,7 @@ MAJOR.MINOR.PATCH
 - MINOR — backward-compatible platform functionality or public API additions.
 - PATCH — backward-compatible fixes that do not change the public contract.
 
-The canonical CT product version is CT_FIRMWARE_VERSION in projects/ct_transition_v0_1/ct_build_info.h. Stable tags must match this value. The version is common to ESP32-C3 and Classic ESP32; the boards do not have independent version numbers. APPLICATION versions are independent.
+The canonical CT product version is FIRMWARE_VERSION in projects/ct_transition_v0_1/ct_transition_v0_1.ino. Stable tags must match this value. The version is common to ESP32-C3 and Classic ESP32; the boards do not have independent version numbers. APPLICATION versions are independent.
 
 ## 2. Release channels and tags
 
