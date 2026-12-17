@@ -256,6 +256,8 @@ def main() -> int:
         if source.is_file():
             shutil.copy2(source, staged_dir / source.name)
     set_staged_version(staged_dir / "ct_transition_v0_1.ino", actual_version, args.version)
+    if (staged_sketch is None or (staged_dir / "ct_transition_v0_1.ino").read_bytes() != staged_sketch):
+        raise SystemExit("SOURCE ZIP staged sketch does not exactly match both compiled target inputs")
     (staged_dir / "ct_build_info.h").write_bytes(staged_header)
 
     manifest = {
