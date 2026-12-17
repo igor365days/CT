@@ -39,7 +39,7 @@ jobs:
               "git", "show",
               "cf10b4baeeb4110630ab2f2edaff6238ca26d534:projects/ct_transition_v0_1/ct_transition_v0_1.ino"
           ], text=True)
-          match = re.search(r'FIRMWARE_VERSION\\s*=\\s*"([^"]+)"', source)
+          match = re.search(r'FIRMWARE_VERSION\s*=\s*"([^"]+)"', source)
           if not match:
               raise SystemExit("Canonical CT version not found")
           print(match.group(1))
