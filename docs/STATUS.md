@@ -150,7 +150,7 @@ The small variation between the page header and detailed memory panel reflects s
 
 ## Standardized standalone CT delivery — validated on hardware
 
-- Implementation branch: feat/standard-ct-delivery; PR #21 remains open and unmerged.
+- Implementation branch: feat/standard-ct-delivery; PR #21 merged into main as `dd0220a5a4c245f58d7327cefe6782cb03fafb42` on 2026-12-17.
 - Tested PR commit: 2aa6cd1c0bbb931ffaefce5fa02b2079afa6d65b (stable dry-run package source SHA: c4c132fe643b99016991fe85a5b190aea445d762).
 - The standardized delivery package contains standalone OTA firmware for ESP32-C3 and Classic ESP32, a common CT source archive, build manifest, SHA256SUMS and verification report.
 - CI on the tested PR commit passed native tests, standalone firmware builds for both targets, CT + ScalePrinter integration builds for both targets, and stable package dry-run generation and verification.
@@ -165,4 +165,4 @@ The small variation between the page header and detailed memory panel reflects s
 - Physical test results are user-reported and supported by the supplied /status screenshots; no raw serial logs are available.
 - No stable tag or GitHub Release was created by this PR workflow. The release publication job was skipped for dry-run.
 - Remaining release-protection limitation: GitHub tag ruleset protecting v* against updates/deletion is not configured; workflow-level checks are additional safeguards, not an absolute replacement.
-- Acceptance checks for this PR are complete based on CI, package verification and user-reported physical validation. PR merge and stable release publication remain separate approval actions.
+- Acceptance checks for this PR are complete based on CI, package verification and user-reported physical validation. PR #21 was merged after explicit user approval. Stable tag creation and GitHub Release publication remain separate actions and have not been performed.
