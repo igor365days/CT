@@ -7,6 +7,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 import struct
 import zipfile
 from datetime import datetime, timezone
@@ -124,6 +125,14 @@ def main() -> int:
     output.mkdir(parents=True, exist_ok=True)
     if not re.fullmatch(r"[0-9a-f]{40}", args.commit):
         raise SystemExit("CT source commit must be a full 40-character lowercase Git SHA")
+    try:
+        checkout_sha = subprocess.check_output(
+            ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True
+        ).strip()
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise SystemExit(f"cannot verify source checkout commit: {error}")
+    if checkout_sha != args.commit:
+        raise SystemExit(f"source checkout SHA mismatch: expected {args.commit}, got {checkout_sha}")
     actual_version = read_ct_version(repo)
     if args.build_type == "stable":
         if args.version != actual_version or args.ref != "v" + actual_version:

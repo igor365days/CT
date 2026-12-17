@@ -1,6 +1,6 @@
 # CT — current status
 
-Last updated: 2026-12-16. GitHub is the source of truth.
+Last updated: 2026-12-17. GitHub is the source of truth.
 
 ## Repository and product
 
@@ -146,3 +146,13 @@ The small variation between the page header and detailed memory panel reflects s
 - Runtime heap observations from the two live status pages are recorded above. They are point-in-time snapshots, not long-duration minima or controlled benchmark results.
 - CPU utilization and dedicated stack high-water measurements were not recorded.
 - Physical tests are user-reported and supported by the supplied status-page screenshots; no independent lab instrumentation or raw serial logs are available.
+
+
+## Standardized standalone CT delivery — implementation in progress
+
+- Implementation branch: feat/standard-ct-delivery.
+- Canonical CT version source: CT_FIRMWARE_VERSION in projects/ct_transition_v0_1/ct_build_info.h. Stable tags must match it; development package names use the explicit -dev suffix and the source SHA as BUILD_ID.
+- Development CI is being extended to assemble one complete two-target package: Classic ESP32 OTA image, ESP32-C3 OTA image, common standalone CT SOURCE ZIP, manifest, SHA256SUMS and verification report.
+- The tag-triggered stable release workflow is being aligned with the same package generator; stable tag creation remains a separate approved action.
+- The package validator checks both target metadata records, source SHA equality, application image headers/chip IDs, source ZIP contents/integrity and SHA-256 values. Physical hardware status remains separate from CI.
+- This work is not merged. Final acceptance depends on successful native tests, both standalone firmware builds and successful end-to-end package validation on the PR commit.
