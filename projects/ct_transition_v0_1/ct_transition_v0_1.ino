@@ -577,7 +577,7 @@ function startWifiScan(){
 // COMMON — CONSTANTS
 // ============================================================
 
-const char* FIRMWARE_VERSION = CT_FIRMWARE_VERSION;
+const char* FIRMWARE_VERSION = "1.0.0";
 
 // APPLICATION-provided optional text shown in the COMMON header.
 static String commonAppHeaderInfo = "";
