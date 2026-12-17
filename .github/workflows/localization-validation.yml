@@ -1,0 +1,36 @@
+name: CT localization validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "localization/**"
+      - "tools/localization/**"
+      - "tests/native/test_localization_catalogs.py"
+      - ".github/workflows/localization-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "localization/**"
+      - "tools/localization/**"
+      - "tests/native/test_localization_catalogs.py"
+      - ".github/workflows/localization-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate catalogs and generator behavior
+        run: |
+          python3 -m unittest tests/native/test_localization_catalogs.py
+          python3 tools/localization/build_catalogs.py \
+            --catalog localization/ct.json \
+            --locales en,uk,ru --check-only

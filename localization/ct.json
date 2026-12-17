@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "namespace": "ct",
+  "locales": ["en", "uk", "ru"],
+  "messages": {
+    "ct.localization.language.english": {
+      "en": "English",
+      "uk": "Англійська",
+      "ru": "Английский",
+      "source": "English"
+    },
+    "ct.localization.language.ukrainian": {
+      "en": "Ukrainian",
+      "uk": "Українська",
+      "ru": "Украинский",
+      "source": "Українська"
+    },
+    "ct.localization.language.russian": {
+      "en": "Russian",
+      "uk": "Російська",
+      "ru": "Русский",
+      "source": "Русский"
+    }
+  }
+}
