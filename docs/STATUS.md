@@ -1,6 +1,6 @@
 # CT — current status
 
-Last updated: 2026-12-16. GitHub is the source of truth.
+Last updated: 2026-12-17. GitHub is the source of truth.
 
 ## Repository and product
 
@@ -146,3 +146,23 @@ The small variation between the page header and detailed memory panel reflects s
 - Runtime heap observations from the two live status pages are recorded above. They are point-in-time snapshots, not long-duration minima or controlled benchmark results.
 - CPU utilization and dedicated stack high-water measurements were not recorded.
 - Physical tests are user-reported and supported by the supplied status-page screenshots; no independent lab instrumentation or raw serial logs are available.
+
+
+## Standardized standalone CT delivery — validated on hardware
+
+- Implementation branch: feat/standard-ct-delivery; PR #21 remains open and unmerged.
+- Tested PR commit: 2aa6cd1c0bbb931ffaefce5fa02b2079afa6d65b (stable dry-run package source SHA: c4c132fe643b99016991fe85a5b190aea445d762).
+- The standardized delivery package contains standalone OTA firmware for ESP32-C3 and Classic ESP32, a common CT source archive, build manifest, SHA256SUMS and verification report.
+- CI on the tested PR commit passed native tests, standalone firmware builds for both targets, CT + ScalePrinter integration builds for both targets, and stable package dry-run generation and verification.
+- The generated stable dry-run artifact was independently downloaded and checked: package checksum, internal SHA256SUMS, SOURCE ZIP integrity and source identity, and OTA image headers/chip IDs passed.
+- The user physically installed the corresponding firmware on ESP32-C3 and Classic ESP32 and confirmed that all planned checks passed, including OTA operation, restart/configuration recovery and system Web interface operation.
+- The supplied /status screenshots show CT 1.0.0, build type ct-release, source branch feat/standard-ct-delivery, CI build #6, source commit c4c132fe643b99016991fe85a5b190aea445d762, COMMON lifecycle WEB_READY, APPLICATION lifecycle NOT_SELECTED, completed COMMON configuration and active Wi-Fi.
+- Both controllers were identified correctly: ESP32-C3 at 192.168.1.104 and Classic ESP32 (ESP32-D0WD-V3) at 192.168.1.105.
+- Runtime /status snapshots at page-open time:
+  - ESP32-C3: free heap 182 KB, minimum free heap 155 KB, largest block 111 KB, loop-task stack minimum 4700 words, firmware 1189 KB.
+  - Classic ESP32: free heap 211 KB, minimum free heap 194 KB, largest block 107 KB, loop-task stack minimum 4720 words, firmware 1105 KB.
+- These memory figures are point-in-time device observations, not controlled stress-test or long-duration measurements. No CPU utilization or independent lab instrumentation was recorded.
+- Physical test results are user-reported and supported by the supplied /status screenshots; no raw serial logs are available.
+- No stable tag or GitHub Release was created by this PR workflow. The release publication job was skipped for dry-run.
+- Remaining release-protection limitation: GitHub tag ruleset protecting v* against updates/deletion is not configured; workflow-level checks are additional safeguards, not an absolute replacement.
+- Acceptance checks for this PR are complete based on CI, package verification and user-reported physical validation. PR merge and stable release publication remain separate approval actions.

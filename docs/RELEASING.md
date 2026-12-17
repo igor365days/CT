@@ -4,32 +4,27 @@
 
 CT is versioned independently of every APPLICATION repository. Use Semantic Versioning:
 
-`MAJOR.MINOR.PATCH`
+MAJOR.MINOR.PATCH
 
-- **MAJOR** — an incompatible change to the public CT API, platform contract, or persisted configuration/storage contract.
-- **MINOR** — backward-compatible platform functionality or public API additions.
-- **PATCH** — backward-compatible fixes that do not change the public contract.
+- MAJOR — an incompatible change to the public CT API, platform contract, or persisted configuration/storage contract.
+- MINOR — backward-compatible platform functionality or public API additions.
+- PATCH — backward-compatible fixes that do not change the public contract.
 
-Examples:
-- `1.0.0 → 1.0.1`: fix a WebServer defect without changing its contract.
-- `1.0.1 → 1.1.0`: add a backward-compatible common service.
-- `1.1.0 → 2.0.0`: make an incompatible public API or storage-contract change.
-
-The version is common to all supported CT targets. ESP32-C3 and Classic ESP32 have distinct firmware assets but do not have independent version numbers. APPLICATION versions are independent.
+The canonical CT product version is FIRMWARE_VERSION in projects/ct_transition_v0_1/ct_transition_v0_1.ino. Stable tags must match this value. The version is common to ESP32-C3 and Classic ESP32; the boards do not have independent version numbers. APPLICATION versions are independent.
 
 ## 2. Release channels and tags
 
-- **Development builds** are produced by branch/PR CI and are identified by their exact commit SHA and CI run. They are not stable releases and must not be presented as production versions.
-- **Release candidates** use SemVer prerelease identifiers, for example `v1.0.0-rc.1`, and are intended for evaluation before a stable release.
-- **Stable releases** use immutable tags `vMAJOR.MINOR.PATCH`, for example `v1.0.0`.
+- Development builds are identified by the full source commit SHA and CI run. Their displayed/package version is the canonical source version with -dev appended; they are not stable releases.
+- Release candidates, if introduced, use SemVer prerelease identifiers such as v1.1.0-rc.1 and require a separately approved workflow/policy extension.
+- Stable releases use immutable tags vMAJOR.MINOR.PATCH.
 
-A tag is created only on an approved, reviewed commit. Never move, delete-and-recreate, or reuse a published version tag. If a candidate fails, fix the source and publish a new candidate identifier (for example `rc.2`). If a stable release needs a correction, publish the next PATCH version; never replace the existing stable assets.
+A tag is created only on an approved, reviewed commit. Never move, delete-and-recreate, or reuse a published version tag. If a candidate fails, fix the source and publish a new candidate identifier. If a stable release needs a correction, publish the next PATCH version; never replace existing stable assets.
 
-The current automated `CT release` workflow accepts stable tags matching `vMAJOR.MINOR.PATCH`. Development builds remain CI artifacts. RC publishing requires a separately validated workflow/policy extension; do not assume the stable workflow publishes RC tags.
+The repository must also protect the `v*` tag namespace with a GitHub tag ruleset that blocks tag updates and deletion for release maintainers. The release workflow serializes runs per tag, rejects a tag that has a prior release, and checks retained workflow history for a previous run of the same tag against a different commit. The workflow check is an additional safeguard; repository tag protection is the control that prevents ref movement itself.
 
 ## 3. Stable release gate: CI only
 
-A stable CT release is authorized by successful automated CI for the exact tagged commit. Physical hardware testing is a separate engineering activity and is **not a prerequisite** for publishing a stable release.
+A stable CT release is authorized by successful automated CI for the exact tagged commit. Physical hardware testing is a separate engineering activity and is not a prerequisite for publishing a stable release.
 
 The mandatory CI gate is:
 
@@ -37,12 +32,13 @@ The mandatory CI gate is:
 2. Standalone CT source-boundary check passes.
 3. Standalone firmware compiles for ESP32-C3.
 4. Standalone firmware compiles for Classic ESP32.
-5. Build outputs, source revision, toolchain, target, partition profile, sizes, and SHA-256 checksums are recorded.
-6. The release contains the expected assets and their checksums verify.
+5. Both application OTA images pass target/header validation.
+6. The common source ZIP, manifest and checksums are generated and independently verified.
+7. All required release assets are published from that exact commit.
 
-Both supported target builds are mandatory for every stable release. A failure on either target blocks the release.
+Both target builds are mandatory. A failure on either target blocks the release.
 
-CI success establishes test and compilation results for the recorded toolchain and targets. It does not establish physical operation or runtime behavior.
+CI success establishes test, compilation and package-validation results for the recorded toolchain and targets. It does not establish physical operation or runtime behavior.
 
 ## 4. Physical hardware validation — separate status
 
@@ -56,31 +52,37 @@ When performed, record each target separately, including:
 - runtime free heap, minimum free heap, largest free block, stack high-water marks, and CPU observations where measurable;
 - failures, logs, date, and test disposition.
 
-Use explicit states such as `not tested`, `passed`, `failed`, or `not applicable` for each test and target. Do not label a release “hardware validated” unless the corresponding physical tests have passed. A release may remain stable while its physical-validation status is `not tested`.
+Use explicit states such as not_tested, passed, failed, or not_applicable for each test and target. A release may remain stable while its physical-validation status is not_tested.
 
-## 5. Release assets
+## 5. Delivery assets
 
-Each stable release publishes:
+Every completed delivery uses the common CT package format:
 
-- `CT-X.Y.Z-ESP32-C3.bin`
-- `CT-X.Y.Z-Classic-ESP32.bin`
-- `CT-X.Y.Z-BUILD-METADATA.json`
-- `CT-X.Y.Z-SHA256SUMS.txt`
+- CT-v<CT_VERSION>_ESP32_<BUILD_ID>.bin — Classic ESP32 OTA application image.
+- CT-v<CT_VERSION>_ESP32-C3_<BUILD_ID>.bin — ESP32-C3 OTA application image.
+- CT-v<CT_VERSION>_SOURCE_<BUILD_ID>.zip — one source archive for the exact common CT revision.
+- CT-v<CT_VERSION>_BUILD-MANIFEST_<BUILD_ID>.json.
+- SHA256SUMS.txt.
+- CT-v<CT_VERSION>_VERIFICATION_<BUILD_ID>.md.
 
-Release notes identify the version, source commit, important changes, compatibility notes, CI run, and validation limits.
+The manifest records the full source SHA, CI run, toolchain, partition profile, both targets, artifact sizes and hashes, native tests, source-boundary check and physical-validation status. SHA256SUMS.txt contains hashes computed from the actual delivered files, excluding itself.
 
-Metadata records the exact source commit, workflow run, Arduino ESP32 core, partition scheme, target identifiers, firmware sizes and SHA-256 hashes. It must state that physical tests are `not_performed` unless separate evidence is available; CI must not be represented as hardware validation.
+The development workflow uploads one complete package as a GitHub Actions artifact (14-day retention). The stable tag-triggered workflow publishes the same package as GitHub Release assets. The CI run URL and any authentication/expiration requirements must be stated in the handoff.
+
+## Stable package dry-run
+
+Pull requests targeting `main` automatically run the same stable-package dry-run. The release workflow also supports manual `workflow_dispatch` with `dry_run=true`. It builds the canonical stable CT version from the selected branch, runs native tests and both firmware builds, creates the same package, validates the manifest and checksums, and uploads the package as a workflow artifact. Neither dry-run path creates or moves a tag or publishes a GitHub Release. Manual dispatch with `dry_run=false` is rejected. The dry-run jobs receive read-only repository permissions; only the tag-triggered publish job receives `contents:write`.
 
 ## 6. Release procedure
 
 1. Review changes and update relevant documentation.
 2. Confirm the intended MAJOR/MINOR/PATCH increment.
 3. Select and approve the exact source commit.
-4. Confirm all mandatory CI checks pass for that exact commit and both targets.
-5. Create the immutable stable tag `vX.Y.Z` on that commit.
-6. Let the tag-triggered release workflow build and publish the two firmware images, metadata, and checksum file.
-7. Verify the release points to the tagged commit, all four assets exist, and SHA-256 values match independently.
-8. Record the release URL, workflow run, commit, asset sizes/hashes, and separate physical-validation status in `docs/STATUS.md`.
+4. Confirm all mandatory CI checks and complete package validation pass for that exact commit and both targets.
+5. Create the immutable stable tag vX.Y.Z on that commit.
+6. Let the tag-triggered workflow build and publish both OTA images, the common SOURCE ZIP, manifest, checksums and verification report.
+7. Verify the release points to the tagged commit and all assets are present with matching SHA-256 values.
+8. Record the release URL, workflow run, commit, asset sizes/hashes and separate physical-validation status in docs/STATUS.md.
 
 Do not create a stable tag while CI is failing, incomplete, or tied to a different commit.
 
@@ -90,4 +92,4 @@ CT releases contain standalone CT only. They do not include or depend on APPLICA
 
 ## 8. Verification limits
 
-Native tests, source-boundary checks, and firmware compilation are CI evidence. Physical tests and runtime measurements are separate evidence. Neither category may be substituted for the other.
+Native tests, source-boundary checks, firmware compilation and package integrity checks are CI evidence. Physical tests and runtime measurements are separate evidence. Neither category may be substituted for the other.
