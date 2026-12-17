@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   create-tag-and-dispatch-release:
-    name: Create approved tag and start stable release
+    name: Verify approved tag and start stable release
     runs-on: ubuntu-latest
     steps:
       - name: Checkout exact approved main commit
@@ -35,7 +35,6 @@ jobs:
           SOURCE_VERSION="$(python3 - <<'PY'
           import re
           import subprocess
-          from pathlib import Path
           source = subprocess.check_output([
               "git", "show",
               "cf10b4baeeb4110630ab2f2edaff6238ca26d534:projects/ct_transition_v0_1/ct_transition_v0_1.ino"
@@ -50,22 +49,29 @@ jobs:
           echo "Approved source: $ACTUAL_COMMIT"
           echo "Approved version: $SOURCE_VERSION"
 
-      - name: Create v1.1.0 tag at the approved commit
+      - name: Verify or create v1.1.0 tag at the approved commit
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.1.0" >/dev/null 2>&1; then
-            echo "Tag v1.1.0 already exists; refusing to move or replace it." >&2
-            exit 1
+          EXPECTED_COMMIT="cf10b4baeeb4110630ab2f2edaff6238ca26d534"
+          if TAG_JSON="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.1.0" 2>/dev/null)"; then
+            TAG_TYPE="$(jq -r '.object.type' <<<"$TAG_JSON")"
+            TAG_SHA="$(jq -r '.object.sha' <<<"$TAG_JSON")"
+            if [[ "$TAG_TYPE" != "commit" || "$TAG_SHA" != "$EXPECTED_COMMIT" ]]; then
+              echo "Existing v1.1.0 tag does not point directly to the approved commit; refusing to move or replace it." >&2
+              exit 1
+            fi
+            echo "Verified existing v1.1.0 tag at $TAG_SHA"
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref="refs/tags/v1.1.0" \
+              -f sha="$EXPECTED_COMMIT"
+            echo "Created refs/tags/v1.1.0 at $EXPECTED_COMMIT"
           fi
-          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
-            -f ref="refs/tags/v1.1.0" \
-            -f sha="cf10b4baeeb4110630ab2f2edaff6238ca26d534"
-          echo "Created refs/tags/v1.1.0"
 
-      - name: Dispatch stable release workflow for the new tag
+      - name: Dispatch stable release workflow for the approved tag
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
