@@ -39,6 +39,7 @@ jobs:
         if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
           RELEASE_TAG="${{ inputs.release_tag }}"
@@ -50,7 +51,7 @@ jobs:
           fi
           TAG_SHA="$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")"
           [[ "$TAG_SHA" == "$(git rev-parse HEAD)" ]] || { echo "Checked-out source does not match $RELEASE_TAG." >&2; exit 1; }
-          RUNS="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/ct-release.yml/runs?per_page=100" --jq '.workflow_runs[] | select(.head_branch == env.RELEASE_TAG) | [.id, .head_sha] | @tsv' -F RELEASE_TAG="$RELEASE_TAG")"
+          RUNS="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/ct-release.yml/runs?per_page=100" --jq '.workflow_runs[] | select(.head_branch == env.RELEASE_TAG) | [.id, .head_sha] | @tsv')"
           while read -r run_id run_sha; do
             [ -n "$run_id" ] || continue
             [ "$run_id" = "$GITHUB_RUN_ID" ] && continue
@@ -280,7 +281,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.release_tag || github.sha }}
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
