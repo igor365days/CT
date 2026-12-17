@@ -48,9 +48,9 @@ class CTDeliveryTests(unittest.TestCase):
     def test_reads_canonical_version_from_ct_header(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            header = root / "projects/ct_transition_v0_1/ct_build_info.h"
+            header = root / "projects/ct_transition_v0_1/ct_transition_v0_1.ino"
             header.parent.mkdir(parents=True)
-            header.write_text('#define CT_FIRMWARE_VERSION "1.2.3"\n', encoding="utf-8")
+            header.write_text('const char* FIRMWARE_VERSION = "1.2.3";\n', encoding="utf-8")
             self.assertEqual(delivery.read_ct_version(root), "1.2.3")
 
     def test_source_archive_excludes_git_and_build_caches(self):
@@ -74,6 +74,13 @@ class CTDeliveryTests(unittest.TestCase):
             self.assertIn("CT/projects/ct.ino", names)
             self.assertFalse(any(".git/" in name or "build/" in name for name in names))
             self.assertFalse(any("scaleprinter" in name.lower() for name in names))
+
+    def test_staged_version_is_replaced_without_changing_source_version(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ct_transition_v0_1.ino"
+            path.write_text('const char* FIRMWARE_VERSION = "1.0.0";\n', encoding="utf-8")
+            delivery.set_staged_version(path, "1.0.0", "1.0.0-dev")
+            self.assertIn('FIRMWARE_VERSION = "1.0.0-dev";', path.read_text(encoding="utf-8"))
 
     def test_ct_ota_writer_uses_application_partition(self):
         with tempfile.TemporaryDirectory() as tmp:
