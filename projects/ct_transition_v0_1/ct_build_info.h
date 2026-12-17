@@ -1,6 +1,5 @@
 #pragma once
 
-
 // CT build identity. CI may replace this header in the staged firmware
 // without changing the source tree or coupling CT to an APPLICATION.
 #ifndef CT_BUILD_COMMIT
