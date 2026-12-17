@@ -75,9 +75,10 @@ def verify_ota_image(path: Path, expected_chip_id: int) -> None:
 
 def verify_ota_writer_contract(repo: Path) -> None:
     source = (repo / "projects/ct_transition_v0_1/ct_transition_v0_1.ino").read_text(encoding="utf-8")
-    if not re.search(r"Update\\.begin\\s*\\([^;]*\\bU_FLASH\\b", source, re.DOTALL):
+    normalized = " ".join(source.split())
+    if "Update.begin(updateSize, U_FLASH)" not in normalized:
         raise SystemExit("CT OTA writer does not use the application flash partition (U_FLASH)")
-    if not re.search(r"Update\\.end\\s*\\(\\s*true\\s*\\)", source):
+    if "Update.end(true)" not in normalized:
         raise SystemExit("CT OTA writer finalization contract was not found")
 
 
