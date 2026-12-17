@@ -43,18 +43,31 @@ def sha256(path: Path) -> str:
 
 
 def read_ct_version(repo: Path) -> str:
-    header = repo / "projects/ct_transition_v0_1/ct_build_info.h"
+    sketch = repo / "projects/ct_transition_v0_1/ct_transition_v0_1.ino"
     match = re.search(
-        r'^\s*#\s*define\s+CT_FIRMWARE_VERSION\s+"([^"]+)"',
-        header.read_text(encoding="utf-8"),
-        re.MULTILINE,
+        r'FIRMWARE_VERSION\s*=\s*"([^"]+)"',
+        sketch.read_text(encoding="utf-8"),
     )
     if not match:
-        raise SystemExit(f"CT version source not found: {header}")
+        raise SystemExit(f"CT FIRMWARE_VERSION source not found: {sketch}")
     version = match.group(1)
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise SystemExit(f"CT source version must be SemVer MAJOR.MINOR.PATCH, got {version!r}")
     return version
+
+
+def set_staged_version(sketch: Path, source_version: str, build_version: str) -> None:
+    text = sketch.read_text(encoding="utf-8")
+    pattern = re.compile(r'(const\s+char\s*\*\s*FIRMWARE_VERSION\s*=\s*)"([^"]+)"\s*;')
+    match = pattern.search(text)
+    if not match or match.group(2) != source_version:
+        raise SystemExit("staged CT sketch does not match the canonical source version")
+    updated = pattern.sub(
+        lambda item: item.group(1) + '"' + build_version + '";',
+        text,
+        count=1,
+    )
+    sketch.write_text(updated, encoding="utf-8")
 
 
 def verify_ota_image(path: Path, expected_chip_id: int) -> None:
@@ -156,6 +169,7 @@ def main() -> int:
 
     targets = []
     staged_header = None
+    staged_sketch = None
     arduino_cli_version = None
     for target_key, spec in TARGETS.items():
         folder = find_target_artifact(args.artifacts_dir, target_key)
@@ -190,8 +204,20 @@ def main() -> int:
             raise SystemExit(f"{target_key}: generated CT build-info header is missing")
         header_bytes = header_path.read_bytes()
         header_text = header_bytes.decode("utf-8")
-        if args.commit not in header_text or f'"{args.version}"' not in header_text:
-            raise SystemExit(f"{target_key}: generated header does not identify the expected SHA and version")
+        if args.commit not in header_text:
+            raise SystemExit(f"{target_key}: generated header does not identify the expected full source SHA")
+        sketch_path = folder / "ct_transition_v0_1.ino"
+        if not sketch_path.is_file():
+            raise SystemExit(f"{target_key}: staged CT sketch is missing from the target artifact")
+        sketch_bytes = sketch_path.read_bytes()
+        sketch_text = sketch_bytes.decode("utf-8")
+        version_match = re.search(r'FIRMWARE_VERSION\s*=\s*"([^"]+)"', sketch_text)
+        if not version_match or version_match.group(1) != args.version:
+            raise SystemExit(f"{target_key}: staged sketch does not contain the effective CT version")
+        if staged_sketch is None:
+            staged_sketch = sketch_bytes
+        elif staged_sketch != sketch_bytes:
+            raise SystemExit("target builds do not share the same staged CT sketch/version")
         if staged_header is None:
             staged_header = header_bytes
         elif staged_header != header_bytes:
@@ -229,6 +255,7 @@ def main() -> int:
     for source in project_source.iterdir():
         if source.is_file():
             shutil.copy2(source, staged_dir / source.name)
+    set_staged_version(staged_dir / "ct_transition_v0_1.ino", actual_version, args.version)
     (staged_dir / "ct_build_info.h").write_bytes(staged_header)
 
     manifest = {
