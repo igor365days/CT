@@ -14,11 +14,13 @@ def run(catalog, locales="en,uk,ru"):
         source = Path(tmp) / "catalog.json"
         output = Path(tmp) / "generated.h"
         source.write_text(json.dumps(catalog, ensure_ascii=False), encoding="utf-8")
-        return subprocess.run(
+        result = subprocess.run(
             [sys.executable, str(TOOL), "--catalog", str(source),
              "--locales", locales, "--cpp-output", str(output)],
             capture_output=True, text=True
-        ), output
+        )
+        generated = output.read_text(encoding="utf-8") if result.returncode == 0 else ""
+        return result, generated
 
 
 def base():
@@ -38,17 +40,15 @@ def expect_failure(mutator, fragment):
 
 
 def main():
-    result, output = run(base())
+    result, generated = run(base())
     assert result.returncode == 0, result.stderr
-    generated = output.read_text(encoding="utf-8")
     assert '"ct.test.value"' in generated
     assert '"en"' in generated and '"uk"' in generated and '"ru"' in generated
     assert "window.ctTranslate" in generated
     assert "Value {count}" in generated
 
-    result, output = run(base(), "en,uk")
+    result, generated = run(base(), "en,uk")
     assert result.returncode == 0, result.stderr
-    generated = output.read_text(encoding="utf-8")
     assert '"ru"' not in generated
     assert '"uk"' in generated
 
