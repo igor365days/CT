@@ -1,5 +1,10 @@
 #pragma once
 
+// Canonical CT product version. Stable tags must match this value.
+#ifndef CT_FIRMWARE_VERSION
+  #define CT_FIRMWARE_VERSION "1.0.0"
+#endif
+
 // CT build identity. CI may replace this header in the staged firmware
 // without changing the source tree or coupling CT to an APPLICATION.
 #ifndef CT_BUILD_COMMIT

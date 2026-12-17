@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+"""Create and verify the standard standalone CT delivery package."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import struct
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+TARGETS = {
+    "esp32c3": {
+        "board": "ESP32-C3",
+        "fqbn": "esp32:esp32:esp32c3:PartitionScheme=min_spiffs",
+        "chip_id": 5,
+        "artifact_prefix": "ct-firmware-esp32c3-",
+    },
+    "classic-esp32": {
+        "board": "ESP32",
+        "fqbn": "esp32:esp32:esp32:PartitionScheme=min_spiffs",
+        "chip_id": 0,
+        "artifact_prefix": "ct-firmware-classic-esp32-",
+    },
+}
+EXCLUDED_DIRS = {
+    ".git", ".venv", "__pycache__", ".pytest_cache", ".mypy_cache",
+    "node_modules", "build", "dist", ".pio",
+}
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def read_ct_version(repo: Path) -> str:
+    header = repo / "projects/ct_transition_v0_1/ct_build_info.h"
+    match = re.search(
+        r'^\s*#\s*define\s+CT_FIRMWARE_VERSION\s+"([^"]+)"',
+        header.read_text(encoding="utf-8"),
+        re.MULTILINE,
+    )
+    if not match:
+        raise SystemExit(f"CT version source not found: {header}")
+    version = match.group(1)
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        raise SystemExit(f"CT source version must be SemVer MAJOR.MINOR.PATCH, got {version!r}")
+    return version
+
+
+def verify_ota_image(path: Path, expected_chip_id: int) -> None:
+    if not path.is_file() or path.stat().st_size < 24:
+        raise SystemExit(f"missing or empty firmware image: {path}")
+    with path.open("rb") as stream:
+        header = stream.read(24)
+    if header[0] != 0xE9:
+        raise SystemExit(f"{path.name}: not an ESP application image (invalid image magic)")
+    if header[1] == 0:
+        raise SystemExit(f"{path.name}: ESP image has no segments")
+    chip_id = struct.unpack_from("<H", header, 12)[0]
+    if chip_id != expected_chip_id:
+        raise SystemExit(
+            f"{path.name}: chip ID mismatch; expected {expected_chip_id}, got {chip_id}"
+        )
+
+
+def find_target_artifact(root: Path, target_key: str) -> Path:
+    spec = TARGETS[target_key]
+    matches = []
+    for folder in root.iterdir():
+        if not folder.is_dir() or not folder.name.startswith(spec["artifact_prefix"]):
+            continue
+        metadata_path = folder / "target-metadata.json"
+        if metadata_path.is_file():
+            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+            if metadata.get("target") == target_key:
+                matches.append(folder)
+    if len(matches) != 1:
+        raise SystemExit(f"{target_key}: expected one target artifact directory, found {len(matches)}")
+    return matches[0]
+
+
+def add_source_tree(archive: zipfile.ZipFile, source: Path) -> None:
+    for path in sorted(source.rglob("*")):
+        relative = path.relative_to(source)
+        if any(part in EXCLUDED_DIRS for part in relative.parts):
+            continue
+        if path.is_file():
+            archive.write(path, (Path("CT") / relative).as_posix())
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--repo-root", type=Path, required=True)
+    parser.add_argument("--artifacts-dir", type=Path, required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--commit", required=True)
+    parser.add_argument("--ref", required=True)
+    parser.add_argument("--branch", default="")
+    parser.add_argument("--version", required=True)
+    parser.add_argument("--build-type", choices=("development", "stable"), required=True)
+    parser.add_argument("--repository", required=True)
+    parser.add_argument("--workflow", required=True)
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--run-number", required=True)
+    parser.add_argument("--run-attempt", required=True)
+    parser.add_argument("--run-url", required=True)
+    parser.add_argument("--arduino-core-version", required=True)
+    parser.add_argument("--partition", default="min_spiffs")
+    parser.add_argument("--native-tests", choices=("passed",), required=True)
+    parser.add_argument("--boundary-check", choices=("passed",), required=True)
+    parser.add_argument("--physical-status", choices=("not_tested", "passed", "failed"), default="not_tested")
+    args = parser.parse_args()
+
+    repo = args.repo_root.resolve()
+    output = args.output_dir.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    if not re.fullmatch(r"[0-9a-f]{40}", args.commit):
+        raise SystemExit("CT source commit must be a full 40-character lowercase Git SHA")
+    actual_version = read_ct_version(repo)
+    if args.build_type == "stable":
+        if args.version != actual_version or args.ref != "v" + actual_version:
+            raise SystemExit("stable tag, package version and CT source version do not match")
+    elif args.version != actual_version + "-dev":
+        raise SystemExit("development package version must be the source version plus -dev")
+    build_id = args.commit[:8]
+
+    targets = []
+    staged_header = None
+    arduino_cli_version = None
+    for target_key, spec in TARGETS.items():
+        folder = find_target_artifact(args.artifacts_dir, target_key)
+        metadata = json.loads((folder / "target-metadata.json").read_text(encoding="utf-8"))
+        expected = {
+            "source_commit": args.commit,
+            "ct_version": args.version,
+            "target": target_key,
+            "board": spec["board"],
+            "fqbn": spec["fqbn"],
+            "partition": args.partition,
+            "arduino_core_version": args.arduino_core_version,
+            "image_type": "ota_application",
+            "build_result": "success",
+        }
+        for key, value in expected.items():
+            if metadata.get(key) != value:
+                raise SystemExit(f"{target_key}: target metadata mismatch for {key}")
+        current_cli = metadata.get("arduino_cli_version")
+        if not current_cli:
+            raise SystemExit(f"{target_key}: Arduino CLI version is missing from build metadata")
+        if arduino_cli_version is None:
+            arduino_cli_version = current_cli
+        elif current_cli != arduino_cli_version:
+            raise SystemExit("target builds used different Arduino CLI versions")
+        images = sorted(folder.glob("*.ino.bin"))
+        if len(images) != 1:
+            raise SystemExit(f"{target_key}: expected exactly one Arduino sketch .ino.bin, found {len(images)}")
+        verify_ota_image(images[0], spec["chip_id"])
+        header_path = folder / "ct_build_info.h"
+        if not header_path.is_file():
+            raise SystemExit(f"{target_key}: generated CT build-info header is missing")
+        header_bytes = header_path.read_bytes()
+        header_text = header_bytes.decode("utf-8")
+        if args.commit not in header_text or f'"{args.version}"' not in header_text:
+            raise SystemExit(f"{target_key}: generated header does not identify the expected SHA and version")
+        if staged_header is None:
+            staged_header = header_bytes
+        elif staged_header != header_bytes:
+            raise SystemExit("target builds do not share the same generated CT build-info header")
+
+        filename = f"CT-v{args.version}_{spec['board']}_{build_id}.bin"
+        destination = output / filename
+        shutil.copy2(images[0], destination)
+        if destination.stat().st_size == 0:
+            raise SystemExit(f"{target_key}: copied firmware is empty")
+        digest = sha256(destination)
+        resource_profile = folder / "resource-profile.txt"
+        targets.append({
+            "target": target_key,
+            "board": spec["board"],
+            "fqbn": spec["fqbn"],
+            "partition_scheme": args.partition,
+            "build_result": "passed",
+            "firmware": {
+                "filename": filename,
+                "size_bytes": destination.stat().st_size,
+                "sha256": digest,
+                "image_type": "OTA application image",
+                "source_commit": args.commit,
+            },
+            "compile_resource_profile": (
+                resource_profile.read_text(encoding="utf-8").splitlines()
+                if resource_profile.is_file() else []
+            ),
+        })
+
+    staged_dir = output / "staged-source" / "ct_transition_v0_1"
+    staged_dir.mkdir(parents=True, exist_ok=True)
+    project_source = repo / "projects/ct_transition_v0_1"
+    for source in project_source.iterdir():
+        if source.is_file():
+            shutil.copy2(source, staged_dir / source.name)
+    (staged_dir / "ct_build_info.h").write_bytes(staged_header)
+
+    manifest = {
+        "schema_version": 1,
+        "product": "CT",
+        "ct_version": args.version,
+        "source_version": actual_version,
+        "build_type": args.build_type,
+        "source": {
+            "repository_url": "https://github.com/igor365days/CT",
+            "repository": args.repository,
+            "requested_ref": args.ref,
+            "branch_or_tag": args.branch or args.ref,
+            "full_commit_sha": args.commit,
+            "build_id": build_id,
+        },
+        "ci": {
+            "provider": "GitHub Actions",
+            "workflow": args.workflow,
+            "run_id": args.run_id,
+            "run_number": args.run_number,
+            "run_attempt": args.run_attempt,
+            "run_url": args.run_url,
+            "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        },
+        "toolchain": {
+            "arduino_cli": arduino_cli_version,
+            "arduino_esp32_core": args.arduino_core_version,
+            "partition_scheme": args.partition,
+        },
+        "targets": targets,
+        "source_archive": {
+            "filename": f"CT-v{args.version}_SOURCE_{build_id}.zip",
+            "source_commit": args.commit,
+        },
+        "validation": {
+            "native_tests": args.native_tests,
+            "standalone_boundary": args.boundary_check,
+            "both_target_builds": "passed",
+            "ota_image_magic_and_chip_id": "passed",
+            "source_archive_integrity": "passed",
+            "sha256_recalculation": "passed",
+            "physical_hardware": args.physical_status,
+        },
+    }
+
+    source_zip = output / manifest["source_archive"]["filename"]
+    with zipfile.ZipFile(source_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+        add_source_tree(archive, repo)
+        for path in sorted(staged_dir.rglob("*")):
+            if path.is_file():
+                archive.write(path, (Path("BUILD/ct_transition_v0_1") / path.relative_to(staged_dir)).as_posix())
+        archive.writestr(
+            "BUILD/manifest.json",
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        )
+        archive.writestr("BUILD/README.md", f"""# CT reproducible source package
+
+This archive contains standalone CT only. No concrete APPLICATION source or binding is included.
+
+- CT version: {args.version}
+- CT source version: {actual_version}
+- Full source SHA: {args.commit}
+- Build ID: {build_id}
+- CI run: {args.run_url}
+- Arduino CLI: {arduino_cli_version}
+- Espressif Arduino core: {args.arduino_core_version}
+- Partition scheme: {args.partition}
+- Targets: ESP32-C3 and Classic ESP32
+
+## Rebuild
+
+Install the recorded Arduino CLI and Espressif Arduino core versions. Open
+BUILD/ct_transition_v0_1 in Arduino IDE, or run the following commands:
+
+    arduino-cli compile --fqbn esp32:esp32:esp32c3:PartitionScheme=min_spiffs BUILD/ct_transition_v0_1
+    arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs BUILD/ct_transition_v0_1
+
+The generated ct_build_info.h in BUILD/ct_transition_v0_1 records the exact
+commit and development/stable version used for these binaries. The complete
+original repository, tests, scripts, CI definitions and documentation are under
+CT/. The firmware files delivered beside this archive are application-only
+OTA images; they are not full-flash images.
+""")
+    with zipfile.ZipFile(source_zip) as archive:
+        bad = archive.testzip()
+        if bad:
+            raise SystemExit(f"source ZIP integrity check failed at {bad}")
+        names = archive.namelist()
+        if not any(name.startswith("CT/projects/ct_transition_v0_1/") for name in names):
+            raise SystemExit("source ZIP does not contain the CT firmware source")
+        if not any(name.startswith("BUILD/ct_transition_v0_1/") for name in names):
+            raise SystemExit("source ZIP does not contain the generated reproducible build sketch")
+        if any("ScalePrinter" in name or "scaleprinter" in name for name in names):
+            raise SystemExit("APPLICATION source detected in standalone CT source ZIP")
+    shutil.rmtree(output / "staged-source")
+
+    manifest["source_archive"]["size_bytes"] = source_zip.stat().st_size
+    manifest["source_archive"]["sha256"] = sha256(source_zip)
+    manifest_path = output / f"CT-v{args.version}_BUILD-MANIFEST_{build_id}.json"
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    report_path = output / f"CT-v{args.version}_VERIFICATION_{build_id}.md"
+    report_path.write_text(f"""# CT delivery verification
+
+- CT version: {args.version} ({args.build_type})
+- Source commit: {args.commit}
+- Build ID: {build_id}
+- CI run: {args.run_url}
+- Native tests: **{args.native_tests}**
+- Standalone source boundary: **{args.boundary_check}**
+- ESP32-C3 build and OTA image check: **passed**
+- Classic ESP32 build and OTA image check: **passed**
+- Source ZIP integrity and contents: **passed**
+- SHA-256 recalculation: **passed**
+- Physical hardware validation: **{args.physical_status}**
+
+Both firmware images were produced from the same full CT commit. The BIN files are
+Arduino sketch application images (.ino.bin) and their ESP image headers were
+checked against the target chip IDs. They are OTA application images, not merged
+or full-flash images. Physical operation is not established by CI.
+""", encoding="utf-8")
+
+    checksum_paths = sorted(
+        path for path in output.iterdir()
+        if path.is_file() and path.name != "SHA256SUMS.txt"
+    )
+    checksum_file = output / "SHA256SUMS.txt"
+    checksum_file.write_text(
+        "".join(f"{sha256(path)}  {path.name}\n" for path in checksum_paths),
+        encoding="utf-8",
+    )
+    checksum_map = {
+        line.split(maxsplit=1)[1]: line.split()[0]
+        for line in checksum_file.read_text(encoding="utf-8").splitlines()
+    }
+    for path in checksum_paths:
+        if sha256(path) != checksum_map.get(path.name):
+            raise SystemExit(f"SHA-256 verification failed: {path.name}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,49 +1,40 @@
 name: CT release
-
 on:
   push:
     tags:
       - "v*"
-
 permissions:
   contents: write
-
 jobs:
-  build-and-release:
-    name: Build and publish CT release
+  native-tests:
+    name: Native CT contract tests
     runs-on: ubuntu-latest
     steps:
-      - name: Check out tagged CT source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          ref: ${{ github.ref }}
-          fetch-depth: 0
-
-      - name: Validate release tag and standalone boundary
-        id: version
+          python-version: "3.12"
+      - name: Validate stable tag and standalone boundary
         run: |
           set -euo pipefail
-          VERSION="${GITHUB_REF_NAME#v}"
-          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "Expected a stable semantic version tag such as v1.0.0" >&2
+          SOURCE_VERSION="$(python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path("projects/ct_transition_v0_1/ct_build_info.h").read_text(encoding="utf-8")
+          match = re.search(r'^\s*#\s*define\s+CT_FIRMWARE_VERSION\s+"([^"]+)"', text, re.M)
+          if not match:
+              raise SystemExit("CT_FIRMWARE_VERSION source not found")
+          print(match.group(1))
+          PY
+          )"
+          [[ "$GITHUB_REF_NAME" == "v$SOURCE_VERSION" ]] || {
+            echo "Stable tag does not match CT source version." >&2
             exit 1
-          fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          }
           sh scripts/check_standalone_ct.sh
-          echo "CT source commit: $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
-          echo "Release version: $VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - uses: arduino/setup-arduino-cli@v2
-
-      - name: Install Espressif Arduino core
-        run: |
-          set -euo pipefail
-          arduino-cli config init
-          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-          arduino-cli core update-index
-          arduino-cli core install esp32:esp32@3.3.12
-
-      - name: Run native CT contract tests
+          echo "CT source commit: $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Release version: $SOURCE_VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Native CT tests
         run: |
           set -euo pipefail
           g++ -std=c++11 -Wall -Wextra -Werror projects/ct_transition_v0_1/tests/ct_lifecycle_transition_test.cpp -o /tmp/ct-lifecycle
@@ -54,100 +45,179 @@ jobs:
           sh tests/native/run_common_uart_service_tests.sh
           sh tests/native/run_common_tcp_service_tests.sh
           sh tests/native/run_ct_application_build_info_tests.sh
-
-      - name: Stage standalone CT source
+          python3 tests/native/test_ct_delivery_package.py
+  firmware:
+    name: Standalone CT ${ matrix.target }}
+    needs: native-tests
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: esp32c3
+            board: ESP32-C3
+            fqbn: esp32:esp32:esp32c3:PartitionScheme=min_spiffs
+          - target: classic-esp32
+            board: ESP32
+            fqbn: esp32:esp32:esp32:PartitionScheme=min_spiffs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${ github.ref }}
+          fetch-depth: 0
+      - name: Check standalone CT boundary
+        run: sh scripts/check_standalone_ct.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install Espressif Arduino core
         run: |
           set -euo pipefail
-          mkdir -p build-src/ct_transition_v0_1 release
-          cp projects/ct_transition_v0_1/ct_transition_v0_1.ino build-src/ct_transition_v0_1/
-          cp projects/ct_transition_v0_1/*.h build-src/ct_transition_v0_1/
-          cat > build-src/ct_transition_v0_1/ct_build_info.h <<EOF
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.3.12
+      - name: Stage standalone CT with release identity
+        env:
+          CT_VERSION: ${ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          CT_VERSION="$(printf '%s' "$CT_VERSION" | sed 's/^v//')"
+          SOURCE="projects/ct_transition_v0_1"
+          DEST="build-src/ct_transition_v0_1"
+          mkdir -p "$DEST"
+          cp "$SOURCE/ct_transition_v0_1.ino" "$DEST/"
+          cp "$SOURCE"/*.h "$DEST/"
+          cat > "$DEST/ct_build_info.h" <<EOF
           #pragma once
-          #define CT_BUILD_COMMIT "$(git rev-parse --short=7 HEAD)"
-          #define CT_BUILD_BRANCH "${GITHUB_REF_NAME}"
-          #define CT_BUILD_RUN "#${GITHUB_RUN_NUMBER}"
+          #define CT_FIRMWARE_VERSION "$CT_VERSION"
+          #define CT_BUILD_COMMIT "$GITHUB_SHA"
+          #define CT_BUILD_BRANCH "$GITHUB_REF_NAME"
+          #define CT_BUILD_RUN "#$GITHUB_RUN_NUMBER"
           #define CT_BUILD_STAGE "ct-release"
-          #ifndef CT_APP_BUILD_NAME
           #define CT_APP_BUILD_NAME ""
-          #endif
-          #ifndef CT_APP_BUILD_VERSION
           #define CT_APP_BUILD_VERSION ""
-          #endif
-          #ifndef CT_APP_BUILD_COMMIT
           #define CT_APP_BUILD_COMMIT ""
-          #endif
-          #ifndef CT_APP_BUILD_BRANCH
           #define CT_APP_BUILD_BRANCH ""
-          #endif
-          #ifndef CT_APP_BUILD_PR
           #define CT_APP_BUILD_PR ""
-          #endif
-          #ifndef CT_APP_BUILD_RUN
           #define CT_APP_BUILD_RUN ""
-          #endif
-          #ifndef CT_APP_BUILD_TYPE
           #define CT_APP_BUILD_TYPE "standalone"
-          #endif
           #define CT_ENABLE_BLE 0
           EOF
-
-      - name: Compile and package ESP32-C3
+      - name: Compile standalone CT and identify OTA application image
+        env:
+          TARGET: ${ matrix.target }}
+          BOARD: ${ matrix.board }}
+          FQBN: ${ matrix.fqbn }}
+          CT_VERSION: ${ github.ref_name }}
+        shell: bash
         run: |
           set -euo pipefail
-          arduino-cli compile --fqbn "esp32:esp32:esp32c3:PartitionScheme=min_spiffs" --warnings all --output-dir build/esp32c3 build-src/ct_transition_v0_1
-          mapfile -t images < <(find build/esp32c3 -maxdepth 1 -type f -name '*.ino.bin' -print)
-          test "${#images[@]}" -eq 1
-          cp "${images[0]}" "release/CT-${{ steps.version.outputs.version }}-ESP32-C3.bin"
-
-      - name: Compile and package Classic ESP32
+          CT_VERSION="$(printf '%s' "$CT_VERSION" | sed 's/^v//')"
+          BUILD_DIR="build/compile/$TARGET"
+          OUT_DIR="build/out/$TARGET"
+          mkdir -p "$BUILD_DIR" "$OUT_DIR"
+          arduino-cli compile --fqbn "$FQBN" --warnings all --output-dir "$BUILD_DIR" build-src/ct_transition_v0_1 2>&1 | tee "$OUT_DIR/compile.log"
+          grep -E "Sketch uses|Global variables use|Maximum is" "$OUT_DIR/compile.log" > "$OUT_DIR/resource-profile.txt"
+          IMAGE_COUNT="$(find "$BUILD_DIR" -maxdepth 1 -type f -name '*.ino.bin' | wc -l)"
+          if [ "$IMAGE_COUNT" -ne 1 ]; then
+            echo "Expected exactly one Arduino sketch .ino.bin application image; found $IMAGE_COUNT" >&2
+            find "$BUILD_DIR" -maxdepth 1 -type f -printf '%f\n' >&2
+            exit 1
+          fi
+          IMAGE="$(find "$BUILD_DIR" -maxdepth 1 -type f -name '*.ino.bin' | head -n1)"
+          cp "$IMAGE" "$OUT_DIR/$(basename "$IMAGE")"
+          cp build-src/ct_transition_v0_1/ct_build_info.h "$OUT_DIR/ct_build_info.h"
+          export ARDUINO_CLI_VERSION="$(arduino-cli version | head -n1)"
+          export TARGET BOARD FQBN CT_VERSION
+          export SOURCE_COMMIT="$GITHUB_SHA"
+          export CORE_VERSION="3.3.12"
+          export PARTITION="min_spiffs"
+          export OUT_DIR
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          data = {
+            "source_commit": os.environ["SOURCE_COMMIT"],
+            "ct_version": os.environ["CT_VERSION"],
+            "target": os.environ["TARGET"],
+            "board": os.environ["BOARD"],
+            "fqbn": os.environ["FQBN"],
+            "partition": os.environ["PARTITION"],
+            "arduino_core_version": os.environ["CORE_VERSION"],
+            "arduino_cli_version": os.environ["ARDUINO_CLI_VERSION"],
+            "image_type": "ota_application",
+            "build_result": "success"
+          }
+          Path(os.environ["OUT_DIR"]).joinpath("target-metadata.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ct-firmware-${ matrix.target }}-${ github.sha }}
+          path: build/out/${ matrix.target }}/
+          if-no-files-found: error
+          retention-days: 14
+  package-and-publish:
+    name: Package and publish verified CT release
+    needs: [native-tests, firmware]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${ github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ct-firmware-*
+          path: build/target-artifacts
+      - name: Assemble and verify complete CT delivery
+        shell: bash
         run: |
           set -euo pipefail
-          arduino-cli compile --fqbn "esp32:esp32:esp32:PartitionScheme=min_spiffs" --warnings all --output-dir build/classic-esp32 build-src/ct_transition_v0_1
-          mapfile -t images < <(find build/classic-esp32 -maxdepth 1 -type f -name '*.ino.bin' -print)
-          test "${#images[@]}" -eq 1
-          cp "${images[0]}" "release/CT-${{ steps.version.outputs.version }}-Classic-ESP32.bin"
-
-      - name: Generate release metadata and checksums
-        run: |
-          set -euo pipefail
-          C3="release/CT-${{ steps.version.outputs.version }}-ESP32-C3.bin"
-          CLASSIC="release/CT-${{ steps.version.outputs.version }}-Classic-ESP32.bin"
-          jq -n \
-            --arg version "${{ steps.version.outputs.version }}" \
-            --arg tag "${GITHUB_REF_NAME}" \
-            --arg commit "$(git rev-parse HEAD)" \
-            --arg repository "${GITHUB_REPOSITORY}" \
-            --arg workflow "${GITHUB_WORKFLOW}" \
-            --arg run_id "${GITHUB_RUN_ID}" \
-            --arg run_url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
-            --arg arduino_core "esp32:esp32@3.3.12" \
-            --arg partition "min_spiffs" \
-            --argjson c3_size "$(stat -c %s "$C3")" \
-            --arg c3_sha256 "$(sha256sum "$C3" | cut -d ' ' -f 1)" \
-            --argjson classic_size "$(stat -c %s "$CLASSIC")" \
-            --arg classic_sha256 "$(sha256sum "$CLASSIC" | cut -d ' ' -f 1)" \
-            '{
-              version:$version, tag:$tag, source:{repository:$repository, commit:$commit},
-              build:{workflow:$workflow, run_id:$run_id, run_url:$run_url, arduino_core:$arduino_core, partition:$partition},
-              targets:[
-                {name:"ESP32-C3", fqbn:"esp32:esp32:esp32c3", firmware:"CT-"+$version+"-ESP32-C3.bin", size_bytes:$c3_size, sha256:$c3_sha256},
-                {name:"Classic ESP32", fqbn:"esp32:esp32:esp32", firmware:"CT-"+$version+"-Classic-ESP32.bin", size_bytes:$classic_size, sha256:$classic_sha256}
-              ],
-              validation:{native_tests:"passed", standalone_boundary:"passed", compile:"passed", physical_hardware_tests:"not_performed"}
-            }' > "release/CT-${{ steps.version.outputs.version }}-BUILD-METADATA.json"
-          (cd release && sha256sum *.bin *.json > "CT-${{ steps.version.outputs.version }}-SHA256SUMS.txt")
-          cat "release/CT-${{ steps.version.outputs.version }}-BUILD-METADATA.json" | tee -a "$GITHUB_STEP_SUMMARY"
-          ls -lh release | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Publish GitHub Release
+          VERSION="$(printf '%s' "$GITHUB_REF_NAME" | sed 's/^v//')"
+          python3 tools/package_ct_delivery.py \
+            --repo-root . \
+            --artifacts-dir build/target-artifacts \
+            --output-dir build/delivery \
+            --commit "$GITHUB_SHA" \
+            --ref "$GITHUB_REF_NAME" \
+            --branch "" \
+            --version "$VERSION" \
+            --build-type stable \
+            --repository "$GITHUB_REPOSITORY" \
+            --workflow "$GITHUB_WORKFLOW" \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-number "$GITHUB_RUN_NUMBER" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --arduino-core-version 3.3.12 \
+            --partition min_spiffs \
+            --native-tests passed \
+            --boundary-check passed \
+            --physical-status not_tested
+          ls -lh build/delivery | tee -a "$GITHUB_STEP_SUMMARY"
+          cat build/delivery/CT-v"$VERSION"_BUILD-MANIFEST_*.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ct-complete-delivery-${ github.sha }}
+          path: build/delivery/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Publish immutable stable release assets
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: CT ${{ steps.version.outputs.version }}
+          tag_name: ${ github.ref_name }}
+          name: CT ${ github.ref_name }}
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
-            release/CT-${{ steps.version.outputs.version }}-ESP32-C3.bin
-            release/CT-${{ steps.version.outputs.version }}-Classic-ESP32.bin
-            release/CT-${{ steps.version.outputs.version }}-BUILD-METADATA.json
-            release/CT-${{ steps.version.outputs.version }}-SHA256SUMS.txt
+            build/delivery/*.bin
+            build/delivery/*.zip
+            build/delivery/*.json
+            build/delivery/*.txt
+            build/delivery/*.md
