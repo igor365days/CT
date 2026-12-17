@@ -108,7 +108,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
           fetch-depth: 0
       - name: Check standalone CT boundary
         run: sh scripts/check_standalone_ct.sh
@@ -259,7 +259,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
@@ -289,7 +289,7 @@ jobs:
             PACKAGE_BRANCH=""
           elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
             BUILD_TYPE="stable-dry-run"
-            PACKAGE_REF="$GITHUB_REF"
+            PACKAGE_REF="refs/heads/$GITHUB_HEAD_REF"
             PACKAGE_BRANCH="$GITHUB_HEAD_REF"
           else
             BUILD_TYPE="stable-dry-run"
