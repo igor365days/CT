@@ -20,10 +20,10 @@ jobs:
           SOURCE_VERSION="$(python3 - <<'PY'
           import re
           from pathlib import Path
-          text = Path("projects/ct_transition_v0_1/ct_build_info.h").read_text(encoding="utf-8")
-          match = re.search(r'^\s*#\s*define\s+CT_FIRMWARE_VERSION\s+"([^"]+)"', text, re.M)
+          text = Path("projects/ct_transition_v0_1/ct_transition_v0_1.ino").read_text(encoding="utf-8")
+          match = re.search(r'FIRMWARE_VERSION\s*=\s*"([^"]+)"', text)
           if not match:
-              raise SystemExit("CT_FIRMWARE_VERSION source not found")
+              raise SystemExit("CT FIRMWARE_VERSION source not found")
           print(match.group(1))
           PY
           )"
@@ -86,10 +86,34 @@ jobs:
           set -euo pipefail
           CT_VERSION="$(printf '%s' "$CT_VERSION" | sed 's/^v//')"
           SOURCE="projects/ct_transition_v0_1"
+          SOURCE_VERSION="$(python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path("projects/ct_transition_v0_1/ct_transition_v0_1.ino").read_text(encoding="utf-8")
+          match = re.search(r'FIRMWARE_VERSION\s*=\s*"([^"]+)"', text)
+          if not match:
+              raise SystemExit("CT FIRMWARE_VERSION source not found")
+          print(match.group(1))
+          PY
+          )"
+          [[ "$SOURCE_VERSION" == "$CT_VERSION" ]]
           DEST="build-src/ct_transition_v0_1"
           mkdir -p "$DEST"
           cp "$SOURCE/ct_transition_v0_1.ino" "$DEST/"
           cp "$SOURCE"/*.h "$DEST/"
+          export CT_VERSION SOURCE_VERSION DEST
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          sketch = Path(os.environ["DEST"]) / "ct_transition_v0_1.ino"
+          text = sketch.read_text(encoding="utf-8")
+          pattern = re.compile(r'(const\s+char\s*\*\s*FIRMWARE_VERSION\s*=\s*)"([^"]+)"\s*;')
+          match = pattern.search(text)
+          if not match or match.group(2) != os.environ["SOURCE_VERSION"]:
+              raise SystemExit("CT staged version source does not match the canonical version")
+          text = pattern.sub(lambda item: item.group(1) + '"' + os.environ["CT_VERSION"] + '";', text, count=1)
+          sketch.write_text(text, encoding="utf-8")
+          PY
           cat > "$DEST/ct_build_info.h" <<EOF
           #pragma once
           #define CT_FIRMWARE_VERSION "$CT_VERSION"
@@ -130,6 +154,7 @@ jobs:
           IMAGE="$(find "$BUILD_DIR" -maxdepth 1 -type f -name '*.ino.bin' | head -n1)"
           cp "$IMAGE" "$OUT_DIR/$(basename "$IMAGE")"
           cp build-src/ct_transition_v0_1/ct_build_info.h "$OUT_DIR/ct_build_info.h"
+          cp build-src/ct_transition_v0_1/ct_transition_v0_1.ino "$OUT_DIR/ct_transition_v0_1.ino"
           export ARDUINO_CLI_VERSION="$(arduino-cli version | head -n1)"
           export TARGET BOARD FQBN CT_VERSION
           export SOURCE_COMMIT="$GITHUB_SHA"
