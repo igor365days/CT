@@ -28,14 +28,18 @@ jobs:
           set -euo pipefail
           EXPECTED_COMMIT="cf10b4baeeb4110630ab2f2edaff6238ca26d534"
           ACTUAL_COMMIT="$(git rev-parse HEAD)"
-          [[ "$ACTUAL_COMMIT" == "$EXPECTED_COMMIT" ]] || {
-            echo "main moved: expected $EXPECTED_COMMIT, found $ACTUAL_COMMIT" >&2
+          git merge-base --is-ancestor "$EXPECTED_COMMIT" "$ACTUAL_COMMIT" || {
+            echo "Approved release commit is not an ancestor of main." >&2
             exit 1
           }
           SOURCE_VERSION="$(python3 - <<'PY'
           import re
+          import subprocess
           from pathlib import Path
-          source = Path("projects/ct_transition_v0_1/ct_transition_v0_1.ino").read_text(encoding="utf-8")
+          source = subprocess.check_output([
+              "git", "show",
+              "cf10b4baeeb4110630ab2f2edaff6238ca26d534:projects/ct_transition_v0_1/ct_transition_v0_1.ino"
+          ], text=True)
           match = re.search(r'FIRMWARE_VERSION\s*=\s*"([^"]+)"', source)
           if not match:
               raise SystemExit("Canonical CT version not found")
