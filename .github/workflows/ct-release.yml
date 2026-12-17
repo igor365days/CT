@@ -108,7 +108,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.ref }}
+          ref: ${{ github.ref }}
           fetch-depth: 0
       - name: Check standalone CT boundary
         run: sh scripts/check_standalone_ct.sh
@@ -148,9 +148,11 @@ jobs:
           fi
           echo "version=$SOURCE_VERSION" >> "$GITHUB_OUTPUT"
           echo "build_type=$BUILD_TYPE" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Stage standalone CT with release identity
         env:
           CT_VERSION: ${{ steps.identity.outputs.version }}
+          CT_COMMIT: ${{ steps.identity.outputs.commit }}
         shell: bash
         run: |
           set -euo pipefail
@@ -186,7 +188,7 @@ jobs:
           if [ -n "$GITHUB_HEAD_REF" ]; then BUILD_BRANCH="$GITHUB_HEAD_REF"; else BUILD_BRANCH="$GITHUB_REF_NAME"; fi
           cat > "$DEST/ct_build_info.h" <<EOF
           #pragma once
-          #define CT_BUILD_COMMIT "$GITHUB_SHA"
+          #define CT_BUILD_COMMIT "$CT_COMMIT"
           #define CT_BUILD_BRANCH "$BUILD_BRANCH"
           #define CT_BUILD_RUN "#$GITHUB_RUN_NUMBER"
           #define CT_BUILD_STAGE "ct-release"
@@ -205,6 +207,7 @@ jobs:
           BOARD: ${{ matrix.board }}
           FQBN: ${{ matrix.fqbn }}
           CT_VERSION: ${{ steps.identity.outputs.version }}
+          SOURCE_COMMIT: ${{ steps.identity.outputs.commit }}
         shell: bash
         run: |
           set -euo pipefail
@@ -225,7 +228,7 @@ jobs:
           cp build-src/ct_transition_v0_1/ct_transition_v0_1.ino "$OUT_DIR/ct_transition_v0_1.ino"
           export ARDUINO_CLI_VERSION="$(arduino-cli version | head -n1)"
           export TARGET BOARD FQBN CT_VERSION
-          export SOURCE_COMMIT="$GITHUB_SHA"
+          export SOURCE_COMMIT
           export CORE_VERSION="3.3.12"
           export PARTITION="min_spiffs"
           export OUT_DIR
@@ -248,7 +251,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: ct-firmware-${{ matrix.target }}-${{ github.sha }}
+          name: ct-firmware-${{ matrix.target }}-${{ github.run_id }}
           path: build/out/${{ matrix.target }}/
           if-no-files-found: error
           retention-days: 14
@@ -259,7 +262,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.ref }}
+          ref: ${{ github.ref }}
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
@@ -283,13 +286,14 @@ jobs:
           PY
           )"
           VERSION="$SOURCE_VERSION"
+          SOURCE_COMMIT="$(git rev-parse HEAD)"
           if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
             BUILD_TYPE="stable"
             PACKAGE_REF="$GITHUB_REF_NAME"
             PACKAGE_BRANCH=""
           elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
             BUILD_TYPE="stable-dry-run"
-            PACKAGE_REF="refs/heads/$GITHUB_HEAD_REF"
+            PACKAGE_REF="$GITHUB_REF"
             PACKAGE_BRANCH="$GITHUB_HEAD_REF"
           else
             BUILD_TYPE="stable-dry-run"
@@ -300,7 +304,7 @@ jobs:
             --repo-root . \
             --artifacts-dir build/target-artifacts \
             --output-dir build/delivery \
-            --commit "$GITHUB_SHA" \
+            --commit "$SOURCE_COMMIT" \
             --ref "$PACKAGE_REF" \
             --branch "$PACKAGE_BRANCH" \
             --version "$VERSION" \
@@ -320,7 +324,7 @@ jobs:
           cat build/delivery/CT-v"$VERSION"_BUILD-MANIFEST_*.json | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: ct-complete-delivery-${{ github.sha }}
+          name: ct-complete-delivery-${{ github.run_id }}
           path: build/delivery/
           if-no-files-found: error
           retention-days: 90
@@ -335,7 +339,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ct-complete-delivery-${{ github.sha }}
+          name: ct-complete-delivery-${{ github.run_id }}
           path: build/delivery
       - name: Refuse to overwrite an existing stable release
         env:
