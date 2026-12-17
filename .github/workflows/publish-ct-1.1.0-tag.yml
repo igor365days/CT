@@ -1,0 +1,72 @@
+name: Publish CT 1.1.0 tag
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency:
+  group: ct-create-v1.1.0-tag
+  cancel-in-progress: false
+
+jobs:
+  create-tag-and-dispatch-release:
+    name: Create approved tag and start stable release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact approved main commit
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Verify main and canonical CT version
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXPECTED_COMMIT="cf10b4baeeb4110630ab2f2edaff6238ca26d534"
+          ACTUAL_COMMIT="$(git rev-parse HEAD)"
+          [[ "$ACTUAL_COMMIT" == "$EXPECTED_COMMIT" ]] || {
+            echo "main moved: expected $EXPECTED_COMMIT, found $ACTUAL_COMMIT" >&2
+            exit 1
+          }
+          SOURCE_VERSION="$(python3 - <<'PY'
+          import re
+          from pathlib import Path
+          source = Path("projects/ct_transition_v0_1/ct_transition_v0_1.ino").read_text(encoding="utf-8")
+          match = re.search(r'FIRMWARE_VERSION\s*=\s*"([^"]+)"', source)
+          if not match:
+              raise SystemExit("Canonical CT version not found")
+          print(match.group(1))
+          PY
+          )"
+          [[ "$SOURCE_VERSION" == "1.1.0" ]]
+          echo "Approved source: $ACTUAL_COMMIT"
+          echo "Approved version: $SOURCE_VERSION"
+
+      - name: Create v1.1.0 tag at the approved commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.1.0" >/dev/null 2>&1; then
+            echo "Tag v1.1.0 already exists; refusing to move or replace it." >&2
+            exit 1
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/v1.1.0" \
+            -f sha="cf10b4baeeb4110630ab2f2edaff6238ca26d534"
+          echo "Created refs/tags/v1.1.0"
+
+      - name: Dispatch stable release workflow for the new tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/ct-release.yml/dispatches" \
+            -f ref="v1.1.0" \
+            -f "inputs[dry_run]=false"
+          echo "Dispatched stable release workflow for v1.1.0"
