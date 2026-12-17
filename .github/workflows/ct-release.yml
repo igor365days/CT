@@ -8,15 +8,20 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Build and verify a stable package without creating a tag or GitHub Release"
+        description: "Build and verify without publishing a GitHub Release"
         required: true
         type: boolean
         default: true
+      release_tag:
+        description: "Existing approved stable tag to build when dry_run is false"
+        required: false
+        type: string
+        default: ""
 permissions:
   actions: read
   contents: read
 concurrency:
-  group: ct-stable-release-${{ github.ref_name }}
+  group: ct-stable-release-${{ inputs.release_tag || github.ref_name }}
   cancel-in-progress: false
 jobs:
   native-tests:
@@ -24,6 +29,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag || github.sha }}
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -33,16 +41,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "A GitHub Release already exists for this stable tag; published releases are immutable." >&2
+          RELEASE_TAG="${{ inputs.release_tag }}"
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then RELEASE_TAG="$GITHUB_REF_NAME"; fi
+          [[ -n "$RELEASE_TAG" ]] || { echo "Stable release requires release_tag." >&2; exit 1; }
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "A GitHub Release already exists for $RELEASE_TAG; published releases are immutable." >&2
             exit 1
           fi
-          RUNS="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/ct-release.yml/runs?per_page=100" --jq '.workflow_runs[] | select(.head_branch == env.GITHUB_REF_NAME) | [.id, .head_sha] | @tsv')"
+          TAG_SHA="$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")"
+          [[ "$TAG_SHA" == "$(git rev-parse HEAD)" ]] || { echo "Checked-out source does not match $RELEASE_TAG." >&2; exit 1; }
+          RUNS="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/ct-release.yml/runs?per_page=100" --jq '.workflow_runs[] | select(.head_branch == env.RELEASE_TAG) | [.id, .head_sha] | @tsv' -F RELEASE_TAG="$RELEASE_TAG")"
           while read -r run_id run_sha; do
             [ -n "$run_id" ] || continue
             [ "$run_id" = "$GITHUB_RUN_ID" ] && continue
-            if [ "$run_sha" != "$GITHUB_SHA" ]; then
-              echo "Stable tag $GITHUB_REF_NAME was already used for commit $run_sha; refusing reuse for $GITHUB_SHA." >&2
+            if [ "$run_sha" != "$TAG_SHA" ]; then
+              echo "Stable tag $RELEASE_TAG was already used for commit $run_sha; refusing reuse for $TAG_SHA." >&2
               exit 1
             fi
           done <<< "$RUNS"
@@ -60,12 +73,15 @@ jobs:
           print(match.group(1))
           PY
           )"
-          [[ "$GITHUB_REF_NAME" == "v$SOURCE_VERSION" ]] || {
+          RELEASE_TAG="${{ inputs.release_tag }}"
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then RELEASE_TAG="$GITHUB_REF_NAME"; fi
+          [[ "$RELEASE_TAG" == "v$SOURCE_VERSION" ]] || {
             echo "Stable tag does not match CT source version." >&2
             exit 1
           }
+          [[ "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" == "$(git rev-parse HEAD)" ]]
           sh scripts/check_standalone_ct.sh
-          echo "CT source commit: $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "CT source commit: $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "Release version: $SOURCE_VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Validate stable dry-run request
         if: github.event_name != 'push' && (github.event_name != 'workflow_dispatch' || inputs.dry_run)
@@ -74,7 +90,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$DRY_RUN" != "true" ]]; then
-            echo "Manual CT release workflow supports dry-run only; stable publication requires an approved tag push." >&2
+            echo "Stable dispatch must use the release validation path." >&2
             exit 1
           fi
           sh scripts/check_standalone_ct.sh
@@ -108,7 +124,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.release_tag || github.sha }}
           fetch-depth: 0
       - name: Check standalone CT boundary
         run: sh scripts/check_standalone_ct.sh
@@ -127,6 +143,7 @@ jobs:
         id: identity
         env:
           DRY_RUN: ${{ inputs.dry_run }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
           SOURCE_VERSION="$(python3 - <<'PY'
@@ -140,7 +157,8 @@ jobs:
           PY
           )"
           if [[ "$GITHUB_EVENT_NAME" == "push" || ("$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$DRY_RUN" == "false") ]]; then
-            [[ "$GITHUB_REF_NAME" == "v$SOURCE_VERSION" ]]
+            if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then RELEASE_TAG="$GITHUB_REF_NAME"; fi
+            [[ "$RELEASE_TAG" == "v$SOURCE_VERSION" ]]
             BUILD_TYPE="stable"
           else
             if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then [[ "$DRY_RUN" == "true" ]]; fi
@@ -185,7 +203,7 @@ jobs:
           text = pattern.sub(lambda item: item.group(1) + '"' + os.environ["CT_VERSION"] + '";', text, count=1)
           sketch.write_text(text, encoding="utf-8")
           PY
-          if [ -n "$GITHUB_HEAD_REF" ]; then BUILD_BRANCH="$GITHUB_HEAD_REF"; else BUILD_BRANCH="$GITHUB_REF_NAME"; fi
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "${{ inputs.dry_run }}" == "false" ]]; then BUILD_BRANCH=""; elif [ -n "$GITHUB_HEAD_REF" ]; then BUILD_BRANCH="$GITHUB_HEAD_REF"; else BUILD_BRANCH="$GITHUB_REF_NAME"; fi
           cat > "$DEST/ct_build_info.h" <<EOF
           #pragma once
           #define CT_BUILD_COMMIT "$CT_COMMIT"
@@ -289,7 +307,7 @@ jobs:
           SOURCE_COMMIT="$(git rev-parse HEAD)"
           if [[ "$GITHUB_EVENT_NAME" == "push" || ("$GITHUB_EVENT_NAME" == "workflow_dispatch" && "${{ inputs.dry_run }}" == "false") ]]; then
             BUILD_TYPE="stable"
-            PACKAGE_REF="$GITHUB_REF_NAME"
+            if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then PACKAGE_REF="$GITHUB_REF_NAME"; else PACKAGE_REF="${{ inputs.release_tag }}"; fi
             PACKAGE_BRANCH=""
           elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
             BUILD_TYPE="stable-dry-run"
@@ -345,15 +363,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "A GitHub Release already exists for this stable tag; published releases are immutable." >&2
+          RELEASE_TAG="${{ inputs.release_tag }}"
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then RELEASE_TAG="$GITHUB_REF_NAME"; fi
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "A GitHub Release already exists for $RELEASE_TAG; published releases are immutable." >&2
             exit 1
           fi
       - name: Publish immutable stable release assets
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: CT ${{ github.ref_name }}
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: CT ${{ inputs.release_tag || github.ref_name }}
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
