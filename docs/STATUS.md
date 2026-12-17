@@ -185,4 +185,4 @@ The small variation between the page header and detailed memory panel reflects s
 - All release jobs passed: native contract tests, standalone ESP32-C3 build, standalone Classic ESP32 build, complete package assembly/verification, and immutable GitHub Release publication.
 - Published assets: ESP32-C3 BIN, Classic ESP32 BIN, SOURCE ZIP, BUILD MANIFEST, SHA256SUMS and VERIFICATION report.
 - The one-time helper workflow `.github/workflows/publish-ct-1.1.0-tag.yml` is not part of the future release process. Future releases use the normal tag-triggered `ct-release.yml` path documented in `docs/RELEASING.md`.
-- Physical validation of v1.1.0 is separate and remains not_tested until the user completes board testing.
+- Physical validation of CT v1.1.0 has been performed, as confirmed by the user. The STATUS record does not yet contain a detailed per-board test matrix or individual measurements for this release; those results should not be inferred from the v1.0.0 validation record.
