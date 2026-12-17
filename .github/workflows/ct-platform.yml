@@ -116,7 +116,6 @@ jobs:
           if [ -n "$GITHUB_HEAD_REF" ]; then BUILD_BRANCH="$GITHUB_HEAD_REF"; else BUILD_BRANCH="$GITHUB_REF_NAME"; fi
           cat > "$DEST/ct_build_info.h" <<EOF
           #pragma once
-          #define CT_FIRMWARE_VERSION "$CT_VERSION"
           #define CT_BUILD_COMMIT "$GITHUB_SHA"
           #define CT_BUILD_BRANCH "$BUILD_BRANCH"
           #define CT_BUILD_RUN "#$GITHUB_RUN_NUMBER"

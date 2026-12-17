@@ -116,7 +116,6 @@ jobs:
           PY
           cat > "$DEST/ct_build_info.h" <<EOF
           #pragma once
-          #define CT_FIRMWARE_VERSION "$CT_VERSION"
           #define CT_BUILD_COMMIT "$GITHUB_SHA"
           #define CT_BUILD_BRANCH "$GITHUB_REF_NAME"
           #define CT_BUILD_RUN "#$GITHUB_RUN_NUMBER"

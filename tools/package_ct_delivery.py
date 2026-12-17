@@ -335,8 +335,9 @@ BUILD/ct_transition_v0_1 in Arduino IDE, or run the following commands:
     arduino-cli compile --fqbn esp32:esp32:esp32c3:PartitionScheme=min_spiffs BUILD/ct_transition_v0_1
     arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs BUILD/ct_transition_v0_1
 
-The generated ct_build_info.h in BUILD/ct_transition_v0_1 records the exact
-commit and development/stable version used for these binaries. The complete
+The staged FIRMWARE_VERSION literal in BUILD/ct_transition_v0_1/ct_transition_v0_1.ino
+records the effective stable/development version. The generated ct_build_info.h
+records the exact source commit and CI build identity. The complete
 original repository, tests, scripts, CI definitions and documentation are under
 CT/. The firmware files delivered beside this archive are application-only
 OTA images; they are not full-flash images.
