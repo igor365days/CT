@@ -97,6 +97,9 @@ class CTDeliveryTests(unittest.TestCase):
         delivery.validate_version_identity(
             "stable-dry-run", "1.2.3", "refs/heads/feat/release-dry-run", "1.2.3"
         )
+        delivery.validate_version_identity(
+            "stable-dry-run", "1.2.3", "refs/pull/21/merge", "1.2.3"
+        )
 
     def test_stable_dry_run_rejects_tag_ref_or_version_mismatch(self):
         with self.assertRaises(SystemExit):

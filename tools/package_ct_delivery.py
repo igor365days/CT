@@ -61,8 +61,11 @@ def validate_version_identity(build_type: str, version: str, ref: str, source_ve
         if version != source_version or ref != "v" + source_version:
             raise SystemExit("stable tag, package version and CT source version do not match")
     elif build_type == "stable-dry-run":
-        if version != source_version or not ref.startswith("refs/heads/"):
-            raise SystemExit("stable dry-run must use the canonical CT version from a branch ref")
+        valid_ref = ref.startswith("refs/heads/") or (
+            ref.startswith("refs/pull/") and ref.endswith("/merge")
+        )
+        if version != source_version or not valid_ref:
+            raise SystemExit("stable dry-run must use the canonical CT version from a branch or PR merge ref")
     elif version != source_version + "-dev":
         raise SystemExit("development package version must be the source version plus -dev")
 

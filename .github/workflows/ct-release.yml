@@ -289,7 +289,7 @@ jobs:
             PACKAGE_BRANCH=""
           elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
             BUILD_TYPE="stable-dry-run"
-            PACKAGE_REF="refs/heads/$GITHUB_HEAD_REF"
+            PACKAGE_REF="$GITHUB_REF"
             PACKAGE_BRANCH="$GITHUB_HEAD_REF"
           else
             BUILD_TYPE="stable-dry-run"
