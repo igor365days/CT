@@ -71,6 +71,7 @@ jobs:
         run: |
           set -euo pipefail
           gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/ct-release.yml/dispatches" \
-            -f ref="v1.1.0" \
-            -f "inputs[dry_run]=false"
-          echo "Dispatched stable release workflow for v1.1.0"
+            -f ref="main" \
+            -f "inputs[dry_run]=false" \
+            -f "inputs[release_tag]=v1.1.0"
+          echo "Dispatched stable release workflow from main for tag v1.1.0"
