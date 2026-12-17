@@ -223,7 +223,7 @@ jobs:
             --artifacts-dir build/target-artifacts \
             --output-dir build/delivery \
             --commit "$GITHUB_SHA" \
-            --ref "$BUILD_BRANCH" \
+            --ref "$GITHUB_REF" \
             --branch "$BUILD_BRANCH" \
             --version "$VERSION" \
             --build-type "$BUILD_TYPE" \
