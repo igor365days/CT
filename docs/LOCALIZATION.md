@@ -64,12 +64,26 @@ The initial firmware catalog contains 151 entries: 146 `ct.legacy.*` compatibili
 
 ## Current PR #31 verification record
 
-- Main baseline at audit start: `12d2b48de9e5bb0f5a0dbc01ea1cea5c0e0f90dc`.
-- Localization branch before audit fixes: `9f72e2c0bef07481a7b0e68dd7fbce046a3e915a`; branch: `feat/localization-foundation`; PR: [#31](https://github.com/igor365days/CT/pull/31).
-- Initial exact-head CI passed: platform run [50234488297](https://github.com/igor365days/CT/actions/runs/50234488297), localization run [50234488294](https://github.com/igor365days/CT/actions/runs/50234488294), release dry-run [50234488266](https://github.com/igor365days/CT/actions/runs/50234488266), integration [50234488263](https://github.com/igor365days/CT/actions/runs/50234488263). These runs predate the subsequent audit fixes.
-- Platform CI built standalone CT on both targets with Arduino ESP32 core 3.3.12 and `min_spiffs` partition. Compile output was 1,245,597 bytes Flash / 40,368 bytes global RAM for ESP32-C3 and 1,158,080 bytes Flash / 49,952 bytes global RAM for Classic ESP32. These are build-time values, not runtime Heap/stack measurements.
-- Integration CI compiled CT + ScalePrinter on both targets. The current ScalePrinter source has no localization catalog/UI migration, so this is composition/build validation only.
-- The catalog currently contains 151 entries (146 transitional aliases and 5 descriptive keys). C++ page rendering uses the new stable lookup for two navigation labels; the remaining UI is not yet migrated. Browser-side `commonTranslate(source)` remains a compatibility alias layer.
-- Native tests initially covered schema validity, mandatory English, placeholder consistency, duplicate keys/namespaces and message-level English fallback. Runtime C++ lookup behavior is not independently covered by a native test in this stage.
-- An attempted baseline comparison was invalid: a workflow run initially treated as a main baseline checked out `refs/remotes/pull/31/merge`, not the exact main SHA. Therefore no reliable before/after Flash or Static RAM delta is established yet. A controlled baseline build against the exact main commit with the same target, core, FQBN, partition and build profile is still required.
-- Runtime Heap, minimum free Heap, largest block, stack high-water and CPU measurements have not been collected for this localization commit. Do not infer them from compile metrics.
+- Main baseline: `12d2b48de9e5bb0f5a0dbc01ea1cea5c0e0f90dc`.
+- PR: [#31](https://github.com/igor365days/CT/pull/31), branch `feat/localization-foundation`; latest audit commit: `db8e2571e22fef62fe8fd31ade54b89d7a55f113`. The PR remains open and has not been merged.
+- Current CI on the audit commit:
+  - Platform validation [run 50254607678](https://github.com/igor365days/CT/actions/runs/50254607678): native tests, standalone ESP32-C3 and Classic ESP32 builds, and standalone delivery assembly passed.
+  - Localization validation [run 50254607698](https://github.com/igor365days/CT/actions/runs/50254607698): 12 catalog/generator tests and generated-resource reproducibility checks passed.
+  - CT + ScalePrinter integration [run 50254607707](https://github.com/igor365days/CT/actions/runs/50254607707): both target builds passed. This verifies composition/compilation only; ScalePrinter UI has not migrated to the localization API.
+  - Exact-main resource baseline [run 50254607666](https://github.com/igor365days/CT/actions/runs/50254607666): both target builds passed against the PR base SHA using the same Arduino ESP32 core 3.3.12, FQBN, `min_spiffs` partition, compiler flags and equivalent-width build identity metadata.
+  - Release dry-run [run 50254607663](https://github.com/igor365days/CT/actions/runs/50254607663): still running at the time this record was updated; refresh before treating the release workflow as complete.
+- Controlled build-size comparison (main SHA above versus PR firmware source at audit commit; Arduino ESP32 core 3.3.12; `min_spiffs`; identical FQBN and warnings profile):
+
+  | Target | Main Flash | PR Flash | Delta | Main static RAM | PR static RAM |
+  |---|---:|---:|---:|---:|---:|
+  | ESP32-C3 | 1,217,981 B | 1,245,589 B | +27,608 B (+2.27%) | 40,368 B | 40,368 B |
+  | Classic ESP32 | 1,132,068 B | 1,158,080 B | +26,012 B (+2.30%) | 49,952 B | 49,952 B |
+
+  These are compiler-reported Flash and global/static RAM figures. The baseline and PR compile used the same target profile; the audit workflow normalizes the build-run identity field to the same width. Static RAM is unchanged. The Flash increase is the cost of the catalog/runtime localization foundation and is not a runtime Heap measurement.
+- Runtime Heap, minimum free Heap, largest free block, task stack high-water and CPU measurements have not been collected for this localization change. Do not infer them from compile metrics.
+- Catalog contains 151 entries: 146 `ct.legacy.*` compatibility aliases, three language-name labels and two descriptive navigation labels. Only the two navigation labels are currently wired into C++-rendered CT UI. Most CT UI remains on transitional phrase aliases or hardcoded strings and still requires staged migration.
+- C++ API is exposed through `ct_localization.h`; lookup uses binary search over a sorted PROGMEM catalog. Unknown keys return the key; unknown locales resolve to English. The browser resource is generated from the same catalog and retains `commonTranslate(source)` as a compatibility entry point. Runtime C++ lookup itself is not independently exercised by native tests in this foundation stage.
+- Audit fixes added strict requested-locale validation, mandatory unique `en`, catalog-declared locale checks, NUL rejection, duplicate source-alias rejection, restored negative tests and corrected the `ct.navigation.language` alias collision. Generated C++/JS resources are regenerated from the catalog and CI verifies byte-for-byte reproducibility. The `en,uk` reduced build is also checked to exclude Russian translation fields.
+- PR [#30](https://github.com/igor365days/CT/pull/30) is the earlier catalog/generator-only implementation. Its essential generator/catalog functionality is subsumed by #31; its additional negative validation cases have been restored in #31. No unique feature requiring a separate merge was identified. Do not merge or close #30 without explicit approval.
+- Migration remains incomplete: shared header/navigation, home/dashboard, network/Wi-Fi, status/diagnostics, identity, security/authentication, OTA/maintenance/error pages, browser dynamic messages and ScalePrinter must be migrated in subsequent steps. Keep the compatibility alias until all current usages have moved to stable keys.
+- No PR merge, PR close or stable release operation has been performed.
