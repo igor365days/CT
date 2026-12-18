@@ -247,3 +247,27 @@ The small variation between the page header and detailed memory panel reflects s
 - Combined PR #35 initial CI run exposed missing `import json` in the new `/status` regression check. Corrected in commit `c771646d734805b2b87ceca6df9a5f8600a5c0a3`.
 - The initial run's 13 existing catalog tests passed; the overall localization and native jobs failed at the new check due to the missing import. This is a test harness defect, not evidence of a firmware failure.
 - Awaiting exact-head rerun; no candidate build is yet accepted.
+
+
+## Localization candidate — exact-head CI verification (2026-12-18)
+
+- Combined validation PR [#35](https://github.com/igor365days/CT/pull/35), source branch `feat/status-page-localization`, verified source HEAD: `02d6ac374338cef68a668c2ea607ffe3ce6ee059`.
+- The catalog contains 345 CT messages: 265 foundation messages, 20 network-save outcome messages and 60 /status diagnostics messages. Locales: `en`, `uk`, `ru`; English remains the mandatory default/fallback.
+- Exact-head CI:
+  - Localization validation [run 50272214463](https://github.com/igor365days/CT/actions/runs/50272214463): PASS; generator output matches both committed generated resources.
+  - Platform validation and delivery [run 50272214537](https://github.com/igor365days/CT/actions/runs/50272214537): PASS; native tests, standalone ESP32-C3, standalone Classic ESP32 and complete delivery assembly.
+  - CT + ScalePrinter integration [run 50272214462](https://github.com/igor365days/CT/actions/runs/50272214462): PASS for both targets. This is integration compile evidence only; APPLICATION is not part of the standalone CT package.
+  - Release dry-run [run 50272214662](https://github.com/igor365days/CT/actions/runs/50272214662): PASS; native tests, both standalone targets, package verification. Stable tag/release publication was skipped as expected for a PR dry-run.
+- Compile-time resource profile, Arduino ESP32 core 3.3.12, `min_spiffs`:
+  
+  | Target | Main baseline | Localization candidate | Delta | Main static RAM | Candidate static RAM |
+  |---|---:|---:|---:|---:|---:|
+  | ESP32-C3 | 1,217,981 B | 1,282,963 B | +64,982 B (+5.34%) | 40,368 B | 40,368 B |
+  | Classic ESP32 | 1,132,068 B | 1,195,584 B | +63,516 B (+5.61%) | 49,952 B | 49,952 B |
+
+- Relative to the 265-message foundation candidate, the additional 80 messages and migrations add 30,230 B (+2.41%) on ESP32-C3 and 30,304 B (+2.60%) on Classic ESP32; static RAM remains unchanged on both targets.
+- These are build-time Flash/static-RAM figures, not runtime heap, stack or CPU measurements. The dedicated automated baseline audit was skipped by its PR-number condition in these runs; its condition has now been extended to include validation PR #35 so the main baseline can be compiled and measured in the next exact-head run.
+- Standalone delivery artifact: [complete package from platform run 50272214537](https://github.com/igor365days/CT/actions/runs/50272214537/artifacts/17214684664). Individual firmware artifacts: ESP32-C3 [17215568669](https://github.com/igor365days/CT/actions/runs/50272214537/artifacts/17215568669), Classic ESP32 [17215384771](https://github.com/igor365days/CT/actions/runs/50272214537/artifacts/17215384771).
+- The release dry-run also produced a separately verified complete package: [artifact 17216036858](https://github.com/igor365days/CT/actions/runs/50272214662/artifacts/17216036858). No stable tag or GitHub Release was created.
+- Artifacts are temporary GitHub Actions artifacts with expiration; use the platform complete-delivery package for physical OTA testing. Confirm the manifest/source SHA and SHA256SUMS after download.
+- PR #35 remains validation-only and must not be merged. Component PRs #31, #33 and #34 remain open and unmerged. Physical OTA and UI validation of this localization candidate remain outstanding.
