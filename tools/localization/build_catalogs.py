@@ -72,14 +72,14 @@ def generate(catalogs, requested):
     records = {}
     namespaces = set()
     for path, (namespace, locales, messages) in catalogs.items():
-        if namespace in namespaces:
-            raise ValueError(f"duplicate localization namespace across catalogs: {namespace}")
-        namespaces.add(namespace)
         for key, entry in messages.items():
             if key in records:
                 raise ValueError(f"duplicate localization key across catalogs: {key}")
             records[key] = {locale: entry.get(locale, entry["en"]) for locale in selected}
             records[key]["source"] = entry.get("source")
+        if namespace in namespaces:
+            raise ValueError(f"duplicate localization namespace across catalogs: {namespace}")
+        namespaces.add(namespace)
     ordered = dict(sorted(records.items()))
     js = [
         "// Generated from localization catalogs. Do not edit.",
