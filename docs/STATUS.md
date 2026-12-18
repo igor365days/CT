@@ -193,33 +193,15 @@ The small variation between the page header and detailed memory panel reflects s
 - These CI results establish the recorded test and compilation outcomes for the PR head only. They do not establish physical operation or runtime resource margins for CT v1.1.0. Physical validation is recorded separately above based on user confirmation; no per-board measurements for v1.1.0 are available in this record.
 
 
-## Localization — PR #31 implementation and current verification
 
-- PR [#31](https://github.com/igor365days/CT/pull/31), branch `feat/localization-foundation`; verified firmware source revision `9a91ccb0c4929acf0ca47188b88af28f276e50a5`.
-- Main baseline: `12d2b48de9e5bb0f5a0dbc01ea1cea5c0e0f90dc`.
-- PR #31 remains open, mergeable and unmerged. PR #30 remains open and untouched.
-- All five exact-source CI workflows passed:
-  - Localization validation [50265018948](https://github.com/igor365days/CT/actions/runs/50265018948).
-  - Main baseline resource audit [50265019011](https://github.com/igor365days/CT/actions/runs/50265019011).
-  - CT + ScalePrinter integration [50265019046](https://github.com/igor365days/CT/actions/runs/50265019046), both targets.
-  - Standalone CT platform validation and delivery [50265019062](https://github.com/igor365days/CT/actions/runs/50265019062), both targets and delivery archive.
-  - CT release dry-run [50265018959](https://github.com/igor365days/CT/actions/runs/50265018959); stable publication skipped as expected.
-- Native/runtime verification:
-  - 13 native catalog/generator tests passed.
-  - Production C++ localization API and a separate APPLICATION consumer translation unit compiled and executed in the host test harness.
-  - Node VM tested all 265 catalog messages in English, Ukrainian and Russian, including legacy compatibility, fallback and locale switching.
-  - Static firmware checks cover dashboard, 39 page headers, network/Wi-Fi migration and browser resource wiring.
-- Catalog: 265 messages (146 legacy aliases + 119 stable keys). C++ PROGMEM contains only the 119 stable keys; browser JavaScript retains all 265 entries.
-- Migrated UI areas: shared navigation, language selector, dashboard, page headers, network overview, Wi-Fi setup and profile management. Other CT page groups and network-save result messages remain in the migration queue. ScalePrinter UI localization is a separate APPLICATION task.
-- Build resource profile, Arduino ESP32 core 3.3.12, `min_spiffs`, matching FQBN/build identities:
+## Localization — active incremental implementation
 
-  | Target | Main Flash | Candidate Flash | Delta | Main static RAM | Candidate static RAM |
-  |---|---:|---:|---:|---:|---:|
-  | ESP32-C3 | 1,217,981 B | 1,252,733 B | +34,752 B (+2.85%) | 40,368 B | 40,368 B |
-  | Classic ESP32 | 1,132,068 B | 1,165,280 B | +33,212 B (+2.93%) | 49,952 B | 49,952 B |
-
-- Static RAM is unchanged. Runtime Heap, minimum free Heap, largest free block, stack high-water and CPU were not measured.
-- Verified firmware package: [CI artifact 17213160436](https://github.com/igor365days/CT/actions/runs/50265019062/artifacts/17213160436). Contains standalone ESP32-C3 and Classic ESP32 binaries and SHA256 sums.
-- Browser interaction and physical controller testing remain outstanding. CI compilation is not physical validation.
-- No PR merge, PR close or stable release operation has been performed.
-- Next stage: migrate network-save success/error responses, then diagnostics, device identity, security, maintenance/OTA and remaining dynamic CT messages. Keep `commonTranslate(source)` until every legacy caller is migrated.
+- PR [#31](https://github.com/igor365days/CT/pull/31) remains open and unmerged. PR #30 remains open and untouched.
+- PR #31 head `8618cb2b65d64c43ec6cb05ec593909eafadb8c4` passed all five CI workflows on 2026-12-18. Release dry-run #98 succeeded; package assembly and verification passed; release publication was skipped as expected.
+- A branch `feat/network-feedback-localization` was created from PR #31 head to continue the network-feedback migration without changing either existing PR.
+- Added 17 stable CT network-feedback messages in English, Ukrainian and Russian; migrated 14 matching browser/server feedback call sites in the Wi-Fi flows. The catalog now has 282 entries: 146 legacy aliases and 136 stable keys. Generated output files are build products and must be regenerated from the catalog.
+- The prior PR #31 resource comparison remains the available baseline: ESP32-C3 Flash 1,217,981 B → 1,252,733 B (+2.85%); Classic ESP32 Flash 1,132,068 B → 1,165,280 B (+2.93%); static RAM unchanged. No post-change resource comparison is available until CI builds the new branch.
+- CI on `8618cb2` does not validate this new branch. Run localization validation, platform builds for both boards, CT + ScalePrinter integration for both boards, baseline resource audit and release dry-run on the new branch.
+- Hardware OTA checks are still outstanding. Use the successful release dry-run standalone package for `8618cb2` to start the physical test while this branch continues through CI.
+- Next: add regression checks for all newly introduced `ct.wifi.feedback.*` keys and run the full branch CI. Then continue with the remaining network-save result pages and diagnostics. Keep `commonTranslate(source)` until all legacy callers are gone.
+- No merge, close or release publication was performed.
