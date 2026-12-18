@@ -33,4 +33,8 @@ jobs:
           python3 tests/native/test_localization_catalogs.py
           python3 tools/localization/build_catalogs.py \
             --catalog localization/ct.json \
-            --locales en,uk,ru --check-only
+            --locales en,uk,ru \
+            --output-cpp /tmp/ct_localization_generated.h \
+            --output-js /tmp/ct_localization_generated.js
+          cmp /tmp/ct_localization_generated.h projects/ct_transition_v0_1/ct_localization_generated.h
+          cmp /tmp/ct_localization_generated.js projects/ct_transition_v0_1/ct_localization_generated.js
