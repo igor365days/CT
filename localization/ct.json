@@ -1642,9 +1642,9 @@
       "ru": "Новая конфигурация не сохранена. Предыдущая рабочая конфигурация сохранена."
     },
     "ct.network.save.profile_not_saved_retry": {
-      "en": "Could not save the Wi-Fi profile.",
-      "uk": "Не вдалося зберегти профіль Wi-Fi.",
-      "ru": "Не удалось сохранить профиль Wi-Fi."
+      "en": "Could not save the Wi-Fi profile. Check NVS availability and try again.",
+      "uk": "Не вдалося зберегти профіль Wi-Fi. Перевірте доступність NVS і повторіть операцію.",
+      "ru": "Не удалось сохранить профиль Wi-Fi. Проверьте доступность NVS и повторите операцию."
     },
     "ct.network.save.network_not_applied_restart_cancelled": {
       "en": "The new network was not applied and restart was cancelled. Check NVS availability and try again.",
