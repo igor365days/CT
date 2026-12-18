@@ -181,6 +181,12 @@ for (const locale of ['en', 'uk', 'ru']) {
   assert.equal(w.commonTranslateKey('ct.unknown.key'), 'ct.unknown.key');
   assert.equal(w.commonTranslateSource('untranslated text'), 'untranslated text');
   assert.equal(w.commonTranslateSource(null), null);
+  w.CT_UI_LANGUAGE = locale === 'uk' ? 'ru' : 'uk';
+  const switched = w.CT_UI_LANGUAGE;
+  assert.equal(
+    w.commonTranslateKey('ct.navigation.language'),
+    switched === 'ru' ? 'Язык' : 'Мова'
+  );
 }
 
 const w = {};
@@ -229,6 +235,18 @@ def check_firmware_browser_wiring() -> None:
     ]
     if any(token not in language_handler for token in required):
         raise SystemExit("Language selector validation, persistence or redirect wiring changed")
+
+    if "data-submit-on-change" not in ino or "select.form.submit()" not in ino:
+        raise SystemExit("Language selector change must submit the CT-owned locale form")
+    route = ino.find('"/common-localization.js"')
+    route_handler = ino.find("handleCommonLocalizationScript", route)
+    if route < 0 or route_handler < 0:
+        raise SystemExit("Generated localization resource route is not registered")
+    common_ui_start = ino.find("static const char COMMON_UI_JS[] PROGMEM")
+    common_ui_end = ino.find(")COMMONUI", common_ui_start)
+    common_ui = ino[common_ui_start:common_ui_end]
+    if "new MutationObserver" not in common_ui or "translate();" not in common_ui:
+        raise SystemExit("Existing COMMON dynamic DOM translation hook is missing")
 
 
 def main() -> None:
