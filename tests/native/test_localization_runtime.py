@@ -40,6 +40,7 @@ def run_cpp_runtime_test() -> None:
 #include <cassert>
 #include <cstddef>
 #include <cstring>
+#include <cstdio>
 #include <string>
 #include "ct_localization.h"
 #include "ct_localization_generated.h"
@@ -85,7 +86,7 @@ int main() {
                 pgm_read_ptr(&record->values[language]));
             const char* actual = commonLocalizationTranslate(key, locale);
             assert(actual != nullptr);
-            assert(std::strcmp(actual, expected) == 0);
+            if (std::strcmp(actual, expected) != 0) { std::fprintf(stderr, "Localization mismatch: key=%s locale=%s expected=%s actual=%s\\n", key, locale, expected, actual); return 2; }
         }
     }
 
