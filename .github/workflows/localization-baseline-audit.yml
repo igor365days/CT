@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   baseline:
-    if: github.event.pull_request.number == 31
+    if: github.event.pull_request.number == 31 || github.event.pull_request.number == 35
     name: Main baseline ${{ matrix.target }}
     runs-on: ubuntu-latest
     strategy:
