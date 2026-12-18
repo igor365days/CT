@@ -36,7 +36,7 @@ The tool is intentionally build-time only. Firmware does not parse JSON and does
 
 The generated `ct_localization_generated.h` is consumed by `ct_localization.h`. The public inline API provides locale availability, locale enumeration and stable-key lookup. The C++ table stores descriptive stable keys and translated values in flash; lookup uses binary search and does not allocate heap memory or create a background task.
 
-The generated browser resource is served by CT as `/common-localization.js` before the existing COMMON UI behavior script. It exposes stable-key lookup as `CTLocalize(key)` and retains `commonTranslate(source)` as a compatibility entry point backed by source aliases. The aliases remain only for unmigrated legacy UI. New UI code must use stable namespaced keys. Do not remove `commonTranslate(source)` while any legacy caller remains.
+The generated browser resource is served by CT as `/common-localization.js` before the existing COMMON UI behavior script. It exposes stable-key lookup as `commonTranslateKey(key)` and retains `commonTranslate(source)` as a compatibility entry point backed by source aliases. The aliases remain only for unmigrated legacy UI. New UI code must use stable namespaced keys. Do not remove `commonTranslate(source)` while any legacy caller remains.
 
 ## Current catalog and coverage
 
@@ -56,7 +56,7 @@ Stable-key migration covers:
 - network overview and connection state;
 - Wi-Fi setup form, IP/DNS settings and port forwarding;
 - Wi-Fi profile listing, selection, editing and connection flow;
-- Wi-Fi network scan feedback, interrupted browser request feedback, and selected server-side validation/storage/save feedback.
+- Wi-Fi network scan and interrupted browser request feedback; server-side profile validation, storage, duplicate/invalid input, network connection, successful save, and NVS persistence feedback.
 
 The current network feedback additions are:
 - `ct.wifi.feedback.scan_in_progress`
