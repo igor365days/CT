@@ -1150,38 +1150,32 @@
     "ct.network.title": {
       "en": "Network",
       "uk": "Мережа",
-      "ru": "Сеть",
-      "source": null
+      "ru": "Сеть"
     },
     "ct.network.profiles": {
       "en": "Profiles",
       "uk": "Профілі",
-      "ru": "Профили",
-      "source": null
+      "ru": "Профили"
     },
     "ct.network.current_settings": {
       "en": "Current network settings",
       "uk": "Поточні налаштування мережі",
-      "ru": "Текущие настройки сети",
-      "source": null
+      "ru": "Текущие настройки сети"
     },
     "ct.network.no_active_connection": {
       "en": "No active Wi-Fi connection.",
       "uk": "Немає активного підключення до Wi-Fi.",
-      "ru": "Нет активного подключения к Wi-Fi.",
-      "source": null
+      "ru": "Нет активного подключения к Wi-Fi."
     },
     "ct.network.select_profile_connect": {
       "en": "Select a profile and connect",
       "uk": "Вибрати профіль і підключитися",
-      "ru": "Выбрать профиль и подключиться",
-      "source": null
+      "ru": "Выбрать профиль и подключиться"
     },
     "ct.network.connect_new_network": {
       "en": "Connect to a new network",
       "uk": "Підключитися до нової мережі",
-      "ru": "Подключиться к новой сети",
-      "source": null
+      "ru": "Подключиться к новой сети"
     },
     "ct.wifi.profiles.heading": {
       "en": "Network connection profiles",
@@ -1288,38 +1282,32 @@
     "ct.network.dhcp": {
       "en": "DHCP",
       "uk": "DHCP",
-      "ru": "DHCP",
-      "source": null
+      "ru": "DHCP"
     },
     "ct.network.static_ip_mode": {
       "en": "Static IP",
       "uk": "Статичний IP",
-      "ru": "Статический IP",
-      "source": null
+      "ru": "Статический IP"
     },
     "ct.network.static_ip": {
       "en": "Static IP address",
       "uk": "Статична IP-адреса",
-      "ru": "Статический IP-адрес",
-      "source": null
+      "ru": "Статический IP-адрес"
     },
     "ct.network.subnet_mask": {
       "en": "Subnet mask",
       "uk": "Маска підмережі",
-      "ru": "Маска подсети",
-      "source": null
+      "ru": "Маска подсети"
     },
     "ct.network.gateway": {
       "en": "Gateway",
       "uk": "Шлюз",
-      "ru": "Шлюз",
-      "source": null
+      "ru": "Шлюз"
     },
     "ct.network.dns": {
       "en": "DNS",
       "uk": "DNS",
-      "ru": "DNS",
-      "source": null
+      "ru": "DNS"
     },
     "ct.wifi.setup.port_forward": {
       "en": "Enable port forwarding",
@@ -1408,8 +1396,7 @@
     "ct.network.ip_address": {
       "en": "IP address",
       "uk": "IP-адреса",
-      "ru": "IP-адрес",
-      "source": null
+      "ru": "IP-адрес"
     },
     "ct.wifi.setup.mask": {
       "en": "Subnet mask:",
@@ -1528,50 +1515,42 @@
     "ct.network.mode": {
       "en": "Mode",
       "uk": "Режим",
-      "ru": "Режим",
-      "source": null
+      "ru": "Режим"
     },
     "ct.network.access_point": {
       "en": "Access point (AP)",
       "uk": "Точка доступу (AP)",
-      "ru": "Точка доступа (AP)",
-      "source": null
+      "ru": "Точка доступа (AP)"
     },
     "ct.network.access_point_ssid": {
       "en": "Access point SSID",
       "uk": "SSID точки доступу",
-      "ru": "SSID точки доступа",
-      "source": null
+      "ru": "SSID точки доступа"
     },
     "ct.network.additional_wifi_connected": {
       "en": "Also connected to Wi-Fi:",
       "uk": "Додатково підключено до Wi-Fi:",
-      "ru": "Дополнительно подключено к Wi-Fi:",
-      "source": null
+      "ru": "Дополнительно подключено к Wi-Fi:"
     },
     "ct.network.saved_wifi_disconnected": {
       "en": "No connection to the saved Wi-Fi network.",
       "uk": "Немає підключення до збереженої мережі Wi-Fi.",
-      "ru": "Подключение к сохранённой сети Wi-Fi отсутствует.",
-      "source": null
+      "ru": "Подключение к сохранённой сети Wi-Fi отсутствует."
     },
     "ct.network.connection_profile": {
       "en": "Connection / profile",
       "uk": "Підключення / профіль",
-      "ru": "Подключение / профиль",
-      "source": null
+      "ru": "Подключение / профиль"
     },
     "ct.network.ip_mode": {
       "en": "IP mode",
       "uk": "Режим IP",
-      "ru": "Режим IP",
-      "source": null
+      "ru": "Режим IP"
     },
     "ct.network.signal_strength": {
       "en": "Signal strength",
       "uk": "Рівень сигналу",
-      "ru": "Уровень сигнала",
-      "source": null
+      "ru": "Уровень сигнала"
     },
     "ct.wifi.profiles.edit": {
       "en": "Edit",
@@ -1600,122 +1579,102 @@
     "ct.network.save.wifi_profile_error": {
       "en": "Could not save the Wi-Fi profile.",
       "uk": "Не вдалося зберегти профіль Wi-Fi.",
-      "ru": "Не удалось сохранить профиль Wi-Fi.",
-      "source": "Не удалось сохранить Wi-Fi профиль"
+      "ru": "Не удалось сохранить профиль Wi-Fi."
     },
     "ct.network.save.wifi_profile_connection_not_persisted": {
       "en": "The new network is connected, but the profile was not written to persistent storage. Restart was cancelled to preserve controller access.",
       "uk": "Підключення до нової мережі встановлено, але профіль не записано до постійної пам’яті. Перезапуск скасовано, щоб не втратити доступ до контролера.",
-      "ru": "Подключение к новой сети установлено, но профиль не записан в постоянную память. Перезапуск отменён, чтобы не потерять доступ к контроллеру.",
-      "source": "Подключение к новой сети установлено, но профиль не записан в постоянную память. Перезапуск отменён, чтобы не потерять доступ к контроллеру."
+      "ru": "Подключение к новой сети установлено, но профиль не записан в постоянную память. Перезапуск отменён, чтобы не потерять доступ к контроллеру."
     },
     "ct.network.save.wifi_profile_retry": {
       "en": "The current Wi-Fi connection remains active. Try saving the profile again.",
       "uk": "Поточне з’єднання Wi-Fi залишається активним. Спробуйте зберегти профіль ще раз.",
-      "ru": "Текущее Wi-Fi соединение остаётся активным. Повторите сохранение профиля.",
-      "source": "Текущая Wi-Fi связь остаётся активной. Повторите сохранение профиля."
+      "ru": "Текущее Wi-Fi соединение остаётся активным. Повторите сохранение профиля."
     },
     "ct.network.save.wifi_settings_error": {
       "en": "Could not save the Wi-Fi settings.",
       "uk": "Не вдалося зберегти налаштування Wi-Fi.",
-      "ru": "Не удалось сохранить настройки Wi-Fi.",
-      "source": "Не удалось сохранить настройки Wi-Fi"
+      "ru": "Не удалось сохранить настройки Wi-Fi."
     },
     "ct.network.save.profile_restored_restart_cancelled": {
       "en": "The profile was restored as far as storage allowed. The connection remains active; restart was cancelled.",
       "uk": "Профіль відновлено настільки, наскільки дозволило сховище. З’єднання залишається активним; перезапуск скасовано.",
-      "ru": "Профиль восстановлен насколько позволило хранилище. Подключение остаётся активным; перезапуск отменён.",
-      "source": "Профиль восстановлен насколько позволило хранилище. Подключение остаётся активным; перезапуск отменён."
+      "ru": "Профиль восстановлен насколько позволило хранилище. Подключение остаётся активным; перезапуск отменён."
     },
     "ct.network.status.wifi_connected": {
       "en": "Wi-Fi connected",
       "uk": "Wi-Fi підключено",
-      "ru": "Wi-Fi подключён",
-      "source": "Wi-Fi подключен"
+      "ru": "Wi-Fi подключён"
     },
     "ct.network.status.ip_mask": {
       "en": "IP mode:",
       "uk": "Режим IP:",
-      "ru": "Режим IP:",
-      "source": "Режим IP:"
+      "ru": "Режим IP:"
     },
     "ct.network.status.subnet_mask": {
       "en": "Subnet mask:",
       "uk": "Маска підмережі:",
-      "ru": "Маска подсети:",
-      "source": "Маска:"
+      "ru": "Маска подсети:"
     },
     "ct.network.save.new_configuration_saved_restart_3s": {
       "en": "The new configuration has been saved. The controller will restart in 3 seconds.",
       "uk": "Нову конфігурацію збережено. Контролер перезапуститься через 3 секунди.",
-      "ru": "Новая конфигурация сохранена. Контроллер перезапустится через 3 секунды.",
-      "source": "Новая конфигурация сохранена. Контроллер будет перезапущен через 3 секунды."
+      "ru": "Новая конфигурация сохранена. Контроллер перезапустится через 3 секунды."
     },
     "ct.network.save.after_restart_connect_to_network": {
       "en": "After restart, connect to network",
       "uk": "Після перезапуску підключіться до мережі",
-      "ru": "После перезапуска подключитесь к сети",
-      "source": "После перезапуска:"
+      "ru": "После перезапуска подключитесь к сети"
     },
     "ct.network.save.old_setup_address_unavailable": {
       "en": "The old address 192.168.4.1 will no longer be available after changing networks.",
       "uk": "Стара адреса 192.168.4.1 більше не буде доступна після зміни мережі.",
-      "ru": "Старый адрес 192.168.4.1 больше не будет доступен после смены сети.",
-      "source": "Старый адрес 192.168.4.1 после смены сети использоваться не будет."
+      "ru": "Старый адрес 192.168.4.1 больше не будет доступен после смены сети."
     },
     "ct.network.status.wifi_not_connected": {
       "en": "Wi-Fi not connected",
       "uk": "Wi-Fi не підключено",
-      "ru": "Wi-Fi не подключён",
-      "source": "Wi-Fi не подключен"
+      "ru": "Wi-Fi не подключён"
     },
     "ct.network.save.new_configuration_not_saved_old_preserved": {
       "en": "The new configuration was not saved. The previous working configuration has been preserved.",
       "uk": "Нову конфігурацію не збережено. Попередню робочу конфігурацію збережено.",
-      "ru": "Новая конфигурация не сохранена. Предыдущая рабочая конфигурация сохранена.",
-      "source": "Новую конфигурацию не сохраняли. Предыдущая рабочая конфигурация сохранена."
+      "ru": "Новая конфигурация не сохранена. Предыдущая рабочая конфигурация сохранена."
     },
     "ct.network.save.profile_not_saved_retry": {
       "en": "Could not save the Wi-Fi profile.",
       "uk": "Не вдалося зберегти профіль Wi-Fi.",
-      "ru": "Не удалось сохранить профиль Wi-Fi.",
-      "source": "Не удалось сохранить Wi-Fi профиль"
+      "ru": "Не удалось сохранить профиль Wi-Fi."
     },
     "ct.network.save.network_not_applied_restart_cancelled": {
       "en": "The new network was not applied and restart was cancelled. Check NVS availability and try again.",
       "uk": "Нову мережу не застосовано, перезапуск скасовано. Перевірте доступність NVS і повторіть операцію.",
-      "ru": "Новая сеть не применена, перезапуск отменён. Проверьте доступность NVS и повторите операцию.",
-      "source": "Новая сеть не применена, перезапуск отменён. Проверьте доступность NVS и повторите операцию."
+      "ru": "Новая сеть не применена, перезапуск отменён. Проверьте доступность NVS и повторите операцию."
     },
     "ct.network.save.network_settings_error": {
       "en": "Could not save the network settings.",
       "uk": "Не вдалося зберегти налаштування мережі.",
-      "ru": "Не удалось сохранить настройки сети.",
-      "source": "Не удалось сохранить настройки сети"
+      "ru": "Не удалось сохранить настройки сети."
     },
     "ct.network.save.previous_settings_restored": {
       "en": "The previous settings were restored as far as storage allowed. Changes were not applied and restart was cancelled.",
       "uk": "Попередні налаштування відновлено настільки, наскільки дозволило сховище. Зміни не застосовано, перезапуск скасовано.",
-      "ru": "Предыдущие настройки восстановлены насколько позволило хранилище. Изменения не применены, перезапуск отменён.",
-      "source": "Предыдущие настройки восстановлены насколько позволило хранилище. Изменения не применены, перезапуск отменён."
+      "ru": "Предыдущие настройки восстановлены насколько позволило хранилище. Изменения не применены, перезапуск отменён."
     },
     "ct.network.save.settings_saved": {
       "en": "Settings saved",
       "uk": "Налаштування збережено",
-      "ru": "Настройки сохранены",
-      "source": "Настройки сохранены"
+      "ru": "Настройки сохранены"
     },
     "ct.network.save.restarting_to_connect_new_network": {
       "en": "The controller will restart to connect to the new network.",
       "uk": "Контролер перезапуститься для підключення до нової мережі.",
-      "ru": "Контроллер перезапустится для подключения к новой сети.",
-      "source": "Контроллер будет перезапущен для подключения к новой сети."
+      "ru": "Контроллер перезапустится для подключения к новой сети."
     },
     "ct.network.save.connection_details_after_connect": {
       "en": "After connecting, the IP address and connection details will be shown in the Serial Monitor.",
       "uk": "Після підключення IP-адресу та параметри з’єднання буде показано в Serial Monitor.",
-      "ru": "После подключения IP-адрес и параметры соединения будут выведены в Serial Monitor.",
-      "source": "После подключения IP-адрес и параметры соединения будут выведены в Serial Monitor."
+      "ru": "После подключения IP-адрес и параметры соединения будут выведены в Serial Monitor."
     }
   }
 }
