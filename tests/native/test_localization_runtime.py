@@ -108,6 +108,7 @@ int main() {
 }
 """
     consumer = r"""
+#include <cstring>
 #include "ct_localization.h"
 
 bool applicationApiProbe() {
