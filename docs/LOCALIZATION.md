@@ -64,37 +64,85 @@ The initial firmware catalog contains 151 entries: 146 `ct.legacy.*` compatibili
 
 ## Current PR #31 verification record
 
-- Main baseline: `12d2b48de9e5bb0f5a0dbc01ea1cea5c0e0f90dc`.
-- PR [#31](https://github.com/igor365days/CT/pull/31), branch `feat/localization-foundation`; current HEAD at this record: `7b4fcedde0afcc517ce198a3bbc4910581e6c0e1`. PR remains open and unmerged.
-- Exact-head CI on `7b4fcedde0afcc517ce198a3bbc4910581e6c0e1` completed successfully:
-  - Localization validation [run 50255265140](https://github.com/igor365days/CT/actions/runs/50255265140): passed.
-  - Baseline resource audit [run 50255265063](https://github.com/igor365days/CT/actions/runs/50255265063): passed.
-  - CT + ScalePrinter integration [run 50255265030](https://github.com/igor365days/CT/actions/runs/50255265030): passed both target builds; this verifies composition/compilation only, not ScalePrinter UI localization.
-  - CT platform validation and delivery [run 50255265050](https://github.com/igor365days/CT/actions/runs/50255265050): passed.
-  - CT release dry-run [run 50255265099](https://github.com/igor365days/CT/actions/runs/50255265099): completed successfully; native tests, ESP32-C3 and Classic ESP32 builds, and package generation/verification passed. Stable release publication was skipped as expected for dry-run.
-- Controlled build-size comparison against exact main baseline, Arduino ESP32 core 3.3.12, `min_spiffs`, same FQBN and comparable build identity:
-  
-  | Target | Main Flash | PR Flash | Delta | Main static RAM | PR static RAM |
-  |---|---:|---:|---:|---:|---:|
-  | ESP32-C3 | 1,217,981 B | 1,245,589 B | +27,608 B (+2.27%) | 40,368 B | 40,368 B |
-  | Classic ESP32 | 1,132,068 B | 1,158,080 B | +26,012 B (+2.30%) | 49,952 B | 49,952 B |
+### Validated source revision
 
-  These are compiler-reported build metrics. Static RAM is unchanged; Flash increases by approximately 2.3%. They are not runtime Heap, stack or CPU measurements.
-- Runtime Heap, minimum free Heap, largest free block, task stack high-water and CPU measurements specifically attributable to this localization change have not been collected.
-- Catalog remains 151 entries: 146 `ct.legacy.*` compatibility aliases, three language-name labels and two descriptive navigation labels. Only the two navigation labels are currently used by C++-rendered CT navigation. Most CT UI remains on legacy aliases or hardcoded text; ScalePrinter has not migrated.
-- C++ API source review at this HEAD:
-  - `commonLocalizationHasLocale(nullptr)` returns false.
-  - `commonLocalizationLocaleIndex(nullptr)` and unknown locales return index 0 (mandatory English).
-  - `commonLocalizationLanguageAt()` returns nullptr for an out-of-range index.
-  - `commonLocalizationTranslate(nullptr, ...)` returns an empty string; unknown keys return the input key.
-  - The binary search reads key/value pointers through `pgm_read_ptr`; the returned values point into immutable generated catalog storage. The implementation performs no heap allocation or string copy in lookup.
-  - This is source-level inspection only. A dedicated native test of the actual production C++ runtime functions is still outstanding; do not treat generator tests or firmware compilation as such a test.
-- Browser API source review at this HEAD:
-  - CT serves `/common-localization.js?lang=...` before `/common-ui.js?lang=...`.
-  - The localization response validates the requested locale against the generated locale list and sets `window.CT_UI_LANGUAGE` before the generated catalog code executes.
-  - The generated resource exposes `window.commonTranslateKey`, `window.commonTranslateSource` and the compatibility alias `window.commonTranslate`.
-  - The shared UI script calls the compatibility function; the language selector posts to the CT-owned save handler, which validates and persists the locale before redirecting.
-  - This is static source-path inspection, not an execution in a real browser or on a physical controller. Browser behavior, dynamic DOM updates and interaction with all existing COMMON scripts remain to be exercised.
-- The generator's 12 native tests and exact generated-resource reproducibility checks passed in localization run 50255265140. There are not yet independent native runtime API tests or automated browser integration tests.
-- PR [#30](https://github.com/igor365days/CT/pull/30) remains open and untouched. Its generator/catalog functionality is subsumed by #31; do not merge or close it without explicit approval.
+- Repository: `igor365days/CT`.
+- Main baseline: `12d2b48de9e5bb0f5a0dbc01ea1cea5c0e0f90dc`.
+- PR [#31](https://github.com/igor365days/CT/pull/31), branch `feat/localization-foundation`.
+- Fully validated source HEAD: `4304b41fb5cd1b14ab1eec250ddc74479d555337`.
+- PR #31 remains open, mergeable and unmerged. PR [#30](https://github.com/igor365days/CT/pull/30) remains open and untouched.
+
+### Exact-head CI
+
+All five workflows below completed successfully on `4304b41fb5cd1b14ab1eec250ddc74479d555337`:
+
+| Workflow | Run | Result |
+|---|---:|---|
+| CT localization validation | [50258066287](https://github.com/igor365days/CT/actions/runs/50258066287) | PASS |
+| CT localization baseline resource audit | [50258066125](https://github.com/igor365days/CT/actions/runs/50258066125) | PASS |
+| CT + ScalePrinter integration | [50258066148](https://github.com/igor365days/CT/actions/runs/50258066148) | PASS |
+| CT platform validation and delivery | [50258066310](https://github.com/igor365days/CT/actions/runs/50258066310) | PASS |
+| CT release dry-run | [50258066106](https://github.com/igor365days/CT/actions/runs/50258066106) | PASS |
+
+Validation details:
+- 13 catalog/generator native tests passed.
+- Production C++ runtime API functions were extracted verbatim from the firmware translation unit and compiled/executed with a host PROGMEM shim. The separate APPLICATION consumer translation unit linked and called the public API.
+- The generated browser localization resource was executed in Node's VM for `en`, `uk` and `ru`; all 151 browser messages, legacy exact lookup, substring compatibility, fallback, unknown keys and locale switching passed.
+- Static firmware wiring checks passed for localization resource route registration, script load order, selected-locale assignment, selector submission and NVS save handler.
+- Standalone CT compiled for ESP32-C3 and Classic ESP32. CT + ScalePrinter integration compiled for both targets.
+- Standalone delivery archive, manifest, checksums and verification report were generated and verified.
+- Release dry-run completed successfully. Stable release publication was skipped as expected; no stable release was created.
+
+### Catalog and API state
+
+The UTF-8 JSON catalog contains 151 messages:
+- 146 `ct.legacy.*` compatibility aliases;
+- three language-name keys;
+- two descriptive navigation keys.
+
+The generated resources intentionally have different roles:
+- C++ PROGMEM lookup table contains only five stable descriptive keys.
+- Browser JavaScript resource contains all 151 messages and the 146 legacy source aliases.
+- Legacy aliases are not duplicated in the C++ lookup table.
+- Runtime JSON parsing is not used.
+
+C++ API behavior verified:
+- `commonLocalizationHasLocale(nullptr)` returns false.
+- `commonLocalizationLocaleIndex(nullptr)` and unknown locales resolve to index 0 (English).
+- `commonLocalizationCurrentLocale()` returns a pointer to immutable catalog storage; it remains valid across locale changes.
+- `commonLocalizationLanguageAt()` returns nullptr for an out-of-range index.
+- A null translation key returns an empty string.
+- Unknown keys return the input key; unknown locales use English fallback.
+- Binary search was tested for every C++ catalog key and all three locales.
+- A separate APPLICATION translation unit linked and called all public API functions.
+- Source inspection shows no heap allocation or string copy in the lookup path. This is not a runtime heap measurement.
+
+Browser API behavior verified:
+- `commonTranslateKey`, `commonTranslateSource` and compatibility alias `commonTranslate` execute correctly against the generated resource.
+- Exact legacy lookup, substring replacement, unknown-key pass-through, locale fallback and changing `CT_UI_LANGUAGE` are covered.
+- Source checks confirm that `/common-localization.js` is registered and loaded before `/common-ui.js`; the selected locale is assigned before catalog execution; the language selector submits to the CT-owned save handler.
+- The existing COMMON DOM translation and MutationObserver hooks remain present.
+- A real browser session against a running physical controller was not available. DOM rendering, actual HTTP response behavior and selector interaction on hardware remain physical/browser smoke-test items.
+
+### Resource comparison
+
+Baseline and candidate use Arduino ESP32 core 3.3.12, `min_spiffs`, matching FQBNs and comparable build identities.
+
+| Target | Main Flash | Validated PR Flash | Delta | Main static RAM | PR static RAM |
+|---|---:|---:|---:|---:|---:|
+| ESP32-C3 | 1,217,981 B | 1,221,843 B | +3,862 B (+0.32%) | 40,368 B | 40,368 B |
+| Classic ESP32 | 1,132,068 B | 1,135,644 B | +3,576 B (+0.32%) | 49,952 B | 49,952 B |
+
+Before excluding legacy aliases from the C++ table, the Flash deltas were +27,608 B on ESP32-C3 and +26,012 B on Classic ESP32. The change reduced those increases by 23,746 B and 22,436 B respectively (approximately 86%). Static RAM did not change.
+
+These are build metrics only. Runtime Heap, minimum free Heap, largest free block, stack high-water and CPU have not been measured.
+
+### Remaining scope
+
+- The localization foundation is validated at source/CI level.
+- Most CT page text still relies on legacy browser source aliases or hardcoded text. Full CT UI migration to descriptive stable keys remains outstanding.
+- The legacy `commonTranslate(source)` compatibility API must remain until every current caller is migrated.
+- ScalePrinter's own catalog and UI have not been migrated. Integration compilation is not evidence of ScalePrinter localization.
+- Standalone CT remains free of APPLICATION catalogs and sources.
 - No PR merge, PR close or stable release operation has been performed.
+- Next implementation stage: migrate CT UI by page groups, beginning with common navigation, headings and language selector; then dashboard, network/Wi-Fi, diagnostics, device identity, security, maintenance/OTA and dynamic messages. Remove legacy aliases only after their final callers are migrated.

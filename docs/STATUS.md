@@ -193,37 +193,33 @@ The small variation between the page header and detailed memory panel reflects s
 - These CI results establish the recorded test and compilation outcomes for the PR head only. They do not establish physical operation or runtime resource margins for CT v1.1.0. Physical validation is recorded separately above based on user confirmation; no per-board measurements for v1.1.0 are available in this record.
 
 
-## Localization foundation — PR #31 in validation
+## Localization foundation — PR #31 validated; CT UI migration pending
 
-- PR [#31](https://github.com/igor365days/CT/pull/31), branch `feat/localization-foundation`; current HEAD `7b4fcedde0afcc517ce198a3bbc4910581e6c0e1`; open, mergeable and not merged.
+- PR [#31](https://github.com/igor365days/CT/pull/31), branch `feat/localization-foundation`, validated source HEAD `4304b41fb5cd1b14ab1eec250ddc74479d555337`; open, mergeable and not merged.
 - Main baseline: `12d2b48de9e5bb0f5a0dbc01ea1cea5c0e0f90dc`.
-- Exact-head successful CI:
-  - Localization validation [run 50255265140](https://github.com/igor365days/CT/actions/runs/50255265140).
-  - Baseline resource audit [run 50255265063](https://github.com/igor365days/CT/actions/runs/50255265063).
-  - CT + ScalePrinter integration [run 50255265030](https://github.com/igor365days/CT/actions/runs/50255265030), both target builds passed. This is composition/compile evidence, not evidence of ScalePrinter UI localization.
-  - CT platform validation and delivery [run 50255265050](https://github.com/igor365days/CT/actions/runs/50255265050).
-  - CT release dry-run [run 50255265099](https://github.com/igor365days/CT/actions/runs/50255265099), completed successfully: native tests, both standalone target builds, package generation and verification passed; stable publication was skipped as expected.
-- Catalog: 151 entries (146 `ct.legacy.*` aliases, three language labels and two descriptive navigation keys). Only the two navigation keys are wired into C++-rendered UI. Most CT UI still needs migration; ScalePrinter has not migrated.
-- Controlled build profile: Arduino ESP32 core 3.3.12, `min_spiffs`, identical FQBN and comparable build identity.
-  
+- PR #30 remains open and untouched.
+- All exact-head CI passed:
+  - Localization validation [50258066287](https://github.com/igor365days/CT/actions/runs/50258066287).
+  - Main baseline resource build [50258066125](https://github.com/igor365days/CT/actions/runs/50258066125).
+  - CT + ScalePrinter integration [50258066148](https://github.com/igor365days/CT/actions/runs/50258066148), both target builds passed.
+  - Standalone CT platform validation and delivery [50258066310](https://github.com/igor365days/CT/actions/runs/50258066310), ESP32-C3 and Classic ESP32 builds and delivery package verification passed.
+  - CT release dry-run [50258066106](https://github.com/igor365days/CT/actions/runs/50258066106) passed; stable publication was skipped as expected.
+- Runtime validation:
+  - 13 catalog/generator tests passed.
+  - Production C++ runtime functions were exercised from the firmware source; a separate APPLICATION translation unit linked and called the public API.
+  - Generated browser API passed Node VM tests for all 151 messages in `en`, `uk`, `ru`, including legacy exact/substring translation, fallback and locale switching.
+  - Firmware source wiring for script order, locale selection, selector submission and persistence passed static checks.
+  - Real browser/hardware DOM interaction remains untested.
+- Catalog split: 151 browser messages (146 legacy aliases + five stable keys); C++ PROGMEM lookup table now contains only the five stable keys. Legacy aliases remain browser-only.
+- Resource profile, Arduino ESP32 core 3.3.12, `min_spiffs`, matching FQBN/build identities:
+
   | Target | Main Flash | PR Flash | Delta | Main static RAM | PR static RAM |
   |---|---:|---:|---:|---:|---:|
-  | ESP32-C3 | 1,217,981 B | 1,245,589 B | +27,608 B (+2.27%) | 40,368 B | 40,368 B |
-  | Classic ESP32 | 1,132,068 B | 1,158,080 B | +26,012 B (+2.30%) | 49,952 B | 49,952 B |
+  | ESP32-C3 | 1,217,981 B | 1,221,843 B | +3,862 B (+0.32%) | 40,368 B | 40,368 B |
+  | Classic ESP32 | 1,132,068 B | 1,135,644 B | +3,576 B (+0.32%) | 49,952 B | 49,952 B |
 
-- The Flash increase is approximately 2.3%; compiler-reported static RAM is unchanged. These are build metrics only. Runtime Heap, minimum free Heap, largest block, stack high-water and CPU have not been measured for this change.
-- C++ runtime source review:
-  - Null locale is rejected by `commonLocalizationHasLocale`; null and unknown locales select English through locale index 0.
-  - Out-of-range language index returns nullptr.
-  - Null key returns an empty string; unknown key returns the original key.
-  - Binary search reads catalog pointers with `pgm_read_ptr`, and lookup does not copy strings or allocate heap.
-  - This is static inspection. Actual production C++ runtime functions still need dedicated native tests.
-- Browser source review:
-  - `/common-localization.js` is emitted before `/common-ui.js`; the selected locale is validated and assigned before the generated catalog code runs.
-  - The generated resource exposes `commonTranslateKey`, `commonTranslateSource` and backward-compatible `commonTranslate`.
-  - The CT language selector posts to the CT-owned handler, which validates and persists the locale.
-  - This is static source inspection only. Real browser execution, dynamic DOM updates and compatibility with existing COMMON UI scripts have not yet been tested.
-- The 12 generator/catalog native tests and generated-resource reproducibility checks passed. They do not test C++ runtime lookup.
-- PR #30 remains open and untouched. Do not merge or close it without explicit approval.
+- Filtering legacy aliases from the C++ table reduced the previous Flash increase by 23,746 B on ESP32-C3 and 22,436 B on Classic ESP32 (approximately 86%). Static RAM is unchanged.
+- Runtime Heap, minimum free Heap, largest free block, stack high-water and CPU were not measured. Build metrics must not be represented as runtime measurements.
+- CT UI migration remains incomplete; ScalePrinter UI migration remains a separate task. The compatibility `commonTranslate(source)` must remain until all current callers are migrated.
+- Next stage: migrate CT UI by page groups, starting with navigation, headings and language selector, then dashboard, network/Wi-Fi, diagnostics, device identity, security, maintenance/OTA and dynamic messages.
 - No PR merge, PR close or stable release operation has been performed.
-- Next validation work: add minimal native tests that execute the production C++ runtime implementation without duplicating it or adding firmware dependencies; then perform browser-level tests of locale loading, key lookup, legacy translation and selector persistence. Do not declare PR #31 ready for acceptance until these checks and a final review pass.
