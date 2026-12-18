@@ -240,3 +240,10 @@ The small variation between the page header and detailed memory panel reflects s
 - Exact source head before this documentation synchronization: `40f8d989afe599534cdd321df798c20d2e774cdb`.
 - PR #35 is not a release PR and must not be merged. Component PRs #31, #33 and #34 remain independently open.
 - CI results must be read from workflows attached to the latest PR #35 head; earlier foundation results do not verify the new catalog or status-page migration.
+
+
+### Validation follow-up
+
+- Combined PR #35 initial CI run exposed missing `import json` in the new `/status` regression check. Corrected in commit `c771646d734805b2b87ceca6df9a5f8600a5c0a3`.
+- The initial run's 13 existing catalog tests passed; the overall localization and native jobs failed at the new check due to the missing import. This is a test harness defect, not evidence of a firmware failure.
+- Awaiting exact-head rerun; no candidate build is yet accepted.
