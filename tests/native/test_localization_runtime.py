@@ -1,0 +1,506 @@
+#!/usr/bin/env python3
+"""Exercise production CT localization functions and generated browser API.
+
+C++ function bodies are extracted verbatim from the firmware translation unit
+and compiled against the committed generated catalog with host PROGMEM shims.
+No production code is copied or linked into firmware by this test.
+"""
+from __future__ import annotations
+
+import ast
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SKETCH = ROOT / "projects/ct_transition_v0_1"
+INO = SKETCH / "ct_transition_v0_1.ino"
+HEADER = SKETCH / "ct_localization_generated.h"
+PUBLIC_HEADER = SKETCH / "ct_localization.h"
+
+
+def run_cpp_runtime_test() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    start_marker = "const char* commonLocalizationCurrentLocale()"
+    end_marker = "// Current operating mode"
+    start = ino.find(start_marker)
+    end = ino.find(end_marker, start + len(start_marker))
+    if start < 0 or end < 0:
+        raise SystemExit("Could not locate production localization runtime function block")
+    production_functions = ino[start:end]
+
+    if not PUBLIC_HEADER.is_file():
+        raise SystemExit("Public localization API header is missing")
+
+    harness = r"""
+#define PROGMEM
+#define pgm_read_ptr(address) (*(address))
+#include <cassert>
+#include <cstddef>
+#include <cstring>
+#include <string>
+#include "ct_localization.h"
+#include "ct_localization_generated.h"
+
+using String = std::string;
+String uiLanguage = "en";
+
+__PRODUCTION_LOCALIZATION_FUNCTIONS__
+
+extern bool applicationApiProbe();
+
+int main() {
+    assert(commonLocalizationCurrentLocale() != nullptr);
+    const char* initialLocale = commonLocalizationCurrentLocale();
+    assert(std::strcmp(initialLocale, "en") == 0);
+    assert(initialLocale == commonLocalizationLanguageAt(0));
+
+    assert(commonLocalizationHasLocale("en"));
+    assert(commonLocalizationHasLocale("uk"));
+    assert(commonLocalizationHasLocale("ru"));
+    assert(!commonLocalizationHasLocale("de"));
+    assert(!commonLocalizationHasLocale(nullptr));
+
+    assert(commonLocalizationLocaleIndex("en") == 0);
+    assert(commonLocalizationLocaleIndex("uk") == 1);
+    assert(commonLocalizationLocaleIndex("ru") == 2);
+    assert(commonLocalizationLocaleIndex("de") == 0);
+    assert(commonLocalizationLocaleIndex(nullptr) == 0);
+
+    assert(std::strcmp(commonLocalizationLanguageAt(0), "en") == 0);
+    assert(std::strcmp(commonLocalizationLanguageAt(1), "uk") == 0);
+    assert(std::strcmp(commonLocalizationLanguageAt(2), "ru") == 0);
+    assert(commonLocalizationLanguageAt(CT_LOCALIZATION_LANGUAGE_COUNT) == nullptr);
+
+    // Exercise binary search against every generated key in every locale.
+    for (size_t i = 0; i < CT_LOCALIZATION_COUNT; ++i) {
+        const CtLocalizationRecord* record = &CT_LOCALIZATION_RECORDS[i];
+        const char* key = reinterpret_cast<const char*>(pgm_read_ptr(&record->key));
+        assert(key != nullptr);
+        for (size_t language = 0; language < CT_LOCALIZATION_LANGUAGE_COUNT; ++language) {
+            const char* locale = commonLocalizationLanguageAt(language);
+            const char* expected = reinterpret_cast<const char*>(
+                pgm_read_ptr(&record->values[language]));
+            const char* actual = commonLocalizationTranslate(key, locale);
+            assert(actual != nullptr);
+            assert(std::strcmp(actual, expected) == 0);
+        }
+    }
+
+    assert(std::strcmp(commonLocalizationTranslate(nullptr, "uk"), "") == 0);
+    assert(std::strcmp(commonLocalizationTranslate("ct.missing.key", "uk"),
+                       "ct.missing.key") == 0);
+    assert(std::strcmp(commonLocalizationTranslate("ct.navigation.language", "de"),
+                       "Language") == 0);
+    assert(std::strcmp(commonLocalizationTranslate("ct.navigation.language", nullptr),
+                       "Language") == 0);
+
+    uiLanguage = "uk";
+    assert(std::strcmp(commonLocalizationCurrentLocale(), "uk") == 0);
+    assert(std::strcmp(initialLocale, "en") == 0);
+    assert(std::strcmp(commonLocalizationTranslate("ct.navigation.language"), "Мова") == 0);
+
+    // Separate translation unit models an APPLICATION consumer of the public API.
+    assert(applicationApiProbe());
+    return 0;
+}
+"""
+    consumer = r"""
+#include <cstring>
+#include "ct_localization.h"
+
+bool applicationApiProbe() {
+    return commonLocalizationHasLocale("uk") &&
+           commonLocalizationLocaleIndex("uk") == 1 &&
+           std::strcmp(commonLocalizationCurrentLocale(), "uk") == 0 &&
+           std::strcmp(commonLocalizationLanguageAt(1), "uk") == 0 &&
+           std::strcmp(commonLocalizationTranslate("ct.navigation.language"), "Мова") == 0 &&
+           std::strcmp(commonLocalizationTranslate("ct.navigation.language", "uk"), "Мова") == 0;
+}
+"""
+
+    with tempfile.TemporaryDirectory(prefix="ct-localization-runtime-") as temp:
+        temp_path = Path(temp)
+        (temp_path / "pgmspace.h").write_text(
+            "#pragma once\n#ifndef PROGMEM\n#define PROGMEM\n#endif\n#ifndef pgm_read_ptr\n#define pgm_read_ptr(address) (*(address))\n#endif\n",
+            encoding="utf-8",
+        )
+        (temp_path / "runtime_test.cpp").write_text(
+            harness.replace("__PRODUCTION_LOCALIZATION_FUNCTIONS__", production_functions),
+            encoding="utf-8",
+        )
+        (temp_path / "application_consumer.cpp").write_text(consumer, encoding="utf-8")
+        binary = temp_path / "runtime_test"
+        subprocess.run(
+            [
+                "g++", "-std=c++11", "-Wall", "-Wextra", "-Werror",
+                f"-I{temp_path}", f"-I{SKETCH}", str(temp_path / "runtime_test.cpp"),
+                str(temp_path / "application_consumer.cpp"), "-o", str(binary),
+            ],
+            check=True,
+        )
+        subprocess.run([str(binary)], check=True)
+
+
+def run_generated_browser_api_test() -> None:
+    header = HEADER.read_text(encoding="utf-8")
+    match = re.search(
+        r"static const char CT_LOCALIZATION_JS\[\] PROGMEM = ("
+        r'"(?:\\.|[^"\\])*");',
+        header,
+    )
+    if not match:
+        raise SystemExit("Embedded generated browser localization script not found")
+    script = ast.literal_eval(match.group(1))
+
+    if shutil.which("node") is None:
+        raise SystemExit("Node.js is required for generated browser API tests")
+
+    node_test = r"""
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const source = process.argv[1];
+
+for (const locale of ['en', 'uk', 'ru']) {
+  const sandbox = { window: { CT_UI_LANGUAGE: locale } };
+  vm.runInNewContext(source, sandbox);
+  const w = sandbox.window;
+  assert.deepEqual(Array.from(w.CT_LOCALIZATION.locales), ['en', 'uk', 'ru']);
+  assert.equal(typeof w.commonTranslateKey, 'function');
+  assert.equal(typeof w.commonTranslateSource, 'function');
+  assert.equal(w.commonTranslate, w.commonTranslateSource);
+
+  for (const [key, entry] of Object.entries(w.CT_LOCALIZATION.messages)) {
+    const expected = entry[locale] || entry.en;
+    assert.equal(w.commonTranslateKey(key), expected, 'key lookup: ' + key + '/' + locale);
+    if (entry.source) {
+      assert.equal(
+        w.commonTranslateSource(entry.source),
+        expected,
+        'legacy source lookup: ' + key + '/' + locale
+      );
+    }
+  }
+
+  assert.equal(w.commonTranslateKey('ct.unknown.key'), 'ct.unknown.key');
+  assert.equal(w.commonTranslateSource('untranslated text'), 'untranslated text');
+  assert.equal(w.commonTranslateSource(null), null);
+  w.CT_UI_LANGUAGE = locale === 'uk' ? 'ru' : 'uk';
+  const switched = w.CT_UI_LANGUAGE;
+  assert.equal(
+    w.commonTranslateKey('ct.navigation.language'),
+    switched === 'ru' ? 'Язык' : 'Мова'
+  );
+}
+
+const w = {};
+vm.runInNewContext(source, { window: w });
+w.CT_UI_LANGUAGE = 'uk';
+const longAlias = Object.values(w.CT_LOCALIZATION.messages)
+  .filter(entry => entry.source)
+  .sort((left, right) => right.source.length - left.source.length)[0];
+assert.ok(longAlias, 'expected compatibility alias exists');
+assert.equal(
+  w.commonTranslateSource('prefix ' + longAlias.source + ' suffix'),
+  'prefix ' + longAlias.uk + ' suffix'
+);
+"""
+    subprocess.run(["node", "-e", node_test, script], check=True)
+
+
+def check_dashboard_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    start = ino.find("void handleRoot()")
+    end = ino.find("// COMMON — STATUS AND DIAGNOSTICS", start)
+    if start < 0 or end < 0:
+        raise SystemExit("Could not locate CT dashboard handler")
+    dashboard = ino[start:end]
+    required = [
+        "ct.dashboard.intro",
+        "ct.dashboard.network.title", "ct.dashboard.network.description",
+        "ct.dashboard.identity.title", "ct.dashboard.identity.description",
+        "ct.dashboard.security.title", "ct.dashboard.security.description",
+        "ct.dashboard.status.title", "ct.dashboard.status.description",
+        "ct.dashboard.updates.title", "ct.dashboard.updates.description",
+        "ct.dashboard.maintenance.title", "ct.dashboard.maintenance.description",
+    ]
+    if any(key not in dashboard for key in required):
+        raise SystemExit("Dashboard must use stable localization keys for all visible card text")
+
+    header_start = ino.rfind("void htmlHeaderStream(HtmlStreamWriter& html, const char* titleKey)")
+    header_end = ino.find("void htmlFooterStream(HtmlStreamWriter& html)", header_start)
+    header = ino[header_start:header_end]
+    for key in [
+        "ct.navigation.device_settings", "ct.navigation.language",
+        "ct.localization.language.english", "ct.localization.language.ukrainian",
+        "ct.localization.language.russian",
+    ]:
+        if key not in header:
+            raise SystemExit("Shared navigation or locale selector missing stable key: " + key)
+    if 'html += "Українська"' in header or 'html += "Русский"' in header:
+        raise SystemExit("Language selector labels must use translated catalog values")
+
+
+def check_page_titles_use_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    keys = re.findall(r'htmlHeaderStream\((?:html|errorHtml),\s*"(ct\.page\.title\.[a-z_]+)"\)', ino)
+    if len(keys) != 39:
+        raise SystemExit(f"Expected 39 stable CT page title references, found {len(keys)}")
+    if "commonLocalizationTranslate(titleKey, uiLanguage.c_str())" not in ino:
+        raise SystemExit("Shared HTML header must translate page-title keys using the active locale")
+
+def check_firmware_browser_wiring() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    footer_start = ino.find("void htmlFooterStream")
+    footer_end = ino.find("void handleCommonLocalizationScript", footer_start)
+    if footer_start < 0 or footer_end < 0:
+        raise SystemExit("Shared HTML footer or localization script handler is missing")
+    footer = ino[footer_start:footer_end]
+    localization_tag = footer.find("/common-localization.js?lang=")
+    ui_tag = footer.find("/common-ui.js?lang=")
+    if localization_tag < 0 or ui_tag < 0 or localization_tag > ui_tag:
+        raise SystemExit("Localization script must load before COMMON UI behavior script")
+
+    handler_start = ino.find("void handleCommonLocalizationScript")
+    handler_end = ino.find("void handleCommonUiScript", handler_start)
+    handler = ino[handler_start:handler_end]
+    language_assignment = handler.find("window.CT_UI_LANGUAGE='")
+    catalog_output = handler.find("CT_LOCALIZATION_JS + offset")
+    if language_assignment < 0 or catalog_output < 0 or language_assignment > catalog_output:
+        raise SystemExit("Selected locale must be assigned before generated catalog execution")
+
+    language_start = ino.find("void handleLanguageSave")
+    language_end = ino.find("// COMMON — MAIN PAGE", language_start)
+    language_handler = ino[language_start:language_end]
+    required = [
+        "commonLocalizationHasLocale(requested.c_str())",
+        "saveUiLanguage()",
+        'server.sendHeader("Location", target, true)',
+        'server.send(303, "text/plain; charset=UTF-8"',
+    ]
+    if any(token not in language_handler for token in required):
+        raise SystemExit("Language selector validation, persistence or redirect wiring changed")
+
+    if "data-submit-on-change" not in ino or "select.form.submit()" not in ino:
+        raise SystemExit("Language selector change must submit the CT-owned locale form")
+    route = ino.find('"/common-localization.js"')
+    route_handler = ino.find("handleCommonLocalizationScript", route)
+    if route < 0 or route_handler < 0:
+        raise SystemExit("Generated localization resource route is not registered")
+    common_ui_start = ino.find("static const char COMMON_UI_JS[] PROGMEM")
+    common_ui_end = ino.find(")COMMONUI", common_ui_start)
+    common_ui = ino[common_ui_start:common_ui_end]
+    if "new MutationObserver" not in common_ui or "translate();" not in common_ui:
+        raise SystemExit("Existing COMMON dynamic DOM translation hook is missing")
+
+
+
+def check_network_overview_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    required = [
+        "ct.network.title",
+        "ct.network.profiles",
+        "ct.network.current_settings",
+        "ct.network.no_active_connection",
+        "ct.network.select_profile_connect",
+        "ct.network.connect_new_network",
+        "ct.wifi.profiles.heading",
+        "ct.wifi.profiles.intro",
+        "ct.wifi.profiles.empty",
+        "ct.wifi.profiles.active",
+    ]
+    missing = [key for key in required if key not in ino]
+    if missing:
+        raise SystemExit("Network overview/profile list missing stable keys: " + ", ".join(missing))
+    if "htmlWriteLocalized(HtmlStreamWriter& html, const char* key)" not in ino:
+        raise SystemExit("Escaped HTML localization helper is missing")
+
+
+def check_wifi_setup_and_profile_forms_use_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    required = [
+        "ct.wifi.setup.access_point_notice",
+        "ct.wifi.setup.available_networks",
+        "ct.wifi.setup.refresh",
+        "ct.wifi.setup.choose_network",
+        "ct.wifi.setup.select_placeholder",
+        "ct.wifi.setup.hidden_network",
+        "ct.wifi.setup.scan_not_updated",
+        "ct.wifi.setup.selected_security",
+        "ct.wifi.setup.password",
+        "ct.wifi.setup.show_password",
+        "ct.wifi.setup.manual_ssid",
+        "ct.wifi.setup.manual_ssid_hint",
+        "ct.wifi.setup.ip_acquisition",
+        "ct.network.dhcp",
+        "ct.network.static_ip_mode",
+        "ct.network.static_ip",
+        "ct.network.subnet_mask",
+        "ct.network.gateway",
+        "ct.network.dns",
+        "ct.wifi.setup.port_forward",
+        "ct.wifi.setup.external_ip",
+        "ct.wifi.setup.external_port",
+        "ct.wifi.setup.external_ip_hint",
+        "ct.wifi.setup.external_port_hint",
+        "ct.wifi.setup.port_forward_warning",
+        "ct.wifi.setup.save_connect",
+        "ct.wifi.setup.service_password_required",
+        "ct.wifi.setup.service_password_required_desc",
+        "ct.wifi.profile.service_password",
+        "ct.wifi.setup.confirm",
+        "ct.wifi.setup.cancel",
+        "ct.wifi.setup.current_state",
+        "ct.wifi.setup.connected",
+        "ct.network.ip_address",
+        "ct.wifi.setup.mask",
+        "ct.wifi.setup.gateway",
+        "ct.wifi.setup.dns",
+        "ct.wifi.setup.rssi",
+        "ct.wifi.setup.not_connected",
+        "ct.wifi.profile.ssid",
+        "ct.wifi.profile.new_password_hint",
+        "ct.wifi.profile.ip_acquisition",
+        "ct.wifi.profile.subnet_mask",
+        "ct.wifi.profile.save",
+        "ct.wifi.profile.cancel",
+        "ct.wifi.profile_select.heading",
+        "ct.wifi.profile_select.none",
+        "ct.wifi.profile_select.saved_profile",
+        "ct.wifi.profile_select.connect",
+        "ct.wifi.profile_connect.heading",
+        "ct.wifi.profile_connect.selected",
+        "ct.wifi.profile_connect.apply_restart",
+        "ct.wifi.profile_connect.after_restart",
+    ]
+    missing = [key for key in required if key not in ino]
+    if missing:
+        raise SystemExit("Wi-Fi setup/profile forms missing stable localization keys: " + ", ".join(missing))
+    if "htmlWriteLocalized(HtmlStreamWriter& html, const char* key)" not in ino:
+        raise SystemExit("Escaped HTML localization writer helper is missing")
+
+
+def check_network_status_and_profile_list_use_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    required = [
+        "ct.network.mode",
+        "ct.network.access_point",
+        "ct.network.access_point_ssid",
+        "ct.network.additional_wifi_connected",
+        "ct.network.saved_wifi_disconnected",
+        "ct.network.connection_profile",
+        "ct.network.ip_mode",
+        "ct.network.signal_strength",
+        "ct.wifi.profiles.edit",
+        "ct.wifi.profiles.delete",
+        "ct.wifi.profiles.back",
+        "ct.wifi.profiles.storage_unavailable",
+    ]
+    missing = [key for key in required if key not in ino]
+    if missing:
+        raise SystemExit("Network status/profile list missing stable localization keys: " + ", ".join(missing))
+
+
+def check_network_save_outcomes_use_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    catalog = (ROOT / "localization/ct.json").read_text(encoding="utf-8")
+    required = [
+        "ct.network.save.wifi_profile_error",
+        "ct.network.save.wifi_profile_connection_not_persisted",
+        "ct.network.save.wifi_profile_retry",
+        "ct.network.save.wifi_settings_error",
+        "ct.network.save.profile_restored_restart_cancelled",
+        "ct.network.status.wifi_connected",
+        "ct.network.status.subnet_mask",
+        "ct.network.save.new_configuration_saved_restart_3s",
+        "ct.network.save.after_restart_connect_to_network",
+        "ct.network.save.old_setup_address_unavailable",
+        "ct.network.status.wifi_not_connected",
+        "ct.network.save.new_configuration_not_saved_old_preserved",
+        "ct.network.save.profile_not_saved_retry",
+        "ct.network.save.network_not_applied_restart_cancelled",
+        "ct.network.save.network_settings_error",
+        "ct.network.save.previous_settings_restored",
+        "ct.network.save.settings_saved",
+        "ct.network.save.restarting_to_connect_new_network",
+        "ct.network.save.connection_details_after_connect",
+    ]
+    missing_source = [key for key in required if f'commonLocalizationTranslate("{key}"' not in ino]
+    missing_catalog = [key for key in required if f'"{key}"' not in catalog]
+    if missing_source or missing_catalog:
+        raise SystemExit(
+            "Network save localization incomplete; source="
+            + ", ".join(missing_source)
+            + "; catalog="
+            + ", ".join(missing_catalog)
+        )
+    for key in required:
+        match = re.search(r'"' + re.escape(key) + r'"\s*:\s*\{([^}]+)\}', catalog)
+        if not match:
+            raise SystemExit("Missing network result catalog entry: " + key)
+        for locale in ['"en":', '"uk":', '"ru":']:
+            if locale not in match.group(1):
+                raise SystemExit("Missing locale " + locale + " for " + key)
+
+
+
+def check_status_page_uses_stable_localization_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    catalog = json.loads((ROOT / "localization/ct.json").read_text(encoding="utf-8"))
+    required = [
+        "ct.status.title", "ct.status.platform", "ct.status.common_lifecycle",
+        "ct.status.application_lifecycle", "ct.status.application_state_age",
+        "ct.status.application_last_error", "ct.status.ct_version", "ct.status.mode",
+        "ct.status.common_configuration", "ct.status.completed", "ct.status.not_completed",
+        "ct.status.device_id", "ct.status.serial_number", "ct.status.not_set", "ct.status.name",
+        "ct.status.controller_type", "ct.status.microcontroller_model", "ct.status.chip_revision",
+        "ct.status.flash_size", "ct.status.uptime", "ct.status.days_short", "ct.status.hours_short",
+        "ct.status.minutes_short", "ct.status.free_ram", "ct.status.ct_build_identity",
+        "ct.status.build_type", "ct.status.source_branch", "ct.status.commit", "ct.status.ci_build",
+        "ct.status.application_build_identity", "ct.status.application_not_selected",
+        "ct.status.version", "ct.status.git_commit", "ct.status.git_branch", "ct.status.pull_request",
+        "ct.status.build_type_app", "ct.status.memory_snapshot", "ct.status.total_heap",
+        "ct.status.used_heap", "ct.status.free_now", "ct.status.minimum_free_since_boot",
+        "ct.status.largest_contiguous_block", "ct.status.heap_fragmentation_estimate",
+        "ct.status.loop_stack_minimum", "ct.status.application_stack_minimum",
+        "ct.status.task_not_created", "ct.status.queue_overflows", "ct.status.heap_fragmentation_note",
+        "ct.status.flash_ota", "ct.status.current_firmware_size", "ct.status.ota_available",
+        "ct.status.physical_flash", "ct.status.flash_ota_note", "ct.status.network", "ct.status.state",
+        "ct.status.connected", "ct.status.not_connected_wifi", "ct.status.ap_ip", "ct.status.rssi",
+        "ct.status.open_network_settings",
+    ]
+    missing_source = [key for key in required if key not in ino]
+    missing_catalog = [key for key in required if key not in catalog["messages"]]
+    if missing_source or missing_catalog:
+        raise SystemExit(
+            "Status page localization incomplete; source="
+            + ", ".join(missing_source)
+            + "; catalog="
+            + ", ".join(missing_catalog)
+        )
+    for key in required:
+        translations = catalog["messages"][key]
+        if not all(isinstance(translations.get(locale), str) and translations[locale] for locale in ("en", "uk", "ru")):
+            raise SystemExit("Missing en/uk/ru status translation: " + key)
+    if "ESP.getFreeHeap()" not in ino or "uxTaskGetStackHighWaterMark" not in ino:
+        raise SystemExit("Status page runtime memory diagnostics were unexpectedly removed")
+
+def main() -> None:
+    run_cpp_runtime_test()
+    run_generated_browser_api_test()
+    check_dashboard_stable_keys()
+    check_page_titles_use_stable_keys()
+    check_network_overview_stable_keys()
+    check_wifi_setup_and_profile_forms_use_stable_keys()
+    check_network_status_and_profile_list_use_stable_keys()
+    check_network_save_outcomes_use_stable_keys()
+    check_status_page_uses_stable_localization_keys()
+    check_firmware_browser_wiring()
+    print("CT localization runtime and browser API tests passed.")
+
+
+if __name__ == "__main__":
+    main()
