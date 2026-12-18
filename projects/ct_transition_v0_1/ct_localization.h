@@ -12,5 +12,3 @@ const char* commonLocalizationLanguageAt(size_t index);
 const char* commonLocalizationTranslate(const char* key, const char* locale);
 const char* commonLocalizationTranslate(const char* key);
 
-const char* commonLocalizationTranslateSource(const char* source, const char* locale);
-const char* commonLocalizationTranslateSource(const char* source);
