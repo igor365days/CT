@@ -229,7 +229,7 @@ def check_dashboard_stable_keys() -> None:
     if any(key not in dashboard for key in required):
         raise SystemExit("Dashboard must use stable localization keys for all visible card text")
 
-    header_start = ino.find("void htmlHeaderStream(HtmlStreamWriter& html, const String& title)")
+    header_start = ino.rfind("void htmlHeaderStream(HtmlStreamWriter& html, const String& title)")
     header_end = ino.find("void htmlFooterStream(HtmlStreamWriter& html)", header_start)
     header = ino[header_start:header_end]
     for key in [
