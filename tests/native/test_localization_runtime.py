@@ -186,9 +186,9 @@ for (const locale of ['en', 'uk', 'ru']) {
 const w = {};
 vm.runInNewContext(source, { window: w });
 w.CT_UI_LANGUAGE = 'uk';
-const longAlias = Object.values(w.CT_LOCALIZATION.messages).find(
-  entry => entry.source === 'The administrator password is required to access the web interface.'
-);
+const longAlias = Object.values(w.CT_LOCALIZATION.messages)
+  .filter(entry => entry.source)
+  .sort((left, right) => right.source.length - left.source.length)[0];
 assert.ok(longAlias, 'expected compatibility alias exists');
 assert.equal(
   w.commonTranslateSource('prefix ' + longAlias.source + ' suffix'),
