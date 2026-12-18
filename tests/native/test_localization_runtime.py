@@ -437,7 +437,7 @@ def check_network_save_outcomes_use_stable_keys() -> None:
             + ", ".join(missing_catalog)
         )
     for key in required:
-        match = re.search(r'"' + re.escape(key) + r'"\\s*:\\s*\\{([^}]+)\\}', catalog)
+        match = re.search(r'"' + re.escape(key) + r'"\s*:\s*\{([^}]+)\}', catalog)
         if not match:
             raise SystemExit("Missing network result catalog entry: " + key)
         for locale in ['"en":', '"uk":', '"ru":']:
