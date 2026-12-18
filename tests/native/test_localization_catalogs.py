@@ -52,6 +52,23 @@ class LocalizationCatalogTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("duplicate localization key", result.stderr)
 
+    def test_catalog_namespaces_must_be_unique(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            second = Path(tmp) / "second.json"
+            second.write_text(json.dumps({
+                "schema_version": 1,
+                "namespace": "ct",
+                "locales": ["en"],
+                "messages": {"ct.additional.message": {"en": "Additional"}}
+            }), encoding="utf-8")
+            result = subprocess.run(
+                ["python3", str(TOOL), "--catalog", str(CATALOG),
+                 "--catalog", str(second), "--locales", "en", "--check-only"],
+                text=True, capture_output=True
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("duplicate localization namespace", result.stderr)
+
     def test_generator_falls_back_to_english(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
         del data["messages"]["ct.localization.language.english"]["ru"]
