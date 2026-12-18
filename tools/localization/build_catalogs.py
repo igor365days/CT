@@ -70,7 +70,11 @@ def c_string(value: str) -> str:
 def generate(catalogs, requested):
     selected = ["en"] + [x for x in requested if x != "en"]
     records = {}
+    namespaces = set()
     for path, (namespace, locales, messages) in catalogs.items():
+        if namespace in namespaces:
+            raise ValueError(f"duplicate localization namespace across catalogs: {namespace}")
+        namespaces.add(namespace)
         for key, entry in messages.items():
             if key in records:
                 raise ValueError(f"duplicate localization key across catalogs: {key}")
