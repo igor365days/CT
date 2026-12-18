@@ -441,37 +441,6 @@ def check_wifi_feedback_keys() -> None:
 
 
 
-def check_wifi_feedback_keys() -> None:
-    ino = INO.read_text(encoding="utf-8")
-    catalog = __import__("json").loads((ROOT / "localization/ct.json").read_text(encoding="utf-8"))
-    required = [
-        "ct.wifi.feedback.config_persistence_failed",
-        "ct.wifi.feedback.config_save_failed",
-        "ct.wifi.feedback.connection_failed",
-        "ct.wifi.feedback.connection_interrupted",
-        "ct.wifi.feedback.profile_commit_failed",
-        "ct.wifi.feedback.profile_duplicate",
-        "ct.wifi.feedback.profile_index_invalid",
-        "ct.wifi.feedback.profile_order_save_failed",
-        "ct.wifi.feedback.profile_persistence_failed",
-        "ct.wifi.feedback.profile_save_failed",
-        "ct.wifi.feedback.profile_ssid_required",
-        "ct.wifi.feedback.retry_profile_save",
-        "ct.wifi.feedback.save_success",
-        "ct.wifi.feedback.scan_in_progress",
-        "ct.wifi.feedback.selected_config_save_failed",
-        "ct.wifi.feedback.ssid_required",
-        "ct.wifi.feedback.storage_unavailable",
-    ]
-    for key in required:
-        if key not in catalog["messages"] or key not in ino:
-            raise SystemExit("Wi-Fi feedback key is missing from catalog or firmware: " + key)
-        entry = catalog["messages"][key]
-        if any(not isinstance(entry.get(locale), str) or not entry[locale].strip()
-               for locale in ("en", "uk", "ru")):
-            raise SystemExit("Wi-Fi feedback translation missing locale: " + key)
-
-
 def check_generated_browser_catalog_is_current() -> None:
     script = (SKETCH / "ct_localization_generated.js").read_text(encoding="utf-8")
     header = HEADER.read_text(encoding="utf-8")
@@ -483,6 +452,9 @@ def check_generated_browser_catalog_is_current() -> None:
         raise SystemExit("Embedded browser localization catalog is missing")
     if ast.literal_eval(match.group(1)) != script:
         raise SystemExit("Embedded browser catalog differs from the generated JavaScript resource")
+    generated_js = (SKETCH / "ct_localization_generated.js").read_text(encoding="utf-8")
+    if "window.CTLocalize=window.commonTranslateKey;" not in generated_js:
+        raise SystemExit("Browser stable-key API alias is not exposed to COMMON UI handlers")
 
 
 def main() -> None:
@@ -494,6 +466,7 @@ def main() -> None:
     check_wifi_setup_and_profile_forms_use_stable_keys()
     check_network_status_and_profile_list_use_stable_keys()
     check_wifi_feedback_keys()
+    check_generated_browser_catalog_is_current()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
 
