@@ -50,218 +50,14 @@
 #include "ct_app_web_action_contract.h"
 #include "ct_app_file_upload_contract.h"
 #include "ct_app_web_routes.h"
+#include "ct_localization.h"
 // Large, immutable UI translation engine is stored in flash and streamed to clients.
 // Shared interface stylesheet stored in flash.
 static const char COMMON_UI_CSS[] PROGMEM = R"COMMONCSS(body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:0 12px 12px;}.container{max-width:700px;margin:0 auto;background:white;padding:14px;border-radius:8px;}h1{margin-top:0;margin-bottom:12px;font-size:1.35em;}.topbar{position:sticky;top:0;z-index:1000;display:flex;flex-direction:column;gap:7px;margin:0 -14px 12px -14px;padding:8px 14px;background:white;border-radius:8px 8px 0 0;box-sizing:border-box;}.header-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;font-size:.95em;line-height:1.3;color:#172033;font-weight:600;}.header-title .app-info{font-weight:normal;color:#5b6472;}.common-heap{font:11px Arial,sans-serif;color:#64748b;line-height:1.2;}.header-controls{display:flex;align-items:center;gap:6px;width:100%;min-width:0;}nav{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;margin:0;}nav a{display:block;flex:0 1 auto;text-align:center;text-decoration:none;font-weight:500;font-size:.88em;line-height:1.2;padding:6px 9px;border:1px solid #d7dde5;border-radius:6px;background:#f8fafc;color:#263244;margin:0;white-space:nowrap;}nav a.active{background:#e8edf5;border-color:#cbd5e1;color:#172033;}.dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;}.dashcard{display:block;min-height:58px;padding:10px;border:1px solid #d8dee8;border-radius:7px;text-decoration:none;color:#172033;background:#fff;box-sizing:border-box;}.dashcard strong{display:block;margin-bottom:4px;font-size:.95em;}.dashcard span{display:block;color:#5b6472;font-size:.86em;line-height:1.3;}.home-info{padding:7px 9px;font-size:13px;line-height:1.25;}.home-info-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px;}.home-info-col{min-width:0;}.home-info-col .status-good{font-size:inherit;}.language-form{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin:0 0 0 auto;flex:0 0 auto;}.language-form label{display:block;margin:0;white-space:nowrap;font-size:.82em;color:#5b6472;}.language-form select{width:auto;max-width:120px;min-width:0;margin:0;padding:5px 6px;font-size:.85em;}@media(max-width:560px){body{padding:0 8px 8px}.container{padding:10px}.dashboard{grid-template-columns:1fr}.home-info-grid{grid-template-columns:1fr;gap:4px}.topbar{margin:0 -10px 10px -10px;padding:7px 10px}.header-controls{flex-wrap:wrap}.language-form{margin-left:auto}.language-form label{display:none}nav{gap:5px}nav a{padding:6px 7px;font-size:.82em;white-space:normal}.header-title{font-size:.9em}}label{display:block;margin-top:12px;}input,select{width:100%;box-sizing:border-box;padding:7px;margin-top:5px;}button{padding:8px 14px;margin-top:12px;}.info{background:#eee;padding:9px;margin:7px 0;border-radius:5px;}.button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:7px 11px;border:1px solid #d7dde5;border-radius:6px;background:#f8fafc;color:#263244;text-decoration:none;font:inherit;font-size:.88em;font-weight:500;line-height:1.25;text-align:center;cursor:pointer;min-height:34px;}.button:hover{background:#e8edf5;border-color:#cbd5e1;}button{box-sizing:border-box;padding:7px 11px;margin-top:8px;border:1px solid #d7dde5;border-radius:6px;background:#f8fafc;color:#263244;font:inherit;font-size:.88em;font-weight:500;line-height:1.25;min-height:34px;cursor:pointer;}button:hover:not(:disabled){background:#e8edf5;border-color:#cbd5e1;}button:disabled{opacity:.55;cursor:default;}.profile-card{background:#f8fafc;border:1px solid #d8dee8;border-radius:7px;padding:10px;margin:9px 0;}.profile-title{font-size:1.02em;font-weight:600;line-height:1.3;color:#172033;margin-bottom:4px;}.profile-meta{font-size:.86em;line-height:1.4;color:#5b6472;margin:2px 0;}.profile-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;align-items:center;}.form-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;}.form-actions button{margin-top:0;}.form-actions .button{min-width:82px;}.network-page-title{font-size:1.16em;line-height:1.25;margin-bottom:8px;font-weight:600;}.maintenance-page>.network-page-title{margin:2px 0 12px;}.maintenance-section{margin:0 0 12px;padding:10px;background:#f8fafc;border:1px solid #d8dee8;border-radius:7px;}.maintenance-section h2{font-size:1.02em;line-height:1.3;margin:0 0 7px;color:#172033;}.maintenance-section p{font-size:.9em;line-height:1.4;color:#475569;margin:0 0 8px;}.maintenance-section button{margin-top:2px;}.status-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;}.status-info-grid>div{min-width:0;font-size:13px;line-height:1.3;overflow-wrap:anywhere;}.status-info-grid b{color:#263244;}@media(max-width:560px){.status-info-grid{grid-template-columns:1fr;gap:4px;}}.page-intro{font-size:.84em;color:#5b6472;margin:0 0 8px;}.profile-title{font-size:.96em;font-weight:600;line-height:1.25;color:#172033;margin-bottom:3px;}form label{font-size:.86em;color:#263244;margin-top:8px;}form input,form select{font-size:.88em;border:1px solid #cbd5e1;border-radius:5px;background:#fff;}form input:focus,form select:focus{outline:2px solid #dbeafe;border-color:#94a3b8;}.network-info{padding:7px 9px;font-size:13px;line-height:1.25;margin:7px 0;}.network-info h2{font-size:1em;line-height:1.25;margin:0 0 5px;font-weight:600;}.network-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 18px;}.network-info small{font-size:inherit;color:#5b6472;}.network-info p{margin:5px 0 0;}.network-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;}.network-form-grid .field{min-width:0;}.show-password,.inline-checkbox{display:flex;align-items:center;justify-content:flex-start;gap:6px;font-size:.86em;margin-top:5px!important;line-height:1.25;}.show-password input,.inline-checkbox input{flex:0 0 auto;width:auto;margin:0;padding:0;}.profile-actions .button,.profile-actions button{min-height:34px;margin:0;vertical-align:middle;}.profile-actions form{display:flex;align-items:center;margin:0;}.network-subheading{font-size:1.05em;line-height:1.25;margin:14px 0 5px;font-weight:600;color:#172033;}.network-form-grid .field label{margin-top:6px;}.network-form-grid .field input,.network-form-grid .field select{margin-top:3px;}.network-form-grid label{display:block;margin-top:8px;}.network-form-grid input,.network-form-grid select{width:100%;}@media(max-width:560px){.network-form-grid{grid-template-columns:1fr;gap:0;}}@media(max-width:560px){.network-info-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;}}.network-profile-link{margin:7px 0;}.profile-active{color:#187a35;font-weight:bold;}.profile-delete-form{margin:0;}.network-actions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px;}.network-actions-grid .button{display:block;width:100%;}.warning{background:#fff0c2;padding:9px;margin:7px 0;border-radius:5px;}.scan{background:#eef5ff;padding:9px;margin:7px 0;border-radius:5px;}.wifi-scan-status{margin-top:8px;font-weight:bold;}.wifi-replace-card{display:flex;align-items:flex-start;gap:10px;margin:8px 0;padding:10px;border:1px solid #d4dce8;border-radius:6px;}.wifi-replace-radio{width:auto;margin-top:4px;} .network-replace-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}.checkbox-inline-control{width:auto;margin:0 6px 0 0;} .port-forward-warning{margin-top:6px;padding:7px;font-size:.86em;}.service-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;}.service-modal-panel{background:white;padding:20px;border-radius:8px;max-width:420px;width:90%;}.service-modal-actions{margin-top:15px;}.security-service-form{margin-top:20px;}.ota-status{display:none;}.ota-progress{display:none;width:100%;height:24px;})COMMONCSS";
 
 static const char COMMON_UI_JS[] PROGMEM = R"COMMONUI(
-const D={
-'Системные настройки и обслуживание контроллера.':['System settings and controller maintenance.','Системні налаштування та обслуговування контролера.','Системные настройки и обслуживание контроллера.'],
-'Wi-Fi подключён':['Wi-Fi connected','Wi-Fi підключено','Wi-Fi подключён'],
-'не подключён':['not connected','не підключено','не подключён'],
-'не подключен':['not connected','не підключено','не подключен'],
-'Точка доступа:':['Access point:','Точка доступу:','Точка доступа:'],
-'IP точки доступа:':['Access point IP:','IP точки доступу:','IP точки доступа:'],
-'Wi-Fi, DHCP, IP-адрес, шлюз и DNS':['Wi-Fi, DHCP, IP address, gateway and DNS','Wi-Fi, DHCP, IP-адреса, шлюз і DNS','Wi-Fi, DHCP, IP-адрес, шлюз и DNS'],
-'Идентификация':['Identity','Ідентифікація','Идентификация'],
-'Имя, серийный номер и тип контроллера':['Name, serial number and controller type','Ім’я, серійний номер і тип контролера','Имя, серийный номер и тип контроллера'],
-'Пароль администратора и сервисный пароль':['Administrator and service passwords','Пароль адміністратора та сервісний пароль','Пароль администратора и сервисный пароль'],
-'Состояние':['Status','Стан','Состояние'],
-'Сетевая информация и диагностика контроллера':['Network information and controller diagnostics','Мережева інформація та діагностика контролера','Сетевая информация и диагностика контроллера'],
-'Обновление':['Updates','Оновлення','Обновление'],
-'Обновление прошивки через OTA':['Firmware update via OTA','Оновлення прошивки через OTA','Обновление прошивки через OTA'],
-'Перезагрузка и сброс настроек':['Restart and reset settings','Перезапуск і скидання налаштувань','Перезагрузка и сброс настроек'],
-'Состояние контроллера':['Controller status','Стан контролера','Состояние контроллера'],
-'← Вернуться в COMMON':['← Back to COMMON','← Повернутися до COMMON','← Вернуться в COMMON'],
-'Версия CT:':['CT version:','Версія CT:','Версия CT:'],
-'Режим:':['Mode:','Режим:','Режим:'],
-'Настройка COMMON:':['COMMON setup:','Налаштування COMMON:','Настройка COMMON:'],
-'завершена':['complete','завершено','завершена'],
-'не завершена':['incomplete','не завершено','не завершена'],
-'Device ID:':['Device ID:','Device ID:','Device ID:'],
-'Serial Number:':['Serial Number:','Серійний номер:','Серийный номер:'],
-'не задан':['not set','не задано','не задан'],
-'Имя:':['Name:','Ім’я:','Имя:'],
-'Тип контроллера:':['Controller type:','Тип контролера:','Тип контроллера:'],
-'Сеть':['Network','Мережа','Сеть'],
-'Состояние: подключён':['Status: connected','Стан: підключено','Состояние: подключён'],
-'Состояние: подключен':['Status: connected','Стан: підключено','Состояние: подключен'],
-'Маска:':['Subnet mask:','Маска підмережі:','Маска:'],
-'Шлюз:':['Gateway:','Шлюз:','Шлюз:'],
-'DNS:':['DNS:','DNS:','DNS:'],
-'Состояние: нет подключения к Wi-Fi':['Status: not connected to Wi-Fi','Стан: немає підключення до Wi-Fi','Состояние: нет подключения к Wi-Fi'],
-'Открыть настройки сети':['Open network settings','Відкрити налаштування мережі','Открыть настройки сети'],
-'Контроллер работает через точку доступа настройки.':['Controller is using the setup access point.','Контролер працює через точку доступу налаштування.','Контроллер работает через точку доступа настройки.'],
-'Пароль:':['Password:','Пароль:','Пароль:'],
-'Доступные Wi-Fi сети':['Available Wi-Fi networks','Доступні мережі Wi-Fi','Доступные Wi-Fi сети'],
-'Обновить список':['Refresh list','Оновити список','Обновить список'],
-'Сканирование...':['Scanning...','Сканування...','Сканирование...'],
-'Идёт сканирование Wi-Fi сетей...':['Scanning for Wi-Fi networks...','Виконується пошук мереж Wi-Fi...','Идёт сканирование Wi-Fi сетей...'],
-'Выберите сеть':['Select a network','Виберіть мережу','Выберите сеть'],
-'-- выбрать сеть --':['-- select a network --','-- виберіть мережу --','-- выбрать сеть --'],
-'(скрытая сеть)':['(hidden network)','(прихована мережа)','(скрытая сеть)'],
-'Список ещё не обновлялся.':['The list has not been refreshed yet.','Список ще не оновлювався.','Список ещё не обновлялся.'],
-'Выбранный Wi-Fi SSID':['Selected Wi-Fi SSID','Вибраний SSID Wi-Fi','Выбранный Wi-Fi SSID'],
-'Выберите сеть выше':['Select a network above','Виберіть мережу вище','Выберите сеть выше'],
-'Безопасность выбранной сети':['Selected network security','Захист вибраної мережі','Безопасность выбранной сети'],
-'Не определена':['Not determined','Не визначено','Не определена'],
-'SSID вручную':['Manual SSID','SSID вручну','SSID вручную'],
-'Для скрытой сети':['For a hidden network','Для прихованої мережі','Для скрытой сети'],
-'Wi-Fi password':['Wi-Fi password','Пароль Wi-Fi','Пароль Wi-Fi'],
-'Показать пароль':['Show password','Показати пароль','Показать пароль'],
-'Получение IP':['IP assignment','Отримання IP','Получение IP'],
-'Статический IP':['Static IP','Статична IP-адреса','Статический IP'],
-'Маска':['Subnet mask','Маска підмережі','Маска'],
-'Внешний доступ':['External access','Зовнішній доступ','Внешний доступ'],
-'Доступ через проброс порта':['Access via port forwarding','Доступ через перенаправлення порту','Доступ через проброс порта'],
-'Внешний IP':['External IP','Зовнішня IP-адреса','Внешний IP'],
-'например, 172.17.12.110':['e.g. 172.17.12.110','наприклад, 172.17.12.110','например, 172.17.12.110'],
-'Внешний порт':['External port','Зовнішній порт','Внешний порт'],
-'например, 9080':['e.g. 9080','наприклад, 9080','например, 9080'],
-'Внимание: контроллер будет доступен через проброс порта.':['Warning: the controller will be accessible through port forwarding.','Увага: контролер буде доступний через перенаправлення порту.','Внимание: контроллер будет доступен через проброс порта.'],
-'Сохранить и Подключиться':['Save and connect','Зберегти та підключитися','Сохранить и подключиться'],
-'Текущее состояние:':['Current status:','Поточний стан:','Текущее состояние:'],
-'Wi-Fi не подключен':['Wi-Fi not connected','Wi-Fi не підключено','Wi-Fi не подключен'],
-'Ошибка':['Error','Помилка','Ошибка'],
-'Для внешнего доступа укажите корректный IP и порт.':['Enter a valid IP and port for external access.','Для зовнішнього доступу вкажіть правильні IP і порт.','Для внешнего доступа укажите корректный IP и порт.'],
-'Вернуться к настройкам сети':['Return to network settings','Повернутися до налаштувань мережі','Вернуться к настройкам сети'],
-'Wi-Fi подключен':['Wi-Fi connected','Wi-Fi підключено','Wi-Fi подключен'],
-'Wi-Fi не подключён':['Wi-Fi not connected','Wi-Fi не підключено','Wi-Fi не подключён'],
-'Новая конфигурация сохранена. Контроллер будет перезапущен через 3 секунды.':['New configuration saved. The controller will restart in 3 seconds.','Нову конфігурацію збережено. Контролер перезапуститься за 3 секунди.','Новая конфигурация сохранена. Контроллер будет перезапущен через 3 секунды.'],
-'После перезапуска:':['After restart:','Після перезапуску:','После перезапуска:'],
-'Старый адрес 192.168.4.1 после смены сети использоваться не будет.':['The old address 192.168.4.1 will no longer be used after changing the network.','Стара адреса 192.168.4.1 після зміни мережі більше не використовуватиметься.','Старый адрес 192.168.4.1 после смены сети использоваться не будет.'],
-'Ошибка подключения':['Connection error','Помилка підключення','Ошибка подключения'],
-'Новая конфигурация не сохраняли. Предыдущая рабочая конфигурация сохранена.':['The new configuration was not saved. The previous working configuration has been preserved.','Нову конфігурацію не збережено. Попередню робочу конфігурацію збережено.','Новую конфигурацию не сохраняли. Предыдущая рабочая конфигурация сохранена.'],
-'Сеть сохранена':['Network saved','Мережу збережено','Сеть сохранена'],
-'Настройки сохранены':['Settings saved','Налаштування збережено','Настройки сохранены'],
-'Контроллер будет перезапущен для подключения к новой сети.':['The controller will restart to connect to the new network.','Контролер перезапуститься для підключення до нової мережі.','Контроллер будет перезапущен для подключения к новой сети.'],
-'После подключения IP-адрес и параметры соединения будут выведены в Serial Monitor.':['After connection, the IP address and connection details will be shown in Serial Monitor.','Після підключення IP-адресу та параметри з’єднання буде показано в Serial Monitor.','После подключения IP-адрес и параметры соединения будут выведены в Serial Monitor.'],
-'Устройство':['Device','Пристрій','Устройство'],
-'Сохранить':['Save','Зберегти','Сохранить'],
-'Сохранено':['Saved','Збережено','Сохранено'],
-'Вернуться':['Back','Назад','Вернуться'],
-'Пароль должен содержать не менее 4 символов.':['The password must contain at least 4 characters.','Пароль має містити щонайменше 4 символи.','Пароль должен содержать не менее 4 символов.'],
-'Пароли не совпадают.':['Passwords do not match.','Паролі не збігаються.','Пароли не совпадают.'],
-'Пароль изменён':['Password changed','Пароль змінено','Пароль изменён'],
-'Пароль администратора изменён':['Administrator password changed','Пароль адміністратора змінено','Пароль администратора изменён'],
-'Новый пароль будет использоваться при следующем запросе авторизации.':['The new password will be used at the next authentication request.','Новий пароль буде використано під час наступного запиту авторизації.','Новый пароль будет использоваться при следующем запросе авторизации.'],
-'Вернуться в раздел Безопасность':['Back to Service','Повернутися до сервісу','Вернуться в раздел Безопасность'],
-'Неверный сервисный пароль.':['Incorrect service password.','Неправильний сервісний пароль.','Неверный сервисный пароль.'],
-'Сервисный пароль изменён':['Service password changed','Сервісний пароль змінено','Сервисный пароль изменён'],
-'Сервис':['Service','Сервіс','Сервис'],
-'Обновление прошивки':['Firmware update','Оновлення прошивки','Обновление прошивки'],
-'Загрузка новой прошивки через текущий веб-интерфейс.':['Upload new firmware through the current web interface.','Завантаження нової прошивки через поточний вебінтерфейс.','Загрузка новой прошивки через текущий веб-интерфейс.'],
-'Требуется файл .bin, экспортированный Arduino IDE.':['A .bin file exported by Arduino IDE is required.','Потрібен файл .bin, експортований з Arduino IDE.','Требуется файл .bin, экспортированный Arduino IDE.'],
-'Обслуживание':['Maintenance','Обслуговування','Обслуживание'],
-'Перезапуск':['Restart','Перезапуск','Перезапуск'],
-'Перезапустить':['Restart now','Перезапустити','Перезапустить'],
-'Сброс настроек?':['Reset settings?','Скинути налаштування?','Сбросить настройки?'],
-'Выполнить Factory Reset?':['Perform factory reset?','Виконати скидання до заводських налаштувань?','Выполнить Factory Reset?'],
-'Безопасность':['Security','Безпека','Безопасность'],
-'Web-пароль используется для входа в Web-интерфейс.':['The web password is used to sign in to the web interface.','Вебпароль використовується для входу до вебінтерфейсу.','Web-пароль используется для входа в Web-интерфейс.'],
-'Сервисный пароль требуется для смены Wi-Fi и операций сброса.':['The service password is required to change Wi-Fi settings and reset options.','Сервісний пароль потрібен для зміни Wi-Fi та скидання налаштувань.','Сервисный пароль требуется для смены Wi-Fi и операций сброса.'],
-'Новый пароль администратора':['New administrator password','Новий пароль адміністратора','Новый пароль администратора'],
-'Повторите пароль администратора':['Confirm administrator password','Повторіть пароль адміністратора','Повторите пароль администратора'],
-'Изменить пароль администратора':['Change administrator password','Змінити пароль адміністратора','Изменить пароль администратора'],
-'Текущий сервисный пароль':['Current service password','Поточний сервісний пароль','Текущий сервисный пароль'],
-'Новый сервисный пароль':['New service password','Новий сервісний пароль','Новый сервисный пароль'],
-'Повторите сервисный пароль':['Confirm service password','Повторіть сервісний пароль','Повторите сервисный пароль'],
-'Изменить сервисный пароль':['Change service password','Змінити сервісний пароль','Изменить сервисный пароль'],
-'Подтвердить':['Confirm','Підтвердити','Подтвердить'],
-'Отмена':['Cancel','Скасувати','Отмена'],
-'Настройки сброшены':['Settings reset','Налаштування скинуто','Настройки сброшены'],
-'Контроллер будет перезапущен и перейдет в режим первоначальной настройки.':['The controller will restart and enter initial setup mode.','Контролер перезапуститься та перейде в режим початкового налаштування.','Контроллер будет перезапущен и перейдет в режим первоначальной настройки.'],
-'После перезапуска подключитесь к Wi-Fi сети контроллера и откройте:':['After restart, connect to the controller Wi-Fi network and open:','Після перезапуску підключіться до Wi-Fi мережі контролера та відкрийте:','После перезапуска подключитесь к Wi-Fi сети контроллера и откройте:'],
-'Страница текущего подключения после сброса недоступна, поскольку сетевые настройки удаляются.':['The current connection page will be unavailable after reset because network settings are deleted.','Сторінка поточного підключення буде недоступна після скидання, оскільки мережеві налаштування видаляються.','Страница текущего подключения после сброса недоступна, поскольку сетевые настройки удаляются.'],
-'Factory Reset выполнен':['Factory reset completed','Скидання до заводських налаштувань виконано','Factory Reset выполнен'],
-'Контроллер перезапускается.':['Controller is restarting.','Контролер перезапускається.','Контроллер перезапускается.'],
-'Страница автоматически обновится после восстановления контроллера.':['The page will refresh automatically when the controller is back online.','Сторінка автоматично оновиться після відновлення роботи контролера.','Страница автоматически обновится после восстановления контроллера.'],
-'Прикладные функции конкретного контроллера.':['Functions specific to this controller.','Функції, специфічні для цього контролера.','Прикладные функции конкретного контроллера.'],
-'Прикладной модуль пока не установлен.':['The application module is not installed yet.','Модуль застосунку ще не встановлено.','Прикладной модуль пока не установлен.'],
-'Вход в контроллер':['Controller login','Вхід до контролера','Вход в контроллер'],
-'Неверный пароль администратора.':['Incorrect administrator password.','Неправильний пароль адміністратора.','Неверный пароль администратора.'],
-'Для доступа к веб-интерфейсу требуется пароль администратора.':['The administrator password is required to access the web interface.','Для доступу до вебінтерфейсу потрібен пароль адміністратора.','Для доступа к веб-интерфейсу требуется пароль администратора.'],
-'Войти':['Sign in','Увійти','Войти'],
-'Пароль администратора':['Administrator password','Пароль адміністратора','Пароль администратора'],
-'Требуется сервисный пароль':['Service password required','Потрібен сервісний пароль','Требуется сервисный пароль'],
-'Для выполнения этой операции требуется сервисный пароль.':['The service password is required for this operation.','Для виконання цієї операції потрібен сервісний пароль.','Для выполнения этой операции требуется сервисный пароль.']
-,'Сервисная авторизация':['Service authentication','Сервісна авторизація','Сервисная авторизация']
-,'Для выполнения этой операции требуется сервисный пароль.':['The service password is required for this operation.','Для виконання цієї операції потрібен сервісний пароль.','Для выполнения этой операции требуется сервисный пароль.']
-,'Сканирование...':['Scanning...','Сканування...','Сканирование...']
-,'selectedSecurityDisplay.value=option.dataset.security||\'Не определена\';':['selectedSecurityDisplay.value=option.dataset.security||\'Not determined\';','selectedSecurityDisplay.value=option.dataset.security||\'Не визначено\';','selectedSecurityDisplay.value=option.dataset.security||\'Не определена\';']
-,'Показать пароль':['Show password','Показати пароль','Показать пароль']
-,'Обновить список':['Refresh list','Оновити список','Обновить список']
-,'Требуется файл .bin, экспортированный Arduino IDE.':['A .bin file exported by Arduino IDE is required.','Потрібен файл .bin, експортований з Arduino IDE.','Требуется файл .bin, экспортированный Arduino IDE.']
-,'Текущая версия:':['Current version:','Поточна версія:','Текущая версия:']
-,'нет подключения':['not connected','немає підключення','нет подключения']
-,'Здесь загружается бинарный файл прошивки (.bin), созданный Arduino IDE.':['Upload the firmware binary (.bin) created by Arduino IDE here.','Тут завантажується бінарний файл прошивки (.bin), створений Arduino IDE.','Здесь загружается бинарный файл прошивки (.bin), созданный Arduino IDE.']
-,'Не отключайте питание во время обновления.':['Do not disconnect power during the update.','Не вимикайте живлення під час оновлення.','Не отключайте питание во время обновления.']
-,'Обновить прошивку':['Update firmware','Оновити прошивку','Обновить прошивку']
-,'Подготовка...':['Preparing...','Підготовка...','Подготовка...']
-,'Неверный файл. Требуется файл .bin.':['Invalid file. A .bin file is required.','Неправильний файл. Потрібен файл .bin.','Неверный файл. Требуется файл .bin.']
-,'Загрузка OTA прервана.':['OTA upload interrupted.','Завантаження OTA перервано.','Загрузка OTA прервана.']
-,'OTA обновление успешно завершено.':['OTA update completed successfully.','Оновлення OTA успішно завершено.','OTA обновление успешно завершено.']
-,'Контроллер перезапускается...':['Controller is restarting...','Контролер перезапускається...','Контроллер перезапускается...']
-,'Соединение с контроллером прервано. Проверьте состояние контроллера.':['Connection to the controller was interrupted. Check the controller status.','З’єднання з контролером перервано. Перевірте стан контролера.','Соединение с контроллером прервано. Проверьте состояние контроллера.']
-,'Требуется авторизация Web.':['Web authentication is required.','Потрібна веб-авторизація.','Требуется авторизация Web.']
-,'Ошибка записи OTA:':['OTA write error:','Помилка запису OTA:','Ошибка записи OTA:']
-,'Загрузка OTA прервана.':['OTA upload interrupted.','Завантаження OTA перервано.','Загрузка OTA прервана.']
-,'OTA обновление не выполнено.':['OTA update failed.','Оновлення OTA не виконано.','OTA обновление не выполнено.']
-,'Вернуться к обновлению':['Return to firmware update','Повернутися до оновлення','Вернуться к обновлению']
-,'Контроллер перезапускается.':['Controller is restarting.','Контролер перезапускається.','Контроллер перезапускается.']
-,'Device Name':['Device Name','Назва пристрою','Имя устройства']
-,'Controller Type':['Controller Type','Тип контролера','Тип контроллера']
-,'Serial Number':['Serial Number','Серійний номер','Серийный номер']
-,'Device ID':['Device ID','Ідентифікатор пристрою','Идентификатор устройства']
-,'DHCP':['DHCP','DHCP','DHCP']
-,'Open':['Open','Відкрита','Открытая']
-,'SSID':['SSID','SSID','SSID']
-,'IP':['IP','IP','IP']
-,'dBm':['dBm','dBm','dBm']
-,'Сохранить и Подключиться':['Save and connect','Зберегти та підключитися','Сохранить и подключиться']
-,'Статический IP':['Static IP','Статична IP-адреса','Статический IP']
-,'Сервисный пароль':['Service password','Сервісний пароль','Сервисный пароль']
-,'Пароль изменён':['Password changed','Пароль змінено','Пароль изменён']
-,'Сброс настроек':['Reset settings','Скинути налаштування','Сброс настроек']
-,'Factory Reset выполнен':['Factory reset completed','Скидання до заводських налаштувань виконано','Factory Reset выполнен']
+function tr(s){return window.commonTranslate(s);}
 
-,'Ошибка: выберите файл .bin':['Error: select a .bin file','Помилка: виберіть файл .bin','Ошибка: выберите файл .bin']
-,'Загрузка прошивки...':['Uploading firmware...','Завантаження прошивки...','Загрузка прошивки...']
-,'Загрузка прошивки: ':['Firmware upload: ','Завантаження прошивки: ','Загрузка прошивки: '],
-
-// English source strings used directly by some COMMON pages
-'COMMON':['COMMON','COMMON','COMMON'],
-'APPLICATION':['APPLICATION','APPLICATION','APPLICATION'],
-'Service':['Service','Сервіс','Сервис'],
-'Firmware update':['Firmware update','Оновлення прошивки','Обновление прошивки'],
-'Maintenance':['Maintenance','Обслуговування','Обслуживание'],
-'Restart':['Restart','Перезапуск','Перезагрузка'],
-'Restart now':['Restart now','Перезапустити зараз','Перезапустить сейчас'],
-'Reset Settings':['Reset Settings','Скинути налаштування','Сброс настроек'],
-'Factory Reset':['Factory Reset','Скидання до заводських налаштувань','Сброс к заводским настройкам'],
-'Language':['Language','Мова','Язык'],
-'Firmware:':['Firmware:','Прошивка:','Прошивка:'],
-'Mode:':['Mode:','Режим:','Режим:'],
-'Firmware update via OTA':['Firmware update via OTA','Оновлення прошивки через OTA','Обновление прошивки через OTA'],
-'Upload new firmware through the current web interface. A .bin file exported by Arduino IDE is required.':['Upload new firmware through the current web interface. A .bin file exported by Arduino IDE is required.','Завантаження нової прошивки через поточний вебінтерфейс. Потрібен файл .bin, експортований з Arduino IDE.','Загрузка новой прошивки через текущий веб-интерфейс. Требуется файл .bin, экспортированный Arduino IDE.'],
-'Сбрасывает COMMON и APPLICATION настройки. Device ID и Serial Number сохраняются.':['Resets COMMON and APPLICATION settings. Device ID and Serial Number are preserved.','Скидає налаштування COMMON та APPLICATION. Device ID і Serial Number зберігаються.','Сбрасывает настройки COMMON и APPLICATION. Device ID и Serial Number сохраняются.'],
-'Здесь загружается бинарный файл прошивки (.bin), созданный Arduino IDE. Не отключайте питание во время обновления.':['Upload the firmware binary (.bin) created by Arduino IDE here. Do not disconnect power during the update.','Тут завантажується бінарний файл прошивки (.bin), створений Arduino IDE. Не вимикайте живлення під час оновлення.','Здесь загружается бинарный файл прошивки (.bin), созданный Arduino IDE. Не отключайте питание во время обновления.'],
-'Сбрасывает настройки COMMON и APPLICATION. Пользовательские данные APPLICATION будут удаляться APPLICATION-модулем.':['Resets COMMON and APPLICATION settings. APPLICATION user data will be deleted by the APPLICATION module.','Скидає налаштування COMMON та APPLICATION. Користувацькі дані APPLICATION буде видалено модулем APPLICATION.','Сбрасывает настройки COMMON и APPLICATION. Пользовательские данные APPLICATION будут удаляться APPLICATION-модулем.']
-};
-function tr(s){
- const index=lang==='uk'?1:lang==='ru'?2:0;
- if(Object.prototype.hasOwnProperty.call(D,s))return D[s][index];
- // Translate known phrases inside complete text nodes, not only exact matches.
- let out=s;
- const keys=Object.keys(D).sort((a,b)=>b.length-a.length);
- for(const key of keys){
-  if(!key || !out.includes(key))continue;
-  const value=D[key][index];
-  if(value!==key)out=out.split(key).join(value);
- }
- return out;
-}
-window.commonTranslate=tr;
 // Service page section navigation and protected reset confirmation.
 (function(){
  const sections={
@@ -4161,7 +3957,9 @@ void htmlHeaderStream(HtmlStreamWriter& html, const String& title)
 
 void htmlFooterStream(HtmlStreamWriter& html)
 {
-    html += "<script src='/common-ui.js?lang=";
+    html += "<script src='/common-localization.js?lang=";
+    html += uiLanguage;
+    html += "'></script><script src='/common-ui.js?lang=";
     html += uiLanguage;
     html += "'></script></div></body></html>";
 }
@@ -4190,11 +3988,35 @@ void handleCommonCss()
 }
 
 
+// Serve the generated localization catalog before the shared UI behavior script.
+void handleCommonLocalizationScript()
+{
+    String lang = server.hasArg("lang") ? server.arg("lang") : "en";
+    if (!commonLocalizationHasLocale(lang.c_str())) lang = "en";
+
+    server.sendHeader("Cache-Control", "no-cache");
+    server.setContentLength(CONTENT_LENGTH_UNKNOWN);
+    server.send(200, "application/javascript; charset=UTF-8", "");
+
+    constexpr size_t CHUNK_SIZE = 384;
+    char chunk[CHUNK_SIZE];
+    const size_t scriptLength = sizeof(CT_LOCALIZATION_JS) - 1;
+    for (size_t offset = 0; offset < scriptLength; offset += CHUNK_SIZE)
+    {
+        size_t count = scriptLength - offset;
+        if (count > CHUNK_SIZE) count = CHUNK_SIZE;
+        memcpy_P(chunk, CT_LOCALIZATION_JS + offset, count);
+        server.sendContent(chunk, count);
+        delay(0);
+    }
+    server.sendContent("", 0);
+}
+
 // Stream the translation engine from flash in small chunks.
 void handleCommonUiScript()
 {
     String lang = server.hasArg("lang") ? server.arg("lang") : "en";
-    if (lang != "en" && lang != "uk" && lang != "ru") lang = "en";
+    if (!commonLocalizationHasLocale(lang.c_str())) lang = "en";
 
     server.sendHeader("Cache-Control", "no-cache");
     server.setContentLength(CONTENT_LENGTH_UNKNOWN);
@@ -4232,7 +4054,7 @@ void handleLanguageSave()
     if (!requireWebAuth()) return;
 
     String requested = server.hasArg("language") ? server.arg("language") : "en";
-    if (requested != "en" && requested != "uk" && requested != "ru")
+    if (!commonLocalizationHasLocale(requested.c_str()))
     {
         requested = "en";
     }
@@ -6927,6 +6749,12 @@ void registerWebServerRoutes()
         "/common.css",
         HTTP_GET,
         handleCommonCss
+    );
+
+    server.on(
+        "/common-localization.js",
+        HTTP_GET,
+        handleCommonLocalizationScript
     );
 
     server.on(
