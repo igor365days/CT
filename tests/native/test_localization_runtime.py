@@ -8,6 +8,7 @@ No production code is copied or linked into firmware by this test.
 from __future__ import annotations
 
 import ast
+import json
 import re
 import shutil
 import subprocess
