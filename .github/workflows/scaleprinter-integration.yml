@@ -24,6 +24,8 @@ on:
     branches: [main]
     paths:
       - "projects/ct_transition_v0_1/**"
+      - "localization/**"
+      - "tools/localization/**"
       - ".github/workflows/scaleprinter-integration.yml"
 
 permissions:
@@ -55,6 +57,9 @@ jobs:
         run: |
           echo "CT commit: $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "APPLICATION commit: $(git -C external/ScalePrinter rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: arduino/setup-arduino-cli@v2
       - name: Install Espressif core
         run: |
