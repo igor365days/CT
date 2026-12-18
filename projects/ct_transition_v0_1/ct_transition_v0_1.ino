@@ -4005,6 +4005,9 @@ void handleCommonLocalizationScript()
     server.sendHeader("Cache-Control", "no-cache");
     server.setContentLength(CONTENT_LENGTH_UNKNOWN);
     server.send(200, "application/javascript; charset=UTF-8", "");
+    server.sendContent("window.CT_UI_LANGUAGE='");
+    server.sendContent(lang);
+    server.sendContent("';\\n");
 
     constexpr size_t CHUNK_SIZE = 384;
     char chunk[CHUNK_SIZE];
