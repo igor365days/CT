@@ -91,5 +91,65 @@ class LocalizationCatalogTests(unittest.TestCase):
             )
             self.assertNotIn('"uk":', generated)
 
+
+    def test_selected_locales_must_be_declared_by_catalog(self):
+        result = self.run_tool(CATALOG, locales="en,fr")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("selected locales are not declared", result.stderr)
+
+    def test_selected_locale_codes_must_be_valid(self):
+        result = self.run_tool(CATALOG, locales="en,not_a_locale")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("invalid locale code", result.stderr)
+
+    def test_nul_in_translation_is_rejected(self):
+        data = json.loads(CATALOG.read_text(encoding="utf-8"))
+        data["messages"]["ct.localization.language.english"]["uk"] = "bad\\x00text"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "nul.json"
+            path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            result = self.run_tool(path)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("without NUL", result.stderr)
+
+    def test_nul_in_source_alias_is_rejected(self):
+        data = json.loads(CATALOG.read_text(encoding="utf-8"))
+        data["messages"]["ct.localization.language.english"]["source"] = "bad\\x00alias"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "nul-source.json"
+            path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            result = self.run_tool(path)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("without NUL", result.stderr)
+
+    def test_duplicate_source_aliases_are_rejected(self):
+        data = json.loads(CATALOG.read_text(encoding="utf-8"))
+        data["messages"]["ct.localization.language.ukrainian"]["source"] = "English"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "duplicate-source.json"
+            path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            result = self.run_tool(path)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("duplicate localization source alias", result.stderr)
+
+    def test_en_uk_generation_excludes_russian_resources(self):
+        data = json.loads(CATALOG.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "catalog.json"
+            path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            cpp = Path(tmp) / "out.h"
+            js = Path(tmp) / "out.js"
+            result = subprocess.run(
+                ["python3", str(TOOL), "--catalog", str(path), "--locales", "en,uk",
+                 "--output-cpp", str(cpp), "--output-js", str(js)],
+                text=True, capture_output=True
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            generated_cpp = cpp.read_text(encoding="utf-8")
+            generated_js = js.read_text(encoding="utf-8")
+            self.assertIn('CT_LOCALIZATION_LANGUAGE_COUNT = 2', generated_cpp)
+            self.assertIn('"locales":["en","uk"]', generated_js)
+            self.assertNotIn('"ru":', generated_js)
+
 if __name__ == "__main__":
     unittest.main()
