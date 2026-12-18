@@ -1975,26 +1975,6 @@
       "en": "Open network settings",
       "uk": "Відкрити налаштування мережі",
       "ru": "Открыть настройки сети"
-    },
-    "ct.status.unit_kb": {
-      "en": " KB",
-      "uk": " КБ",
-      "ru": " КБ"
-    },
-    "ct.status.unit_mb": {
-      "en": " MB",
-      "uk": " МБ",
-      "ru": " МБ"
-    },
-    "ct.status.unit_dbm": {
-      "en": " dBm",
-      "uk": " дБм",
-      "ru": " дБм"
-    },
-    "ct.status.unit_words": {
-      "en": " words",
-      "uk": " слів",
-      "ru": " слов"
     }
   }
 }
