@@ -28,7 +28,7 @@ Placeholders use named braces, for example `{count}`. All translations of a mess
 
 ## Build-time generation
 
-`tools/localization/build_catalogs.py` validates catalog structure, namespace ownership, locale declarations, duplicate keys across catalogs, English completeness and placeholder consistency. It generates deterministic C++/PROGMEM and JavaScript resources for an explicitly selected locale set.
+`tools/localization/build_catalogs.py` validates catalog structure, namespace ownership, locale declarations, duplicate keys across catalogs, English completeness and placeholder consistency. It generates deterministic C++/PROGMEM and JavaScript resources for an explicitly selected locale set. Firmware staging runs this generator against the CT catalog and any selected APPLICATION catalog before compiling; generated files are placed in the staged sketch, not copied back into source.
 
 The tool is intentionally build-time only. Firmware does not parse JSON and does not load catalogs dynamically from the network or filesystem.
 
@@ -36,7 +36,7 @@ The initial generator is a foundation. Wiring generated resources into the firmw
 
 ## Resource and compatibility rules
 
-- Select additional locales through build configuration; `en` is always included.
+- Select locales through the `localization_locales` input of the CT platform, release and integration workflows; `en` is always included. The default remains `en,uk,ru`. For local builds, run the generator with `--locales en,uk` (or another supported list) and direct both outputs into the staged sketch before compiling.
 - Do not include catalogs of applications that are not part of the firmware composition.
 - Do not add runtime heap-backed translation maps, JSON parsers, polling tasks or additional language persistence.
 - Preserve the existing CT-owned language preference and NVS behavior during migration.
