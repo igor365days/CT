@@ -1596,6 +1596,108 @@
       "uk": "Сховище Wi-Fi-профілів тимчасово недоступне. Повторіть спробу пізніше.",
       "ru": "Хранилище Wi-Fi-профилей временно недоступно. Повторите попытку позже.",
       "source": null
+    },
+    "ct.wifi.feedback.scan_in_progress": {
+      "en": "Scanning for Wi-Fi networks...",
+      "uk": "Триває сканування мереж Wi-Fi...",
+      "ru": "Выполняется поиск сетей Wi-Fi...",
+      "source": "Идёт сканирование Wi-Fi сетей..."
+    },
+    "ct.wifi.feedback.connection_interrupted": {
+      "en": "Connection to the controller was interrupted. Check the controller status.",
+      "uk": "З’єднання з контролером перервано. Перевірте стан контролера.",
+      "ru": "Соединение с контроллером прервано. Проверьте состояние контроллера.",
+      "source": "Соединение с контроллером прервано. Проверьте состояние контроллера."
+    },
+    "ct.wifi.feedback.storage_unavailable": {
+      "en": "Wi-Fi profile storage is temporarily unavailable.",
+      "uk": "Сховище профілів Wi-Fi тимчасово недоступне.",
+      "ru": "Хранилище профилей Wi-Fi временно недоступно.",
+      "source": null
+    },
+    "ct.wifi.feedback.profile_index_invalid": {
+      "en": "The selected Wi-Fi profile is invalid.",
+      "uk": "Вибраний профіль Wi-Fi недійсний.",
+      "ru": "Выбранный профиль Wi-Fi недействителен.",
+      "source": null
+    },
+    "ct.wifi.feedback.profile_ssid_required": {
+      "en": "A Wi-Fi network name (SSID) is required.",
+      "uk": "Необхідно вказати назву мережі Wi-Fi (SSID).",
+      "ru": "Необходимо указать имя сети Wi-Fi (SSID).",
+      "source": null
+    },
+    "ct.wifi.feedback.profile_duplicate": {
+      "en": "A profile for this network already exists.",
+      "uk": "Профіль цієї мережі вже існує.",
+      "ru": "Профиль этой сети уже существует.",
+      "source": null
+    },
+    "ct.wifi.feedback.profile_save_failed": {
+      "en": "Could not save the Wi-Fi profile. The previous settings were restored.",
+      "uk": "Не вдалося зберегти профіль Wi-Fi. Попередні налаштування відновлено.",
+      "ru": "Не удалось сохранить профиль Wi-Fi. Предыдущие настройки восстановлены.",
+      "source": null
+    },
+    "ct.wifi.feedback.config_save_failed": {
+      "en": "Could not save the network configuration. The previous settings were restored.",
+      "uk": "Не вдалося зберегти конфігурацію мережі. Попередні налаштування відновлено.",
+      "ru": "Не удалось сохранить конфигурацию сети. Предыдущие настройки восстановлены.",
+      "source": null
+    },
+    "ct.wifi.feedback.profile_order_save_failed": {
+      "en": "Could not save the Wi-Fi profile order. The connection was not started.",
+      "uk": "Не вдалося зберегти порядок профілів Wi-Fi. Підключення не розпочато.",
+      "ru": "Не удалось сохранить порядок профилей Wi-Fi. Подключение не начато.",
+      "source": null
+    },
+    "ct.wifi.feedback.selected_config_save_failed": {
+      "en": "Could not save the selected network configuration. The connection was not started.",
+      "uk": "Не вдалося зберегти вибрану конфігурацію мережі. Підключення не розпочато.",
+      "ru": "Не удалось сохранить выбранную конфигурацию сети. Подключение не начато.",
+      "source": null
+    },
+    "ct.wifi.feedback.ssid_required": {
+      "en": "A Wi-Fi network name (SSID) is required.",
+      "uk": "Необхідно вказати назву мережі Wi-Fi (SSID).",
+      "ru": "Необходимо указать имя сети Wi-Fi (SSID).",
+      "source": null
+    },
+    "ct.wifi.feedback.save_success": {
+      "en": "Network settings saved. The controller will restart to connect to the new network.",
+      "uk": "Налаштування мережі збережено. Контролер перезапуститься для підключення до нової мережі.",
+      "ru": "Настройки сети сохранены. Контроллер перезапустится для подключения к новой сети.",
+      "source": null
+    },
+    "ct.wifi.feedback.connection_failed": {
+      "en": "Wi-Fi connection failed. The new configuration was not saved; the previous working configuration was preserved.",
+      "uk": "Не вдалося підключитися до Wi-Fi. Нову конфігурацію не збережено; попередню робочу конфігурацію збережено.",
+      "ru": "Не удалось подключиться к Wi-Fi. Новая конфигурация не сохранена; прежняя рабочая конфигурация сохранена.",
+      "source": null
+    },
+    "ct.wifi.feedback.profile_persistence_failed": {
+      "en": "The Wi-Fi connection succeeded, but the profile could not be saved. Restart was cancelled to preserve access to the controller.",
+      "uk": "З’єднання Wi-Fi встановлено, але профіль не вдалося зберегти. Перезапуск скасовано, щоб зберегти доступ до контролера.",
+      "ru": "Подключение Wi-Fi установлено, но профиль не удалось сохранить. Перезапуск отменён, чтобы сохранить доступ к контроллеру.",
+      "source": null
+    },
+    "ct.wifi.feedback.config_persistence_failed": {
+      "en": "The profile was restored as far as storage allowed. The connection remains active; restart was cancelled.",
+      "uk": "Профіль відновлено в межах можливостей сховища. З’єднання залишається активним; перезапуск скасовано.",
+      "ru": "Профиль восстановлен насколько позволило хранилище. Соединение остаётся активным; перезапуск отменён.",
+      "source": null
+    },
+    "ct.wifi.feedback.retry_profile_save": {
+      "en": "The new network is connected, but the profile was not stored in persistent memory. Restart was cancelled. The Wi-Fi connection remains active. Try saving the profile again.",
+      "uk": "Нову мережу підключено, але профіль не записано в постійну пам’ять. Перезапуск скасовано. З’єднання Wi-Fi залишається активним. Спробуйте зберегти профіль ще раз.",
+      "ru": "Новая сеть подключена, но профиль не записан в постоянную память. Перезапуск отменён. Соединение Wi-Fi остаётся активным. Повторите сохранение профиля.",
+      "source": null
+    },
+    "ct.wifi.feedback.profile_commit_failed": {
+      "en": "Could not save the Wi-Fi profile. The new network was not applied and restart was cancelled. Check storage and try again.",
+      "uk": "Не вдалося зберегти профіль Wi-Fi. Нову мережу не застосовано, перезапуск скасовано. Перевірте сховище та повторіть спробу.",
+      "ru": "Не удалось сохранить профиль Wi-Fi. Новая сеть не применена, перезапуск отменён. Проверьте хранилище и повторите попытку.",
+      "source": null
     }
   }
 }
