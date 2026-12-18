@@ -96,15 +96,15 @@ def generate(catalogs, requested):
     cpp = [
         "// Generated from localization catalogs. Do not edit.",
         "#pragma once", "#include <stddef.h>", "#include <pgmspace.h>",
-        "struct CtLocalizationRecord { const char* key; const char* source; const char* values[" + str(len(selected)) + "]; };",
+        "struct CtLocalizationRecord { const char* key; const char* values[" + str(len(selected)) + "]; };",
         "static const size_t CT_LOCALIZATION_COUNT = " + str(len(ordered)) + ";",
         "static const size_t CT_LOCALIZATION_LANGUAGE_COUNT = " + str(len(selected)) + ";",
         "static const char* const CT_LOCALIZATION_LANGUAGES[] PROGMEM = {" + ", ".join(c_string(x) for x in selected) + "};",
         "static const CtLocalizationRecord CT_LOCALIZATION_RECORDS[] PROGMEM = {"
     ]
     for key, values in ordered.items():
-        cpp.append("  {" + c_string(key) + ", " + (c_string(values["source"]) if values["source"] else "nullptr") +
-                   ", {" + ", ".join(c_string(values[x]) for x in selected) + "}},")
+        cpp.append("  {" + c_string(key) + ", {" +
+                   ", ".join(c_string(values[x]) for x in selected) + "}},")
     cpp += ["};", "static const char CT_LOCALIZATION_JS[] PROGMEM = " + c_string(js_text) + ";", ""]
     return "\n".join(cpp), js_text
 
