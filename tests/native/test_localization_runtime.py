@@ -404,6 +404,18 @@ def check_network_status_and_profile_list_use_stable_keys() -> None:
         raise SystemExit("Network status/profile list missing stable localization keys: " + ", ".join(missing))
 
 
+
+def check_generated_table_is_sorted() -> None:
+    header = HEADER.read_text(encoding="utf-8")
+    start = header.find("static const CtLocalizationRecord CT_LOCALIZATION_RECORDS[] PROGMEM = {")
+    end = header.find("\n};", start)
+    if start < 0 or end < 0:
+        raise SystemExit("Generated firmware localization table is malformed")
+    keys = re.findall(r'^  \{"([^"]+)"', header[start:end], flags=re.MULTILINE)
+    if len(keys) != len(set(keys)) or keys != sorted(keys):
+        raise SystemExit("Generated firmware localization keys must be strictly sorted for binary search")
+
+
 def check_wifi_feedback_keys() -> None:
     ino = INO.read_text(encoding="utf-8")
     catalog = __import__("json").loads((ROOT / "localization/ct.json").read_text(encoding="utf-8"))
@@ -467,6 +479,7 @@ def main() -> None:
     check_wifi_setup_and_profile_forms_use_stable_keys()
     check_network_status_and_profile_list_use_stable_keys()
     check_wifi_feedback_keys()
+    check_generated_table_is_sorted()
     check_generated_browser_catalog_is_current()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
