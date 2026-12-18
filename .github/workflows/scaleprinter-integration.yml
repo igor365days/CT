@@ -78,10 +78,10 @@ jobs:
           if [ -f "external/ScalePrinter/localization/scaleprinter.json" ]; then
             CATALOG_ARGS+=(--catalog external/ScalePrinter/localization/scaleprinter.json)
           fi
-          python3 tools/localization/build_catalogs.py \\
-            "${CATALOG_ARGS[@]}" \\
-            --locales "$CT_LOCALIZATION_LOCALES" \\
-            --output-cpp "$DEST/ct_localization_generated.h" \\
+          python3 tools/localization/build_catalogs.py \
+            "${CATALOG_ARGS[@]}" \
+            --locales "$CT_LOCALIZATION_LOCALES" \
+            --output-cpp "$DEST/ct_localization_generated.h" \
             --output-js "$DEST/ct_localization_generated.js"
           cp "$APP/ct_application_binding.h" "$DEST/ct_application_binding.h"
           for file in "$APP"/*.h; do
