@@ -2704,7 +2704,7 @@ void loadCommonConfig()
     );
 
     uiLanguage = commonNVS.getString("language", "en");
-    if (uiLanguage != "en" && uiLanguage != "uk" && uiLanguage != "ru")
+    if (!commonLocalizationHasLocale(uiLanguage.c_str()))
     {
         uiLanguage = "en";
     }
@@ -3915,9 +3915,7 @@ void htmlHeaderStream(HtmlStreamWriter& html, const String& title)
     html += "<a href='/' class='";
     html += server.uri() == "/application" ? "" : "active";
     html += "'>";
-    if (uiLanguage == "uk") html += "Налаштування пристрою";
-    else if (uiLanguage == "ru") html += "Настройки устройства";
-    else html += "Device settings";
+    html += commonLocalizationTranslate("ct.navigation.device_settings", uiLanguage.c_str());
     html += "</a>";
 
     if (commonAppHeaderInfo.length() > 0)
@@ -3932,16 +3930,26 @@ void htmlHeaderStream(HtmlStreamWriter& html, const String& title)
     html += "</nav>";
     html += "<form id='languageForm' class='language-form' action='/language-save' method='POST'>";
     html += "<label for='uiLanguage'>";
-    html += uiLanguage == "uk" ? "Мова" : (uiLanguage == "ru" ? "Язык" : "Language");
+    html += commonLocalizationTranslate("ct.navigation.language", uiLanguage.c_str());
     html += "</label>";
     html += "<select id='uiLanguage' name='language' data-submit-on-change>";
-    html += "<option value='en'";
-    if (uiLanguage == "en") html += " selected";
-    html += ">English</option><option value='uk'";
-    if (uiLanguage == "uk") html += " selected";
-    html += ">Українська</option><option value='ru'";
-    if (uiLanguage == "ru") html += " selected";
-    html += ">Русский</option></select><input type='hidden' name='returnTo' value='";
+    for (size_t languageIndex = 0;
+         languageIndex < CT_LOCALIZATION_LANGUAGE_COUNT; ++languageIndex)
+    {
+        const char* language = commonLocalizationLanguageAt(languageIndex);
+        if (language == nullptr) continue;
+        html += "<option value='";
+        html += language;
+        html += "'";
+        if (uiLanguage == language) html += " selected";
+        html += ">";
+        if (strcmp(language, "uk") == 0) html += "Українська";
+        else if (strcmp(language, "ru") == 0) html += "Русский";
+        else if (strcmp(language, "en") == 0) html += "English";
+        else html += language;
+        html += "</option>";
+    }
+    html += "</select><input type='hidden' name='returnTo' value='";
     html.writeEscaped(server.uri());
     html += "'></form>";
     html += "</div>";
