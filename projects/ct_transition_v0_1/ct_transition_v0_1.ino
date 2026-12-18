@@ -4344,36 +4344,36 @@ void handleCommonStatus()
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
     htmlHeaderStream(html, "ct.page.title.status");
-    html += "<h1 class='network-page-title'>Состояние контроллера</h1>";
+    html += "<h1 class='network-page-title'>"; html += commonLocalizationTranslate("ct.status.title", uiLanguage.c_str()); html += "</h1>";
 
-    html += "<div class='info'><b>Состояние платформы</b><div class='status-info-grid'>";
-    html += "<div><b>COMMON lifecycle:</b> "; html += commonLifecycleStateName(); html += "</div>";
-    html += "<div><b>APPLICATION lifecycle:</b> "; html += commonApplicationStateName(); html += "</div>";
-    html += "<div><b>APPLICATION state age:</b> ";
+    html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.platform", uiLanguage.c_str()); html += "</b><div class='status-info-grid'>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.common_lifecycle", uiLanguage.c_str()); html += "</b> "; html += commonLifecycleStateName(); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.application_lifecycle", uiLanguage.c_str()); html += "</b> "; html += commonApplicationStateName(); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.application_state_age", uiLanguage.c_str()); html += "</b> ";
     html += (unsigned long)((millis() - applicationStateChangedAtMs) / 1000UL);
     html += " s</div>";
-    html += "<div><b>APPLICATION last error:</b> "; html += applicationLastErrorCode; html += "</div></div></div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.application_last_error", uiLanguage.c_str()); html += "</b> "; html += applicationLastErrorCode; html += "</div></div></div>";
 
     html += "<div class='info'><div class='status-info-grid'>";
-    html += "<div><b>Версия CT:</b> "; html += FIRMWARE_VERSION; html += "</div>";
-    html += "<div><b>Режим:</b> "; html.writeEscaped(currentMode); html += "</div>";
-    html += "<div><b>Настройка COMMON:</b> "; html += commonConfigured ? "завершена" : "не завершена"; html += "</div>";
-    html += "<div><b>Device ID:</b> "; html.writeEscaped(deviceId); html += "</div>";
-    html += "<div><b>Serial Number:</b> ";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.ct_version", uiLanguage.c_str()); html += "</b> "; html += FIRMWARE_VERSION; html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.mode", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(currentMode); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.common_configuration", uiLanguage.c_str()); html += "</b> "; html += commonLocalizationTranslate(commonConfigured ? "ct.status.completed" : "ct.status.not_completed", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.device_id", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(deviceId); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.serial_number", uiLanguage.c_str()); html += "</b> ";
     if (serialNumber.length()) html.writeEscaped(serialNumber);
-    else html += "не задан";
+    else html += commonLocalizationTranslate("ct.status.not_set", uiLanguage.c_str());
     html += "</div>";
-    html += "<div><b>Имя:</b> "; html.writeEscaped(deviceName); html += "</div>";
-    html += "<div><b>Тип контроллера:</b> "; html.writeEscaped(controllerType); html += "</div>";
-    html += "<div><b>Модель микроконтроллера:</b> "; html.writeEscaped(ESP.getChipModel()); html += "</div>";
-    html += "<div><b>Ревизия чипа:</b> "; html += (int)ESP.getChipRevision(); html += "</div>";
-    html += "<div><b>Размер Flash:</b> "; html += (unsigned long)(ESP.getFlashChipSize() / (1024UL * 1024UL)); html += " МБ</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.name", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(deviceName); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.controller_type", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(controllerType); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.microcontroller_model", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(ESP.getChipModel()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.chip_revision", uiLanguage.c_str()); html += "</b> "; html += (int)ESP.getChipRevision(); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.flash_size", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(ESP.getFlashChipSize() / (1024UL * 1024UL)); html += " МБ</div>";
     unsigned long uptimeSeconds = millis() / 1000UL;
-    html += "<div><b>Время работы:</b> ";
-    html += uptimeSeconds / 86400UL; html += " д ";
-    html += (uptimeSeconds % 86400UL) / 3600UL; html += " ч ";
-    html += (uptimeSeconds % 3600UL) / 60UL; html += " мин</div>";
-    html += "<div><b>Свободная RAM:</b> "; html += (unsigned long)(ESP.getFreeHeap() / 1024UL); html += " КБ</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.uptime", uiLanguage.c_str()); html += "</b> ";
+    html += uptimeSeconds / 86400UL; html += commonLocalizationTranslate("ct.status.days_short", uiLanguage.c_str());
+    html += (uptimeSeconds % 86400UL) / 3600UL; html += commonLocalizationTranslate("ct.status.hours_short", uiLanguage.c_str());
+    html += (uptimeSeconds % 3600UL) / 60UL; html += commonLocalizationTranslate("ct.status.minutes_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.free_ram", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(ESP.getFreeHeap() / 1024UL); html += " КБ</div>";
     html += "</div></div>";
 
     // Compile-time bounds keep generated metadata small and deterministic.
@@ -4385,83 +4385,83 @@ void handleCommonStatus()
     static_assert(sizeof(CT_APP_BUILD_RUN) <= 17, "CT_APP_BUILD_RUN exceeds 16 characters");
     static_assert(sizeof(CT_APP_BUILD_TYPE) <= 25, "CT_APP_BUILD_TYPE exceeds 24 characters");
 
-    html += "<div class='info'><b>Идентификация сборки CT</b><div class='status-info-grid'>";
-    html += "<div><b>Тип сборки:</b> "; html.writeEscaped(CT_BUILD_STAGE); html += "</div>";
-    html += "<div><b>Ветка исходников:</b> "; html.writeEscaped(CT_BUILD_BRANCH); html += "</div>";
-    html += "<div><b>Коммит:</b> "; html.writeEscaped(CT_BUILD_COMMIT); html += "</div>";
-    html += "<div><b>CI Build:</b> "; html.writeEscaped(CT_BUILD_RUN); html += "</div>";
+    html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.ct_build_identity", uiLanguage.c_str()); html += "</b><div class='status-info-grid'>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.build_type", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_BUILD_STAGE); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.source_branch", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_BUILD_BRANCH); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.commit", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_BUILD_COMMIT); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.ci_build", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_BUILD_RUN); html += "</div>";
     html += "</div></div>";
 
-    html += "<div class='info'><b>Идентификация сборки APPLICATION</b><div class='status-info-grid'>";
+    html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.application_build_identity", uiLanguage.c_str()); html += "</b><div class='status-info-grid'>";
     if (CT_APP_BUILD_NAME[0] == '\0')
     {
-        html += "<div>APPLICATION не выбрано</div>";
+        html += "<div>"; html += commonLocalizationTranslate("ct.status.application_not_selected", uiLanguage.c_str()); html += "</div>";
     }
     else
     {
         html += "<div><b>APPLICATION:</b> "; html.writeEscaped(CT_APP_BUILD_NAME); html += "</div>";
         if (CT_APP_BUILD_VERSION[0] != '\0') {
-            html += "<div><b>Версия:</b> "; html.writeEscaped(CT_APP_BUILD_VERSION); html += "</div>";
+            html += "<div><b>"; html += commonLocalizationTranslate("ct.status.version", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_APP_BUILD_VERSION); html += "</div>";
         }
         if (CT_APP_BUILD_COMMIT[0] != '\0') {
-            html += "<div><b>Git commit:</b> "; html.writeEscaped(CT_APP_BUILD_COMMIT); html += "</div>";
+            html += "<div><b>"; html += commonLocalizationTranslate("ct.status.git_commit", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_APP_BUILD_COMMIT); html += "</div>";
         }
         if (CT_APP_BUILD_BRANCH[0] != '\0') {
-            html += "<div><b>Git branch:</b> "; html.writeEscaped(CT_APP_BUILD_BRANCH); html += "</div>";
+            html += "<div><b>"; html += commonLocalizationTranslate("ct.status.git_branch", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_APP_BUILD_BRANCH); html += "</div>";
         }
         if (CT_APP_BUILD_PR[0] != '\0') {
-            html += "<div><b>Pull Request:</b> "; html.writeEscaped(CT_APP_BUILD_PR); html += "</div>";
+            html += "<div><b>"; html += commonLocalizationTranslate("ct.status.pull_request", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_APP_BUILD_PR); html += "</div>";
         }
         if (CT_APP_BUILD_RUN[0] != '\0') {
             html += "<div><b>CI Build:</b> "; html.writeEscaped(CT_APP_BUILD_RUN); html += "</div>";
         }
-        html += "<div><b>Build type:</b> "; html.writeEscaped(CT_APP_BUILD_TYPE); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.status.build_type_app", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_APP_BUILD_TYPE); html += "</div>";
     }
     html += "</div></div>";
 
-    html += "<div class='info'><b>Использование памяти — снимок на момент открытия страницы</b>";
+    html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.memory_snapshot", uiLanguage.c_str()); html += "</b>";
     html += "<div class='status-info-grid'>";
-    html += "<div><b>Общий Heap:</b> "; html += (unsigned long)(heapTotal / 1024UL); html += " КБ</div>";
-    html += "<div><b>Занято Heap:</b> "; html += (unsigned long)(heapUsed / 1024UL); html += " КБ</div>";
-    html += "<div><b>Свободно сейчас:</b> "; html += (unsigned long)(heapFree / 1024UL); html += " КБ</div>";
-    html += "<div><b>Минимум свободного с запуска:</b> "; html += (unsigned long)(heapMinFree / 1024UL); html += " КБ</div>";
-    html += "<div><b>Крупнейший непрерывный блок:</b> "; html += (unsigned long)(heapLargestBlock / 1024UL); html += " КБ</div>";
-    html += "<div><b>Разница свободного Heap и крупнейшего блока:</b> "; html += (unsigned long)(heapFragmented / 1024UL); html += " КБ</div>";
-    html += "<div><b>Стек loop task, свободный минимум:</b> "; html += (unsigned long)loopStackHighWater; html += " слов</div>";
-    html += "<div><b>Стек APPLICATION, свободный минимум:</b> ";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.total_heap", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapTotal / 1024UL); html += " КБ</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.used_heap", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapUsed / 1024UL); html += " КБ</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.free_now", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapFree / 1024UL); html += " КБ</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.minimum_free_since_boot", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapMinFree / 1024UL); html += " КБ</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.largest_contiguous_block", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapLargestBlock / 1024UL); html += " КБ</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.heap_fragmentation_estimate", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapFragmented / 1024UL); html += " КБ</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.loop_stack_minimum", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)loopStackHighWater; html += " слов</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.application_stack_minimum", uiLanguage.c_str()); html += "</b> ";
     if (applicationTaskHandle != nullptr) { html += (unsigned long)applicationStackHighWater; html += " слов"; }
-    else html += "задача не создана";
+    else html += commonLocalizationTranslate("ct.status.task_not_created", uiLanguage.c_str());
     html += "</div>";
-    html += "<div><b>Переполнения очереди APPLICATION:</b> "; html += (unsigned long)applicationLifecycleQueueOverflowCount; html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.queue_overflows", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)applicationLifecycleQueueOverflowCount; html += "</div>";
     html += "</div>";
-    html += "<p class='page-intro'>Разница между свободным Heap и крупнейшим блоком — ориентировочная оценка фрагментации, не отдельный объём потерянной памяти. Stack указан в единицах FreeRTOS (словах), не в байтах.</p>";
+    html += "<p class='page-intro'>"; html += commonLocalizationTranslate("ct.status.heap_fragmentation_note", uiLanguage.c_str()); html += "</p>";
     html += "</div>";
 
-    html += "<div class='info'><b>Flash и OTA</b><div class='status-info-grid'>";
-    html += "<div><b>Размер текущей прошивки:</b> "; html += (unsigned long)(sketchSize / 1024UL); html += " КБ</div>";
-    html += "<div><b>Доступно для OTA:</b> "; html += (unsigned long)(otaFreeSpace / 1024UL); html += " КБ</div>";
-    html += "<div><b>Физическая Flash:</b> "; html += (unsigned long)(ESP.getFlashChipSize() / (1024UL * 1024UL)); html += " МБ</div>";
-    html += "</div><p class='page-intro'>Размер прошивки и OTA-запас относятся к текущей схеме разделов. Статическая RAM и полный размер разделов проверяются при сборке.</p></div>";
+    html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.flash_ota", uiLanguage.c_str()); html += "</b><div class='status-info-grid'>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.current_firmware_size", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(sketchSize / 1024UL); html += " КБ</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.ota_available", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(otaFreeSpace / 1024UL); html += " КБ</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.physical_flash", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(ESP.getFlashChipSize() / (1024UL * 1024UL)); html += " МБ</div>";
+    html += "</div><p class='page-intro'>"; html += commonLocalizationTranslate("ct.status.flash_ota_note", uiLanguage.c_str()); html += "</p></div>";
 
-    html += "<div class='info'><b>Сеть</b><div class='status-info-grid'>";
+    html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.network", uiLanguage.c_str()); html += "</b><div class='status-info-grid'>";
     if (WiFi.status() == WL_CONNECTED)
     {
-        html += "<div><b>Состояние:</b> подключён</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.status.state", uiLanguage.c_str()); html += "</b> "; html += commonLocalizationTranslate("ct.status.connected", uiLanguage.c_str()); html += "</div>";
         html += "<div><b>SSID:</b> "; html.writeEscaped(WiFi.SSID()); html += "</div>";
         html += "<div><b>IP:</b> "; html += WiFi.localIP(); html += "</div>";
-        html += "<div><b>Маска:</b> "; html += WiFi.subnetMask(); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.network.status.subnet_mask", uiLanguage.c_str()); html += "</b> "; html += WiFi.subnetMask(); html += "</div>";
         html += "<div><b>Шлюз:</b> "; html += WiFi.gatewayIP(); html += "</div>";
         html += "<div><b>DNS:</b> "; html += WiFi.dnsIP(); html += "</div>";
-        html += "<div><b>RSSI:</b> "; html += (int)WiFi.RSSI(); html += " dBm</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.status.rssi", uiLanguage.c_str()); html += "</b> "; html += (int)WiFi.RSSI(); html += " dBm</div>";
     }
     else
     {
-        html += "<div><b>Состояние:</b> нет подключения к Wi-Fi</div>";
-        html += "<div><b>AP IP:</b> "; html += WiFi.softAPIP(); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.status.state", uiLanguage.c_str()); html += "</b> "; html += commonLocalizationTranslate("ct.status.not_connected_wifi", uiLanguage.c_str()); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.status.ap_ip", uiLanguage.c_str()); html += "</b> "; html += WiFi.softAPIP(); html += "</div>";
     }
     html += "</div></div>";
 
-    html += "<p><a class='button' href='/network'>Открыть настройки сети</a></p>";
+    html += "<p><a class='button' href='/network'>"; html += commonLocalizationTranslate("ct.status.open_network_settings", uiLanguage.c_str()); html += "</a></p>";
     htmlFooterStream(html);
     html.finish();
     Serial.print("HTTP GET /status: response streamed; free heap=");

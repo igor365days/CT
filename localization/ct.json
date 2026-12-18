@@ -1675,6 +1675,306 @@
       "en": "After connecting, the IP address and connection details will be shown in the Serial Monitor.",
       "uk": "Після підключення IP-адресу та параметри з’єднання буде показано в Serial Monitor.",
       "ru": "После подключения IP-адрес и параметры соединения будут выведены в Serial Monitor."
+    },
+    "ct.status.title": {
+      "en": "Controller status",
+      "uk": "Стан контролера",
+      "ru": "Состояние контроллера"
+    },
+    "ct.status.platform": {
+      "en": "Platform status",
+      "uk": "Стан платформи",
+      "ru": "Состояние платформы"
+    },
+    "ct.status.common_lifecycle": {
+      "en": "COMMON lifecycle:",
+      "uk": "Життєвий цикл COMMON:",
+      "ru": "Жизненный цикл COMMON:"
+    },
+    "ct.status.application_lifecycle": {
+      "en": "APPLICATION lifecycle:",
+      "uk": "Життєвий цикл APPLICATION:",
+      "ru": "Жизненный цикл APPLICATION:"
+    },
+    "ct.status.application_state_age": {
+      "en": "APPLICATION state age:",
+      "uk": "Вік стану APPLICATION:",
+      "ru": "Возраст состояния APPLICATION:"
+    },
+    "ct.status.application_last_error": {
+      "en": "APPLICATION last error:",
+      "uk": "Остання помилка APPLICATION:",
+      "ru": "Последняя ошибка APPLICATION:"
+    },
+    "ct.status.ct_version": {
+      "en": "CT version:",
+      "uk": "Версія CT:",
+      "ru": "Версия CT:"
+    },
+    "ct.status.mode": {
+      "en": "Mode:",
+      "uk": "Режим:",
+      "ru": "Режим:"
+    },
+    "ct.status.common_configuration": {
+      "en": "COMMON configuration:",
+      "uk": "Конфігурація COMMON:",
+      "ru": "Конфигурация COMMON:"
+    },
+    "ct.status.completed": {
+      "en": "completed",
+      "uk": "завершена",
+      "ru": "завершена"
+    },
+    "ct.status.not_completed": {
+      "en": "not completed",
+      "uk": "не завершена",
+      "ru": "не завершена"
+    },
+    "ct.status.device_id": {
+      "en": "Device ID:",
+      "uk": "Ідентифікатор пристрою:",
+      "ru": "Идентификатор устройства:"
+    },
+    "ct.status.serial_number": {
+      "en": "Serial Number:",
+      "uk": "Серійний номер:",
+      "ru": "Серийный номер:"
+    },
+    "ct.status.not_set": {
+      "en": "not set",
+      "uk": "не задано",
+      "ru": "не задан"
+    },
+    "ct.status.name": {
+      "en": "Name:",
+      "uk": "Назва:",
+      "ru": "Имя:"
+    },
+    "ct.status.controller_type": {
+      "en": "Controller type:",
+      "uk": "Тип контролера:",
+      "ru": "Тип контроллера:"
+    },
+    "ct.status.microcontroller_model": {
+      "en": "Microcontroller model:",
+      "uk": "Модель мікроконтролера:",
+      "ru": "Модель микроконтроллера:"
+    },
+    "ct.status.chip_revision": {
+      "en": "Chip revision:",
+      "uk": "Ревізія чипа:",
+      "ru": "Ревизия чипа:"
+    },
+    "ct.status.flash_size": {
+      "en": "Flash size:",
+      "uk": "Розмір Flash:",
+      "ru": "Размер Flash:"
+    },
+    "ct.status.uptime": {
+      "en": "Uptime:",
+      "uk": "Час роботи:",
+      "ru": "Время работы:"
+    },
+    "ct.status.days_short": {
+      "en": " d ",
+      "uk": " д ",
+      "ru": " д "
+    },
+    "ct.status.hours_short": {
+      "en": " h ",
+      "uk": " год ",
+      "ru": " ч "
+    },
+    "ct.status.minutes_short": {
+      "en": " min",
+      "uk": " хв",
+      "ru": " мин"
+    },
+    "ct.status.free_ram": {
+      "en": "Free RAM:",
+      "uk": "Вільна RAM:",
+      "ru": "Свободная RAM:"
+    },
+    "ct.status.ct_build_identity": {
+      "en": "CT build identity",
+      "uk": "Ідентифікація збірки CT",
+      "ru": "Идентификация сборки CT"
+    },
+    "ct.status.build_type": {
+      "en": "Build type:",
+      "uk": "Тип збірки:",
+      "ru": "Тип сборки:"
+    },
+    "ct.status.source_branch": {
+      "en": "Source branch:",
+      "uk": "Гілка вихідного коду:",
+      "ru": "Ветка исходного кода:"
+    },
+    "ct.status.commit": {
+      "en": "Commit:",
+      "uk": "Коміт:",
+      "ru": "Коммит:"
+    },
+    "ct.status.ci_build": {
+      "en": "CI Build:",
+      "uk": "Збірка CI:",
+      "ru": "Сборка CI:"
+    },
+    "ct.status.application_build_identity": {
+      "en": "APPLICATION build identity",
+      "uk": "Ідентифікація збірки APPLICATION",
+      "ru": "Идентификация сборки APPLICATION"
+    },
+    "ct.status.application_not_selected": {
+      "en": "No APPLICATION selected",
+      "uk": "APPLICATION не вибрано",
+      "ru": "APPLICATION не выбрано"
+    },
+    "ct.status.version": {
+      "en": "Version:",
+      "uk": "Версія:",
+      "ru": "Версия:"
+    },
+    "ct.status.git_commit": {
+      "en": "Git commit:",
+      "uk": "Коміт Git:",
+      "ru": "Коммит Git:"
+    },
+    "ct.status.git_branch": {
+      "en": "Git branch:",
+      "uk": "Гілка Git:",
+      "ru": "Ветка Git:"
+    },
+    "ct.status.pull_request": {
+      "en": "Pull Request:",
+      "uk": "Запит на злиття:",
+      "ru": "Запрос на слияние:"
+    },
+    "ct.status.build_type_app": {
+      "en": "Build type:",
+      "uk": "Тип збірки:",
+      "ru": "Тип сборки:"
+    },
+    "ct.status.memory_snapshot": {
+      "en": "Memory usage — snapshot when page was opened",
+      "uk": "Використання пам’яті — знімок на момент відкриття сторінки",
+      "ru": "Использование памяти — снимок на момент открытия страницы"
+    },
+    "ct.status.total_heap": {
+      "en": "Total Heap:",
+      "uk": "Загальний Heap:",
+      "ru": "Общий Heap:"
+    },
+    "ct.status.used_heap": {
+      "en": "Used Heap:",
+      "uk": "Зайнято Heap:",
+      "ru": "Занято Heap:"
+    },
+    "ct.status.free_now": {
+      "en": "Free now:",
+      "uk": "Вільно зараз:",
+      "ru": "Свободно сейчас:"
+    },
+    "ct.status.minimum_free_since_boot": {
+      "en": "Minimum free since boot:",
+      "uk": "Мінімум вільної пам’яті від запуску:",
+      "ru": "Минимум свободной памяти с запуска:"
+    },
+    "ct.status.largest_contiguous_block": {
+      "en": "Largest contiguous block:",
+      "uk": "Найбільший неперервний блок:",
+      "ru": "Крупнейший непрерывный блок:"
+    },
+    "ct.status.heap_fragmentation_estimate": {
+      "en": "Free Heap minus largest block:",
+      "uk": "Різниця між вільним Heap і найбільшим блоком:",
+      "ru": "Разница свободного Heap и крупнейшего блока:"
+    },
+    "ct.status.loop_stack_minimum": {
+      "en": "Loop task stack, free minimum:",
+      "uk": "Стек loop task, мінімум вільного:",
+      "ru": "Стек loop task, свободный минимум:"
+    },
+    "ct.status.application_stack_minimum": {
+      "en": "APPLICATION stack, free minimum:",
+      "uk": "Стек APPLICATION, мінімум вільного:",
+      "ru": "Стек APPLICATION, свободный минимум:"
+    },
+    "ct.status.task_not_created": {
+      "en": "task not created",
+      "uk": "задачу не створено",
+      "ru": "задача не создана"
+    },
+    "ct.status.queue_overflows": {
+      "en": "APPLICATION queue overflows:",
+      "uk": "Переповнення черги APPLICATION:",
+      "ru": "Переполнения очереди APPLICATION:"
+    },
+    "ct.status.heap_fragmentation_note": {
+      "en": "The difference between free Heap and the largest block is an approximate fragmentation estimate, not a separate amount of lost memory. Stack is shown in FreeRTOS units (words), not bytes.",
+      "uk": "Різниця між вільним Heap і найбільшим блоком є приблизною оцінкою фрагментації, а не окремим обсягом втраченої пам’яті. Стек указано в одиницях FreeRTOS (словах), а не байтах.",
+      "ru": "Разница между свободным Heap и крупнейшим блоком — ориентировочная оценка фрагментации, а не отдельный объём потерянной памяти. Stack указан в единицах FreeRTOS (словах), не в байтах."
+    },
+    "ct.status.flash_ota": {
+      "en": "Flash and OTA",
+      "uk": "Flash і OTA",
+      "ru": "Flash и OTA"
+    },
+    "ct.status.current_firmware_size": {
+      "en": "Current firmware size:",
+      "uk": "Розмір поточної прошивки:",
+      "ru": "Размер текущей прошивки:"
+    },
+    "ct.status.ota_available": {
+      "en": "Available for OTA:",
+      "uk": "Доступно для OTA:",
+      "ru": "Доступно для OTA:"
+    },
+    "ct.status.physical_flash": {
+      "en": "Physical Flash:",
+      "uk": "Фізична Flash:",
+      "ru": "Физическая Flash:"
+    },
+    "ct.status.flash_ota_note": {
+      "en": "Firmware size and OTA space refer to the current partition layout. Static RAM and total partition sizes are checked during the build.",
+      "uk": "Розмір прошивки та місце для OTA відповідають поточній схемі розділів. Статична RAM і повний розмір розділів перевіряються під час збірки.",
+      "ru": "Размер прошивки и место для OTA относятся к текущей схеме разделов. Статическая RAM и полный размер разделов проверяются при сборке."
+    },
+    "ct.status.network": {
+      "en": "Network",
+      "uk": "Мережа",
+      "ru": "Сеть"
+    },
+    "ct.status.state": {
+      "en": "State:",
+      "uk": "Стан:",
+      "ru": "Состояние:"
+    },
+    "ct.status.connected": {
+      "en": "connected",
+      "uk": "підключено",
+      "ru": "подключён"
+    },
+    "ct.status.not_connected_wifi": {
+      "en": "not connected to Wi-Fi",
+      "uk": "не підключено до Wi-Fi",
+      "ru": "нет подключения к Wi-Fi"
+    },
+    "ct.status.ap_ip": {
+      "en": "AP IP:",
+      "uk": "IP точки доступу:",
+      "ru": "IP точки доступа:"
+    },
+    "ct.status.rssi": {
+      "en": "RSSI:",
+      "uk": "RSSI:",
+      "ru": "RSSI:"
+    },
+    "ct.status.open_network_settings": {
+      "en": "Open network settings",
+      "uk": "Відкрити налаштування мережі",
+      "ru": "Открыть настройки сети"
     }
   }
 }
