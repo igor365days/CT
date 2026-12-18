@@ -1596,6 +1596,126 @@
       "uk": "Сховище Wi-Fi-профілів тимчасово недоступне. Повторіть спробу пізніше.",
       "ru": "Хранилище Wi-Fi-профилей временно недоступно. Повторите попытку позже.",
       "source": null
+    },
+    "ct.network.save.wifi_profile_error": {
+      "en": "Could not save the Wi-Fi profile.",
+      "uk": "Не вдалося зберегти профіль Wi-Fi.",
+      "ru": "Не удалось сохранить профиль Wi-Fi.",
+      "source": "Не удалось сохранить Wi-Fi профиль"
+    },
+    "ct.network.save.wifi_profile_connection_not_persisted": {
+      "en": "The new network is connected, but the profile was not written to persistent storage. Restart was cancelled to preserve controller access.",
+      "uk": "Підключення до нової мережі встановлено, але профіль не записано до постійної пам’яті. Перезапуск скасовано, щоб не втратити доступ до контролера.",
+      "ru": "Подключение к новой сети установлено, но профиль не записан в постоянную память. Перезапуск отменён, чтобы не потерять доступ к контроллеру.",
+      "source": "Подключение к новой сети установлено, но профиль не записан в постоянную память. Перезапуск отменён, чтобы не потерять доступ к контроллеру."
+    },
+    "ct.network.save.wifi_profile_retry": {
+      "en": "The current Wi-Fi connection remains active. Try saving the profile again.",
+      "uk": "Поточне з’єднання Wi-Fi залишається активним. Спробуйте зберегти профіль ще раз.",
+      "ru": "Текущее Wi-Fi соединение остаётся активным. Повторите сохранение профиля.",
+      "source": "Текущая Wi-Fi связь остаётся активной. Повторите сохранение профиля."
+    },
+    "ct.network.save.wifi_settings_error": {
+      "en": "Could not save the Wi-Fi settings.",
+      "uk": "Не вдалося зберегти налаштування Wi-Fi.",
+      "ru": "Не удалось сохранить настройки Wi-Fi.",
+      "source": "Не удалось сохранить настройки Wi-Fi"
+    },
+    "ct.network.save.profile_restored_restart_cancelled": {
+      "en": "The profile was restored as far as storage allowed. The connection remains active; restart was cancelled.",
+      "uk": "Профіль відновлено настільки, наскільки дозволило сховище. З’єднання залишається активним; перезапуск скасовано.",
+      "ru": "Профиль восстановлен насколько позволило хранилище. Подключение остаётся активным; перезапуск отменён.",
+      "source": "Профиль восстановлен насколько позволило хранилище. Подключение остаётся активным; перезапуск отменён."
+    },
+    "ct.network.status.wifi_connected": {
+      "en": "Wi-Fi connected",
+      "uk": "Wi-Fi підключено",
+      "ru": "Wi-Fi подключён",
+      "source": "Wi-Fi подключен"
+    },
+    "ct.network.status.ip_mask": {
+      "en": "IP mode:",
+      "uk": "Режим IP:",
+      "ru": "Режим IP:",
+      "source": "Режим IP:"
+    },
+    "ct.network.status.subnet_mask": {
+      "en": "Subnet mask:",
+      "uk": "Маска підмережі:",
+      "ru": "Маска подсети:",
+      "source": "Маска:"
+    },
+    "ct.network.save.new_configuration_saved_restart_3s": {
+      "en": "The new configuration has been saved. The controller will restart in 3 seconds.",
+      "uk": "Нову конфігурацію збережено. Контролер перезапуститься через 3 секунди.",
+      "ru": "Новая конфигурация сохранена. Контроллер перезапустится через 3 секунды.",
+      "source": "Новая конфигурация сохранена. Контроллер будет перезапущен через 3 секунды."
+    },
+    "ct.network.save.after_restart_connect_to_network": {
+      "en": "After restart, connect to network",
+      "uk": "Після перезапуску підключіться до мережі",
+      "ru": "После перезапуска подключитесь к сети",
+      "source": "После перезапуска:"
+    },
+    "ct.network.save.old_setup_address_unavailable": {
+      "en": "The old address 192.168.4.1 will no longer be available after changing networks.",
+      "uk": "Стара адреса 192.168.4.1 більше не буде доступна після зміни мережі.",
+      "ru": "Старый адрес 192.168.4.1 больше не будет доступен после смены сети.",
+      "source": "Старый адрес 192.168.4.1 после смены сети использоваться не будет."
+    },
+    "ct.network.status.wifi_not_connected": {
+      "en": "Wi-Fi not connected",
+      "uk": "Wi-Fi не підключено",
+      "ru": "Wi-Fi не подключён",
+      "source": "Wi-Fi не подключен"
+    },
+    "ct.network.save.new_configuration_not_saved_old_preserved": {
+      "en": "The new configuration was not saved. The previous working configuration has been preserved.",
+      "uk": "Нову конфігурацію не збережено. Попередню робочу конфігурацію збережено.",
+      "ru": "Новая конфигурация не сохранена. Предыдущая рабочая конфигурация сохранена.",
+      "source": "Новую конфигурацию не сохраняли. Предыдущая рабочая конфигурация сохранена."
+    },
+    "ct.network.save.profile_not_saved_retry": {
+      "en": "Could not save the Wi-Fi profile.",
+      "uk": "Не вдалося зберегти профіль Wi-Fi.",
+      "ru": "Не удалось сохранить профиль Wi-Fi.",
+      "source": "Не удалось сохранить Wi-Fi профиль"
+    },
+    "ct.network.save.network_not_applied_restart_cancelled": {
+      "en": "The new network was not applied and restart was cancelled. Check NVS availability and try again.",
+      "uk": "Нову мережу не застосовано, перезапуск скасовано. Перевірте доступність NVS і повторіть операцію.",
+      "ru": "Новая сеть не применена, перезапуск отменён. Проверьте доступность NVS и повторите операцию.",
+      "source": "Новая сеть не применена, перезапуск отменён. Проверьте доступность NVS и повторите операцию."
+    },
+    "ct.network.save.network_settings_error": {
+      "en": "Could not save the network settings.",
+      "uk": "Не вдалося зберегти налаштування мережі.",
+      "ru": "Не удалось сохранить настройки сети.",
+      "source": "Не удалось сохранить настройки сети"
+    },
+    "ct.network.save.previous_settings_restored": {
+      "en": "The previous settings were restored as far as storage allowed. Changes were not applied and restart was cancelled.",
+      "uk": "Попередні налаштування відновлено настільки, наскільки дозволило сховище. Зміни не застосовано, перезапуск скасовано.",
+      "ru": "Предыдущие настройки восстановлены насколько позволило хранилище. Изменения не применены, перезапуск отменён.",
+      "source": "Предыдущие настройки восстановлены насколько позволило хранилище. Изменения не применены, перезапуск отменён."
+    },
+    "ct.network.save.settings_saved": {
+      "en": "Settings saved",
+      "uk": "Налаштування збережено",
+      "ru": "Настройки сохранены",
+      "source": "Настройки сохранены"
+    },
+    "ct.network.save.restarting_to_connect_new_network": {
+      "en": "The controller will restart to connect to the new network.",
+      "uk": "Контролер перезапуститься для підключення до нової мережі.",
+      "ru": "Контроллер перезапустится для подключения к новой сети.",
+      "source": "Контроллер будет перезапущен для подключения к новой сети."
+    },
+    "ct.network.save.connection_details_after_connect": {
+      "en": "After connecting, the IP address and connection details will be shown in the Serial Monitor.",
+      "uk": "Після підключення IP-адресу та параметри з’єднання буде показано в Serial Monitor.",
+      "ru": "После подключения IP-адрес и параметры соединения будут выведены в Serial Monitor.",
+      "source": "После подключения IP-адрес и параметры соединения будут выведены в Serial Monitor."
     }
   }
 }
