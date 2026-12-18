@@ -195,31 +195,28 @@ The small variation between the page header and detailed memory panel reflects s
 
 ## Localization — PR #31 implementation and current verification
 
-- PR [#31](https://github.com/igor365days/CT/pull/31), branch `feat/localization-foundation`; verified firmware source revision `9a91ccb0c4929acf0ca47188b88af28f276e50a5`.
-- Main baseline: `12d2b48de9e5bb0f5a0dbc01ea1cea5c0e0f90dc`.
+- PR [#31](https://github.com/igor365days/CT/pull/31), foundation branch `feat/localization-foundation`; last verified foundation commit `8618cb2b65d64c43ec6cb05ec593909eafadb8c4`.
+- Main baseline remains `12d2b48de9e5bb0f5a0dbc01ea1cea5c0e0f90dc`.
 - PR #31 remains open, mergeable and unmerged. PR #30 remains open and untouched.
-- All five exact-source CI workflows passed:
-  - Localization validation [50265018948](https://github.com/igor365days/CT/actions/runs/50265018948).
-  - Main baseline resource audit [50265019011](https://github.com/igor365days/CT/actions/runs/50265019011).
-  - CT + ScalePrinter integration [50265019046](https://github.com/igor365days/CT/actions/runs/50265019046), both targets.
-  - Standalone CT platform validation and delivery [50265019062](https://github.com/igor365days/CT/actions/runs/50265019062), both targets and delivery archive.
-  - CT release dry-run [50265018959](https://github.com/igor365days/CT/actions/runs/50265018959); stable publication skipped as expected.
-- Native/runtime verification:
-  - 13 native catalog/generator tests passed.
-  - Production C++ localization API and a separate APPLICATION consumer translation unit compiled and executed in the host test harness.
-  - Node VM tested all 265 catalog messages in English, Ukrainian and Russian, including legacy compatibility, fallback and locale switching.
-  - Static firmware checks cover dashboard, 39 page headers, network/Wi-Fi migration and browser resource wiring.
-- Catalog: 265 messages (146 legacy aliases + 119 stable keys). C++ PROGMEM contains only the 119 stable keys; browser JavaScript retains all 265 entries.
-- Migrated UI areas: shared navigation, language selector, dashboard, page headers, network overview, Wi-Fi setup and profile management. Other CT page groups and network-save result messages remain in the migration queue. ScalePrinter UI localization is a separate APPLICATION task.
-- Build resource profile, Arduino ESP32 core 3.3.12, `min_spiffs`, matching FQBN/build identities:
-
+- All five CI workflows passed on exact foundation HEAD `8618cb2`:
+  - Localization validation [50265851169](https://github.com/igor365days/CT/actions/runs/50265851169).
+  - Baseline resource audit [50265851178](https://github.com/igor365days/CT/actions/runs/50265851178).
+  - CT + ScalePrinter integration [50265851275](https://github.com/igor365days/CT/actions/runs/50265851275), both targets.
+  - Standalone CT platform validation and delivery [50265851155](https://github.com/igor365days/CT/actions/runs/50265851155), both targets.
+  - CT release dry-run [50265851245](https://github.com/igor365days/CT/actions/runs/50265851245); successful, stable publication skipped.
+- Native/runtime evidence on `8618cb2`: native catalog tests passed; production C++ localization runtime API and separate APPLICATION consumer translation unit passed in host harness; Node VM covered all 265 generated messages in `en`, `uk`, `ru`, including fallback, legacy compatibility and locale switching.
+- Foundation catalog: 265 messages (146 legacy aliases + 119 stable keys). C++ PROGMEM stores 119 stable keys; browser JavaScript stores all 265 messages.
+- Foundation migration coverage: navigation, language selector, dashboard, 39 page headers, network overview, Wi-Fi setup and profiles.
+- Foundation build metrics (Arduino ESP32 core 3.3.12, `min_spiffs`):
+  
   | Target | Main Flash | Candidate Flash | Delta | Main static RAM | Candidate static RAM |
   |---|---:|---:|---:|---:|---:|
   | ESP32-C3 | 1,217,981 B | 1,252,733 B | +34,752 B (+2.85%) | 40,368 B | 40,368 B |
   | Classic ESP32 | 1,132,068 B | 1,165,280 B | +33,212 B (+2.93%) | 49,952 B | 49,952 B |
 
-- Static RAM is unchanged. Runtime Heap, minimum free Heap, largest free block, stack high-water and CPU were not measured.
-- Verified firmware package: [CI artifact 17213160436](https://github.com/igor365days/CT/actions/runs/50265019062/artifacts/17213160436). Contains standalone ESP32-C3 and Classic ESP32 binaries and SHA256 sums.
-- Browser interaction and physical controller testing remain outstanding. CI compilation is not physical validation.
-- No PR merge, PR close or stable release operation has been performed.
-- Next stage: migrate network-save success/error responses, then diagnostics, device identity, security, maintenance/OTA and remaining dynamic CT messages. Keep `commonTranslate(source)` until every legacy caller is migrated.
+- These are compile-time metrics, not runtime heap/stack/CPU measurements.
+- Foundation delivery artifact: [17213160436](https://github.com/igor365days/CT/actions/runs/50265019062/artifacts/17213160436). Verify artifact source metadata before physical installation. Browser interaction and physical testing of this localization candidate are outstanding.
+- **Active incremental work branch:** `feat/network-save-localization`. It adds 20 catalog messages (catalog total 285), migrates 19 network save/profile result strings to the public C++ lookup API, and adds regression coverage in `tests/native/test_localization_runtime.py`. This branch has not yet completed CI; its firmware is not verified.
+- Next after this group: diagnostics/status, device identity, security, maintenance/OTA, then remaining JavaScript confirmations/errors/dynamic strings. Keep `commonTranslate(source)` until every legacy caller is migrated.
+- ScalePrinter catalog migration is separate APPLICATION work and must not be added to standalone CT.
+- No PR merge or new stable release operation has been performed.
