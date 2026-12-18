@@ -232,3 +232,11 @@ The small variation between the page header and detailed memory panel reflects s
 - Both incremental PRs are CT-only. No ScalePrinter catalog/source is included. No changes were made to network persistence, diagnostic calculations, sampling behavior or task/resource profile.
 - Physical testing remains outstanding for the localization candidate. Previously confirmed physical validation applies to CT v1.1.0, not these new localization changes.
 - Next: establish a safe CI route for the feature-branch stack (or validate a combined candidate on a dedicated main-target validation branch), then continue with device page, security/authentication and maintenance/OTA messages.
+
+
+## Combined localization validation candidate
+
+- Validation-only PR [#35](https://github.com/igor365days/CT/pull/35) exposes the complete stack through the current status-page migration to the existing `main`-targeted CI.
+- Exact source head before this documentation synchronization: `40f8d989afe599534cdd321df798c20d2e774cdb`.
+- PR #35 is not a release PR and must not be merged. Component PRs #31, #33 and #34 remain independently open.
+- CI results must be read from workflows attached to the latest PR #35 head; earlier foundation results do not verify the new catalog or status-page migration.
