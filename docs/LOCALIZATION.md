@@ -149,3 +149,13 @@ A regression check was added to `tests/native/test_localization_runtime.py` to r
 The foundation package produced by the successful platform run is attached to [CI artifact 17213160436](https://github.com/igor365days/CT/actions/runs/50265019062). It contains the standalone ESP32-C3 and Classic ESP32 firmware binaries and `SHA256SUMS.txt`. Confirm that the artifact's source commit is the package source before using it as the physical test candidate.
 
 No PR merge or stable release operation has been performed for PR #31. Keep `commonTranslate(source)` until all legacy callers are migrated.
+
+
+### Incremental status-page migration — PR #34
+
+- PR [#34](https://github.com/igor365days/CT/pull/34), branch `feat/status-page-localization`, based on the network save-result migration branch.
+- Adds 60 CT-owned stable catalog messages (catalog total: 345) and migrates the controller `/status` page to the public C++ localization lookup.
+- Coverage includes platform lifecycle, CT and APPLICATION identity/build metadata, controller identity, uptime, heap and stack diagnostics, Flash/OTA and network status.
+- Diagnostic calculations, sampling-on-request behavior, numeric values, FreeRTOS stack units and existing runtime APIs are unchanged. No timer, task, background sampler, buffer or new runtime allocation was added.
+- Native regression coverage checks all status keys and all three locale values, and guards the existing heap/stack diagnostic APIs.
+- Static source/catalog review passed. CI and both firmware builds remain unverified because repository workflows do not trigger for PRs targeting intermediate feature branches.
