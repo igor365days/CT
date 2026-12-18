@@ -109,10 +109,10 @@ jobs:
           mkdir -p "$DEST"
           cp "$SOURCE/ct_transition_v0_1.ino" "$DEST/"
           cp "$SOURCE"/*.h "$DEST/"
-          python3 tools/localization/build_catalogs.py \\
-            --catalog localization/ct.json \\
-            --locales "$CT_LOCALIZATION_LOCALES" \\
-            --output-cpp "$DEST/ct_localization_generated.h" \\
+          python3 tools/localization/build_catalogs.py \
+            --catalog localization/ct.json \
+            --locales "$CT_LOCALIZATION_LOCALES" \
+            --output-cpp "$DEST/ct_localization_generated.h" \
             --output-js "$DEST/ct_localization_generated.js"
           export CT_VERSION SOURCE_VERSION DEST
           python3 - <<'PY'
