@@ -38,3 +38,14 @@ jobs:
             --output-js /tmp/ct_localization_generated.js
           cmp /tmp/ct_localization_generated.h projects/ct_transition_v0_1/ct_localization_generated.h
           cmp /tmp/ct_localization_generated.js projects/ct_transition_v0_1/ct_localization_generated.js
+          python3 tools/localization/build_catalogs.py \
+            --catalog localization/ct.json \
+            --locales en,uk \
+            --output-cpp /tmp/ct_localization_en_uk.h \
+            --output-js /tmp/ct_localization_en_uk.js
+          grep -q 'CT_LOCALIZATION_LANGUAGE_COUNT = 2' /tmp/ct_localization_en_uk.h
+          grep -q '"locales":\["en","uk"\]' /tmp/ct_localization_en_uk.js
+          if grep -q '"ru":' /tmp/ct_localization_en_uk.js; then
+            echo "Russian resources must not be generated for en,uk." >&2
+            exit 1
+          fi
