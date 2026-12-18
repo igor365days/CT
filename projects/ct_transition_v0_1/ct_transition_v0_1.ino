@@ -133,7 +133,7 @@ function tr(s){return window.commonTranslate(s);}
     },2500);
    }else{status.innerHTML='Ошибка OTA: HTTP '+xhr.status+'<br>'+xhr.responseText;button.disabled=false;file.disabled=false;}
   };
-  xhr.onerror=function(){status.innerHTML='Соединение с контроллером прервано. Проверьте состояние контроллера.';};
+  xhr.onerror=function(){status.innerText=window.CTLocalize('ct.wifi.feedback.connection_interrupted');};
   const data=new FormData();data.append('firmware',f,f.name);xhr.send(data);
  });
 })();
@@ -223,7 +223,7 @@ function startWifiScan(){
  const b=document.getElementById('networkScanButton');
  const s=document.getElementById('wifiScanStatus');
  if(b){b.disabled=true;b.innerText=window.commonTranslate('Сканирование...');}
- if(s){s.innerText=window.commonTranslate('Идёт сканирование Wi-Fi сетей...');}
+ if(s){s.innerText=window.CTLocalize('ct.wifi.feedback.scan_in_progress');}
 }
 
 // Enable saving a Wi-Fi profile only when its settings have changed.
@@ -1582,7 +1582,7 @@ void handleWiFiProfileEdit()
     int index = server.hasArg("index") ? server.arg("index").toInt() : -1;
     if (index < 0 || index >= savedWiFiProfileCount)
     {
-        server.send(400, "text/plain; charset=UTF-8", "Invalid Wi-Fi profile index.");
+        server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.feedback.profile_index_invalid", uiLanguage.c_str()));
         return;
     }
     SavedWiFiProfile& p = savedWiFiProfiles[index];
@@ -4586,11 +4586,11 @@ void handleWiFiProfileEditPage()
     if (!requireWebAuth()) return;
     if (!wifiProfilesStorageReady)
     {
-        server.send(503, "text/plain; charset=UTF-8", "Хранилище Wi-Fi-профилей временно недоступно. Повторите попытку позже.");
+        server.send(503, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.feedback.storage_unavailable", uiLanguage.c_str()));
         return;
     }
     int index = server.hasArg("index") ? server.arg("index").toInt() : -1;
-    if (index < 0 || index >= savedWiFiProfileCount) { server.send(400, "text/plain; charset=UTF-8", "Invalid profile index"); return; }
+    if (index < 0 || index >= savedWiFiProfileCount) { server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.feedback.profile_index_invalid", uiLanguage.c_str())); return; }
     SavedWiFiProfile& p = savedWiFiProfiles[index];
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
@@ -4633,15 +4633,15 @@ void handleWiFiProfileUpdate()
     if (!requireServiceAuth()) return;
     if (!wifiProfilesStorageReady)
     {
-        server.send(503, "text/plain; charset=UTF-8", "Хранилище Wi-Fi-профилей временно недоступно. Изменения не сохранены.");
+        server.send(503, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.feedback.storage_unavailable", uiLanguage.c_str()));
         return;
     }
     int index = server.hasArg("index") ? server.arg("index").toInt() : -1;
     if (index < 0 || index >= savedWiFiProfileCount) { server.send(400, "text/plain; charset=UTF-8", "Invalid profile index"); return; }
     String newSsid = server.arg("ssid");
-    if (!newSsid.length()) { server.send(400, "text/plain; charset=UTF-8", "SSID is required"); return; }
+    if (!newSsid.length()) { server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.feedback.profile_ssid_required", uiLanguage.c_str())); return; }
     int duplicate = findWiFiProfile(newSsid);
-    if (duplicate >= 0 && duplicate != index) { server.send(409, "text/plain; charset=UTF-8", "A profile with this SSID already exists"); return; }
+    if (duplicate >= 0 && duplicate != index) { server.send(409, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.feedback.profile_duplicate", uiLanguage.c_str())); return; }
 
     SavedWiFiProfile previousProfiles[MAX_SAVED_WIFI_PROFILES];
     for (uint8_t i = 0; i < MAX_SAVED_WIFI_PROFILES; ++i)
@@ -4678,7 +4678,7 @@ void handleWiFiProfileUpdate()
         savedWiFiProfileCount = previousCount;
         if (!saveWiFiProfiles())
             Serial.println("ERROR: could not restore Wi-Fi profiles after profile update failure.");
-        server.send(500, "text/plain; charset=UTF-8", "Не удалось сохранить Wi-Fi-профиль в NVS.");
+        server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.feedback.profile_save_failed", uiLanguage.c_str()));
         return;
     }
 
@@ -4712,7 +4712,7 @@ void handleWiFiProfileUpdate()
             if (!saveCommonConfig())
                 Serial.println("ERROR: could not restore COMMON config after profile update failure.");
 
-            server.send(500, "text/plain; charset=UTF-8", "Не удалось сохранить текущую конфигурацию в NVS. Предыдущие значения восстановлены в памяти; восстановление NVS проверено по журналу.");
+            server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.feedback.config_save_failed", uiLanguage.c_str()));
             return;
         }
     }
@@ -4762,7 +4762,7 @@ void handleWiFiProfileConnect()
     if (!requireServiceAuth()) return;
     if (!wifiProfilesStorageReady)
     {
-        server.send(503, "text/plain; charset=UTF-8", "Хранилище Wi-Fi-профилей временно недоступно. Подключение по сохранённому профилю невозможно.");
+        server.send(503, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.feedback.storage_unavailable", uiLanguage.c_str()));
         return;
     }
     int index = server.hasArg("index") ? server.arg("index").toInt() : -1;
@@ -4791,7 +4791,7 @@ void handleWiFiProfileConnect()
         savedWiFiProfileCount = previousCount;
         if (!saveWiFiProfiles())
             Serial.println("ERROR: could not restore Wi-Fi profiles after profile selection failure.");
-        server.send(500, "text/plain; charset=UTF-8", "Не удалось сохранить порядок Wi-Fi-профилей в NVS. Подключение не запущено.");
+        server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.feedback.profile_order_save_failed", uiLanguage.c_str()));
         return;
     }
 
@@ -4824,7 +4824,7 @@ void handleWiFiProfileConnect()
         if (!saveCommonConfig())
             Serial.println("ERROR: could not restore COMMON config after profile selection failure.");
 
-        server.send(500, "text/plain; charset=UTF-8", "Не удалось сохранить выбранную конфигурацию в NVS. Подключение не запущено.");
+        server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.feedback.selected_config_save_failed", uiLanguage.c_str()));
         return;
     }
 
@@ -5302,7 +5302,7 @@ void handleNetworkSave()
 
     if (newWifiSsid.length() == 0)
     {
-        server.send(400,"text/plain; charset=UTF-8","Wi-Fi SSID is required.");
+        server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.feedback.ssid_required", uiLanguage.c_str()));
         return;
     }
 
