@@ -210,6 +210,39 @@ assert.equal(
     subprocess.run(["node", "-e", node_test, script], check=True)
 
 
+def check_dashboard_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    start = ino.find("void handleRoot()")
+    end = ino.find("// COMMON — STATUS AND DIAGNOSTICS", start)
+    if start < 0 or end < 0:
+        raise SystemExit("Could not locate CT dashboard handler")
+    dashboard = ino[start:end]
+    required = [
+        "ct.dashboard.intro",
+        "ct.dashboard.network.title", "ct.dashboard.network.description",
+        "ct.dashboard.identity.title", "ct.dashboard.identity.description",
+        "ct.dashboard.security.title", "ct.dashboard.security.description",
+        "ct.dashboard.status.title", "ct.dashboard.status.description",
+        "ct.dashboard.updates.title", "ct.dashboard.updates.description",
+        "ct.dashboard.maintenance.title", "ct.dashboard.maintenance.description",
+    ]
+    if any(key not in dashboard for key in required):
+        raise SystemExit("Dashboard must use stable localization keys for all visible card text")
+
+    header_start = ino.find("void htmlHeaderStream")
+    header_end = ino.find("void htmlFooterStream", header_start)
+    header = ino[header_start:header_end]
+    for key in [
+        "ct.navigation.device_settings", "ct.navigation.language",
+        "ct.localization.language.english", "ct.localization.language.ukrainian",
+        "ct.localization.language.russian",
+    ]:
+        if key not in header:
+            raise SystemExit("Shared navigation or locale selector missing stable key: " + key)
+    if 'html += "Українська"' in header or 'html += "Русский"' in header:
+        raise SystemExit("Language selector labels must use translated catalog values")
+
+
 def check_firmware_browser_wiring() -> None:
     ino = INO.read_text(encoding="utf-8")
     footer_start = ino.find("void htmlFooterStream")
@@ -258,6 +291,7 @@ def check_firmware_browser_wiring() -> None:
 def main() -> None:
     run_cpp_runtime_test()
     run_generated_browser_api_test()
+    check_dashboard_stable_keys()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
 

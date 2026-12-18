@@ -912,6 +912,71 @@
       "uk": "Російська",
       "ru": "Русский",
       "source": "Русский"
+    },
+    "ct.dashboard.intro": {
+      "en": "System settings and controller maintenance.",
+      "uk": "Системні налаштування та обслуговування контролера.",
+      "ru": "Системные настройки и обслуживание контроллера."
+    },
+    "ct.dashboard.network.title": {
+      "en": "Network",
+      "uk": "Мережа",
+      "ru": "Сеть"
+    },
+    "ct.dashboard.network.description": {
+      "en": "Wi-Fi, DHCP, IP address, gateway and DNS",
+      "uk": "Wi-Fi, DHCP, IP-адреса, шлюз і DNS",
+      "ru": "Wi-Fi, DHCP, IP-адрес, шлюз и DNS"
+    },
+    "ct.dashboard.identity.title": {
+      "en": "Identity",
+      "uk": "Ідентифікація",
+      "ru": "Идентификация"
+    },
+    "ct.dashboard.identity.description": {
+      "en": "Name, serial number and controller type",
+      "uk": "Ім’я, серійний номер і тип контролера",
+      "ru": "Имя, серийный номер и тип контроллера"
+    },
+    "ct.dashboard.security.title": {
+      "en": "Security",
+      "uk": "Безпека",
+      "ru": "Безопасность"
+    },
+    "ct.dashboard.security.description": {
+      "en": "Administrator and service passwords",
+      "uk": "Пароль адміністратора та сервісний пароль",
+      "ru": "Пароль администратора и сервисный пароль"
+    },
+    "ct.dashboard.status.title": {
+      "en": "Status",
+      "uk": "Стан",
+      "ru": "Состояние"
+    },
+    "ct.dashboard.status.description": {
+      "en": "Network information and controller diagnostics",
+      "uk": "Мережева інформація та діагностика контролера",
+      "ru": "Сетевая информация и диагностика контроллера"
+    },
+    "ct.dashboard.updates.title": {
+      "en": "Updates",
+      "uk": "Оновлення",
+      "ru": "Обновление"
+    },
+    "ct.dashboard.updates.description": {
+      "en": "Firmware update via OTA",
+      "uk": "Оновлення прошивки через OTA",
+      "ru": "Обновление прошивки через OTA"
+    },
+    "ct.dashboard.maintenance.title": {
+      "en": "Maintenance",
+      "uk": "Обслуговування",
+      "ru": "Обслуживание"
+    },
+    "ct.dashboard.maintenance.description": {
+      "en": "Restart and reset settings",
+      "uk": "Перезапуск і скидання налаштувань",
+      "ru": "Перезагрузка и сброс настроек"
     }
   }
 }

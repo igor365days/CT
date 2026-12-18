@@ -4010,9 +4010,12 @@ void htmlHeaderStream(HtmlStreamWriter& html, const String& title)
         html += "'";
         if (uiLanguage == language) html += " selected";
         html += ">";
-        if (strcmp(language, "uk") == 0) html += "Українська";
-        else if (strcmp(language, "ru") == 0) html += "Русский";
-        else if (strcmp(language, "en") == 0) html += "English";
+        if (strcmp(language, "uk") == 0)
+            html += commonLocalizationTranslate("ct.localization.language.ukrainian", uiLanguage.c_str());
+        else if (strcmp(language, "ru") == 0)
+            html += commonLocalizationTranslate("ct.localization.language.russian", uiLanguage.c_str());
+        else if (strcmp(language, "en") == 0)
+            html += commonLocalizationTranslate("ct.localization.language.english", uiLanguage.c_str());
         else html += language;
         html += "</option>";
     }
@@ -4182,7 +4185,9 @@ void handleRoot()
     server.send(200, "text/html; charset=UTF-8", "");
     HtmlStreamWriter html(384);
     htmlHeaderStream(html, "COMMON");
-    html += "<p>Системные настройки и обслуживание контроллера.</p>";
+    html += "<p>";
+    html += commonLocalizationTranslate("ct.dashboard.intro", uiLanguage.c_str());
+    html += "</p>";
 
     html += "<div class='info home-info'><div class='home-info-grid'>";
     html += "<div class='home-info-col'>";
@@ -4214,12 +4219,36 @@ void handleRoot()
     html += "</div></div></div>";
 
     html += "<div class='dashboard'>";
-    html += "<a class='dashcard' href='/network'><strong>Сеть</strong><span>Wi-Fi, DHCP, IP-адрес, шлюз и DNS</span></a>";
-    html += "<a class='dashcard' href='/device'><strong>Идентификация</strong><span>Имя, серийный номер и тип контроллера</span></a>";
-    html += "<a class='dashcard' href='/security'><strong>Безопасность</strong><span>Пароль администратора и сервисный пароль</span></a>";
-    html += "<a class='dashcard' href='/status'><strong>Состояние</strong><span>Сетевая информация и диагностика контроллера</span></a>";
-    html += "<a class='dashcard' href='/ota'><strong>Обновление</strong><span>Обновление прошивки через OTA</span></a>";
-    html += "<a class='dashcard' href='/maintenance'><strong>Обслуживание</strong><span>Перезагрузка и сброс настроек</span></a>";
+    html += "<a class='dashcard' href='/network'><strong>";
+    html += commonLocalizationTranslate("ct.dashboard.network.title", uiLanguage.c_str());
+    html += "</strong><span>";
+    html += commonLocalizationTranslate("ct.dashboard.network.description", uiLanguage.c_str());
+    html += "</span></a>";
+    html += "<a class='dashcard' href='/device'><strong>";
+    html += commonLocalizationTranslate("ct.dashboard.identity.title", uiLanguage.c_str());
+    html += "</strong><span>";
+    html += commonLocalizationTranslate("ct.dashboard.identity.description", uiLanguage.c_str());
+    html += "</span></a>";
+    html += "<a class='dashcard' href='/security'><strong>";
+    html += commonLocalizationTranslate("ct.dashboard.security.title", uiLanguage.c_str());
+    html += "</strong><span>";
+    html += commonLocalizationTranslate("ct.dashboard.security.description", uiLanguage.c_str());
+    html += "</span></a>";
+    html += "<a class='dashcard' href='/status'><strong>";
+    html += commonLocalizationTranslate("ct.dashboard.status.title", uiLanguage.c_str());
+    html += "</strong><span>";
+    html += commonLocalizationTranslate("ct.dashboard.status.description", uiLanguage.c_str());
+    html += "</span></a>";
+    html += "<a class='dashcard' href='/ota'><strong>";
+    html += commonLocalizationTranslate("ct.dashboard.updates.title", uiLanguage.c_str());
+    html += "</strong><span>";
+    html += commonLocalizationTranslate("ct.dashboard.updates.description", uiLanguage.c_str());
+    html += "</span></a>";
+    html += "<a class='dashcard' href='/maintenance'><strong>";
+    html += commonLocalizationTranslate("ct.dashboard.maintenance.title", uiLanguage.c_str());
+    html += "</strong><span>";
+    html += commonLocalizationTranslate("ct.dashboard.maintenance.description", uiLanguage.c_str());
+    html += "</span></a>";
     html += "</div>";
     htmlFooterStream(html);
     html.finish();
