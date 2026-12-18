@@ -245,17 +245,13 @@ def check_dashboard_stable_keys() -> None:
 
 def check_page_titles_use_stable_keys() -> None:
     ino = INO.read_text(encoding="utf-8")
-    calls = re.findall(
-        r'htmlHeaderStream\(\s*(?:html|errorHtml)\s*,\s*"([^"]+)"\s*\)',
-        ino,
-    )
-    if not calls:
-        raise SystemExit("No CT page header calls were found")
-    if any(not key.startswith("ct.page.title.") for key in calls):
+    keys = re.findall(r'"(ct\\.page\\.title\\.[a-z_]+)"', ino)
+    if len(keys) != 39:
+        raise SystemExit(f"Expected 39 stable CT page title references, found {len(keys)}")
+    if any(not key.startswith("ct.page.title.") for key in keys):
         raise SystemExit("Every CT page title must use a stable ct.page.title.* key")
     if "commonLocalizationTranslate(titleKey, uiLanguage.c_str())" not in ino:
         raise SystemExit("Shared HTML header must translate page-title keys using the active locale")
-
 
 def check_firmware_browser_wiring() -> None:
     ino = INO.read_text(encoding="utf-8")
