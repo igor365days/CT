@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Exercise production CT localization functions and generated browser API.
+
+C++ function bodies are extracted verbatim from the firmware translation unit
+and compiled against the committed generated catalog with host PROGMEM shims.
+No production code is copied or linked into firmware by this test.
+"""
+from __future__ import annotations
+
+import ast
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SKETCH = ROOT / "projects/ct_transition_v0_1"
+INO = SKETCH / "ct_transition_v0_1.ino"
+HEADER = SKETCH / "ct_localization_generated.h"
+PUBLIC_HEADER = SKETCH / "ct_localization.h"
+
+
+def run_cpp_runtime_test() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    start_marker = "const char* commonLocalizationCurrentLocale()"
+    end_marker = "// Current operating mode"
+    start = ino.find(start_marker)
+    end = ino.find(end_marker, start + len(start_marker))
+    if start < 0 or end < 0:
+        raise SystemExit("Could not locate production localization runtime function block")
+    production_functions = ino[start:end]
+
+    if not PUBLIC_HEADER.is_file():
+        raise SystemExit("Public localization API header is missing")
+
+    harness = r"""
+#define PROGMEM
+#define pgm_read_ptr(address) (*(address))
+#include <cassert>
+#include <cstddef>
+#include <cstring>
+#include <string>
+#include "ct_localization.h"
+#include "ct_localization_generated.h"
+
+using String = std::string;
+String uiLanguage = "en";
+
+__PRODUCTION_LOCALIZATION_FUNCTIONS__
+
+extern const char* applicationTranslationProbe();
+
+int main() {
+    assert(commonLocalizationCurrentLocale() != nullptr);
+    assert(std::strcmp(commonLocalizationCurrentLocale(), "en") == 0);
+
+    assert(commonLocalizationHasLocale("en"));
+    assert(commonLocalizationHasLocale("uk"));
+    assert(commonLocalizationHasLocale("ru"));
+    assert(!commonLocalizationHasLocale("de"));
+    assert(!commonLocalizationHasLocale(nullptr));
+
+    assert(commonLocalizationLocaleIndex("en") == 0);
+    assert(commonLocalizationLocaleIndex("uk") == 1);
+    assert(commonLocalizationLocaleIndex("ru") == 2);
+    assert(commonLocalizationLocaleIndex("de") == 0);
+    assert(commonLocalizationLocaleIndex(nullptr) == 0);
+
+    assert(std::strcmp(commonLocalizationLanguageAt(0), "en") == 0);
+    assert(std::strcmp(commonLocalizationLanguageAt(1), "uk") == 0);
+    assert(std::strcmp(commonLocalizationLanguageAt(2), "ru") == 0);
+    assert(commonLocalizationLanguageAt(CT_LOCALIZATION_LANGUAGE_COUNT) == nullptr);
+
+    // Exercise binary search against every generated key in every locale.
+    for (size_t i = 0; i < CT_LOCALIZATION_COUNT; ++i) {
+        const CtLocalizationRecord* record = &CT_LOCALIZATION_RECORDS[i];
+        const char* key = reinterpret_cast<const char*>(pgm_read_ptr(&record->key));
+        assert(key != nullptr);
+        for (size_t language = 0; language < CT_LOCALIZATION_LANGUAGE_COUNT; ++language) {
+            const char* locale = commonLocalizationLanguageAt(language);
+            const char* expected = reinterpret_cast<const char*>(
+                pgm_read_ptr(&record->values[language]));
+            const char* actual = commonLocalizationTranslate(key, locale);
+            assert(actual != nullptr);
+            assert(std::strcmp(actual, expected) == 0);
+        }
+    }
+
+    assert(std::strcmp(commonLocalizationTranslate(nullptr, "uk"), "") == 0);
+    assert(std::strcmp(commonLocalizationTranslate("ct.missing.key", "uk"),
+                       "ct.missing.key") == 0);
+    assert(std::strcmp(commonLocalizationTranslate("ct.navigation.language", "de"),
+                       "Language") == 0);
+    assert(std::strcmp(commonLocalizationTranslate("ct.navigation.language", nullptr),
+                       "Language") == 0);
+
+    uiLanguage = "uk";
+    assert(std::strcmp(commonLocalizationCurrentLocale(), "uk") == 0);
+    assert(std::strcmp(commonLocalizationTranslate("ct.navigation.language"), "Мова") == 0);
+
+    // Separate translation unit models an APPLICATION consumer of the public API.
+    assert(std::strcmp(applicationTranslationProbe(), "Мова") == 0);
+    return 0;
+}
+"""
+    consumer = r"""
+#include "ct_localization.h"
+
+const char* applicationTranslationProbe() {
+    return commonLocalizationTranslate("ct.navigation.language", "uk");
+}
+"""
+
+    with tempfile.TemporaryDirectory(prefix="ct-localization-runtime-") as temp:
+        temp_path = Path(temp)
+        (temp_path / "runtime_test.cpp").write_text(
+            harness.replace("__PRODUCTION_LOCALIZATION_FUNCTIONS__", production_functions),
+            encoding="utf-8",
+        )
+        (temp_path / "application_consumer.cpp").write_text(consumer, encoding="utf-8")
+        binary = temp_path / "runtime_test"
+        subprocess.run(
+            [
+                "g++", "-std=c++11", "-Wall", "-Wextra", "-Werror",
+                f"-I{SKETCH}", str(temp_path / "runtime_test.cpp"),
+                str(temp_path / "application_consumer.cpp"), "-o", str(binary),
+            ],
+            check=True,
+        )
+        subprocess.run([str(binary)], check=True)
+
+
+def run_generated_browser_api_test() -> None:
+    header = HEADER.read_text(encoding="utf-8")
+    match = re.search(
+        r"static const char CT_LOCALIZATION_JS\[\] PROGMEM = ("
+        r'"(?:\\.|[^"\\])*");',
+        header,
+    )
+    if not match:
+        raise SystemExit("Embedded generated browser localization script not found")
+    script = ast.literal_eval(match.group(1))
+
+    if shutil.which("node") is None:
+        raise SystemExit("Node.js is required for generated browser API tests")
+
+    node_test = r"""
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const source = process.argv[1];
+
+for (const locale of ['en', 'uk', 'ru']) {
+  const sandbox = { window: { CT_UI_LANGUAGE: locale } };
+  vm.runInNewContext(source, sandbox);
+  const w = sandbox.window;
+  assert.deepEqual(Array.from(w.CT_LOCALIZATION.locales), ['en', 'uk', 'ru']);
+  assert.equal(typeof w.commonTranslateKey, 'function');
+  assert.equal(typeof w.commonTranslateSource, 'function');
+  assert.equal(w.commonTranslate, w.commonTranslateSource);
+
+  for (const [key, entry] of Object.entries(w.CT_LOCALIZATION.messages)) {
+    const expected = entry[locale] || entry.en;
+    assert.equal(w.commonTranslateKey(key), expected, 'key lookup: ' + key + '/' + locale);
+    if (entry.source) {
+      assert.equal(
+        w.commonTranslateSource(entry.source),
+        expected,
+        'legacy source lookup: ' + key + '/' + locale
+      );
+    }
+  }
+
+  assert.equal(w.commonTranslateKey('ct.unknown.key'), 'ct.unknown.key');
+  assert.equal(w.commonTranslateSource('untranslated text'), 'untranslated text');
+  assert.equal(w.commonTranslateSource(null), null);
+}
+
+const w = {};
+vm.runInNewContext(source, { window: w });
+w.CT_UI_LANGUAGE = 'uk';
+const longAlias = Object.values(w.CT_LOCALIZATION.messages).find(
+  entry => entry.source === 'The administrator password is required to access the web interface.'
+);
+assert.ok(longAlias, 'expected compatibility alias exists');
+assert.equal(
+  w.commonTranslateSource('prefix ' + longAlias.source + ' suffix'),
+  'prefix ' + longAlias.uk + ' suffix'
+);
+"""
+    subprocess.run(["node", "-e", node_test, script], check=True)
+
+
+def check_firmware_browser_wiring() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    footer_start = ino.find("void htmlFooterStream")
+    footer_end = ino.find("void handleCommonLocalizationScript", footer_start)
+    if footer_start < 0 or footer_end < 0:
+        raise SystemExit("Shared HTML footer or localization script handler is missing")
+    footer = ino[footer_start:footer_end]
+    localization_tag = footer.find("/common-localization.js?lang=")
+    ui_tag = footer.find("/common-ui.js?lang=")
+    if localization_tag < 0 or ui_tag < 0 or localization_tag > ui_tag:
+        raise SystemExit("Localization script must load before COMMON UI behavior script")
+
+    handler_start = ino.find("void handleCommonLocalizationScript")
+    handler_end = ino.find("void handleCommonUiScript", handler_start)
+    handler = ino[handler_start:handler_end]
+    language_assignment = handler.find('server.sendContent("window.CT_UI_LANGUAGE=\\'")')
+    catalog_output = handler.find("CT_LOCALIZATION_JS + offset")
+    if language_assignment < 0 or catalog_output < 0 or language_assignment > catalog_output:
+        raise SystemExit("Selected locale must be assigned before generated catalog execution")
+
+    language_start = ino.find("void handleLanguageSave")
+    language_end = ino.find("// COMMON — MAIN PAGE", language_start)
+    language_handler = ino[language_start:language_end]
+    required = [
+        "commonLocalizationHasLocale(requested.c_str())",
+        "saveUiLanguage()",
+        'server.sendHeader("Location", target, true)',
+        'server.send(303, "text/plain; charset=UTF-8"',
+    ]
+    if any(token not in language_handler for token in required):
+        raise SystemExit("Language selector validation, persistence or redirect wiring changed")
+
+
+def main() -> None:
+    run_cpp_runtime_test()
+    run_generated_browser_api_test()
+    check_firmware_browser_wiring()
+    print("CT localization runtime and browser API tests passed.")
+
+
+if __name__ == "__main__":
+    main()
