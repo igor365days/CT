@@ -205,3 +205,15 @@ The small variation between the page header and detailed memory panel reflects s
 - Hardware OTA checks are still outstanding. Use the successful release dry-run standalone package for `8618cb2` to start the physical test while this branch continues through CI.
 - Next: add regression checks for all newly introduced `ct.wifi.feedback.*` keys and run the full branch CI. Then continue with the remaining network-save result pages and diagnostics. Keep `commonTranslate(source)` until all legacy callers are gone.
 - No merge, close or release publication was performed.
+
+## Network feedback localization — PR #32 (2026-12-18)
+
+- PR [#32](https://github.com/igor365days/CT/pull/32), branch `feat/network-feedback-localization`, is open and unmerged. Current verified source head at the last status update: `dd737e0cd9d83a8d1982381abed11a03c71db596`. PR #31 and PR #30 remain open and unmerged; `main` remains `12d2b48de9e5bb0f5a0dbc01ea1cea5c0e0f90dc`.
+- The CT catalog has 282 messages: 136 descriptive stable keys and 146 browser compatibility aliases. 17 new `ct.wifi.feedback.*` keys have complete English, Ukrainian and Russian translations. All 17 are referenced by CT firmware call sites.
+- Network UI migration covers Wi-Fi scan and interrupted browser request feedback, profile validation/storage errors, save results, connection failures, and persistent-storage rollback outcomes. Legacy `commonTranslate(source)` remains required by unmigrated pages and has not been removed.
+- Generated browser JS and embedded C++ PROGMEM resources were synchronized with the generator output format. The locale list formatting mismatch was corrected on `dd737e0`; the CI localization-validation workflow on this exact commit completed SUCCESS (run 50268772983).
+- Native CT contract tests, including C++ localization lookup, generated browser API, firmware browser wiring, sorted-table guard and Wi-Fi feedback checks, completed SUCCESS (platform job in run 50268772948, job 155045461568).
+- At the last check, standalone ESP32-C3/Classic builds and CT + ScalePrinter integration builds were still running after Arduino core installation; release dry-run was pending. Do not treat these as PASS until their jobs conclude successfully. The baseline resource audit job was skipped by its current matrix conditions; no new resource baseline was produced.
+- Previously verified resource baseline remains tied to the 8618cb2 candidate: ESP32-C3 Flash 1,252,733 B (+2.85% vs main) and Classic ESP32 Flash 1,165,280 B (+2.93%); static RAM unchanged. These are build metrics only. New-branch build metrics are not yet available.
+- Physical OTA validation is still outstanding. The standalone candidate package from 8618cb2 remains available; its CI provenance does not establish runtime operation on a physical controller.
+- No merge to main, merge of PR #31/#30, release publication or tag creation was performed.
