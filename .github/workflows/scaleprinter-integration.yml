@@ -13,6 +13,11 @@ on:
         required: true
         default: "main"
         type: string
+      localization_locales:
+        description: "Comma-separated firmware locales; en is always included"
+        required: true
+        default: "en,uk,ru"
+        type: string
   pull_request:
     branches: [main, docs/ecosystem-operating-model]
   push:
@@ -60,6 +65,7 @@ jobs:
       - name: Stage combined firmware
         env:
           APPLICATION_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.scaleprinter_ref || 'main' }}
+          CT_LOCALIZATION_LOCALES: ${{ inputs.localization_locales || 'en,uk,ru' }}
         run: |
           set -euo pipefail
           SOURCE="projects/ct_transition_v0_1"
@@ -68,6 +74,15 @@ jobs:
           mkdir -p "$DEST"
           cp "$SOURCE/ct_transition_v0_1.ino" "$DEST/"
           cp "$SOURCE"/*.h "$DEST/"
+          CATALOG_ARGS=(--catalog localization/ct.json)
+          if [ -f "external/ScalePrinter/localization/scaleprinter.json" ]; then
+            CATALOG_ARGS+=(--catalog external/ScalePrinter/localization/scaleprinter.json)
+          fi
+          python3 tools/localization/build_catalogs.py \\
+            "${CATALOG_ARGS[@]}" \\
+            --locales "$CT_LOCALIZATION_LOCALES" \\
+            --output-cpp "$DEST/ct_localization_generated.h" \\
+            --output-js "$DEST/ct_localization_generated.js"
           cp "$APP/ct_application_binding.h" "$DEST/ct_application_binding.h"
           for file in "$APP"/*.h; do
             [ "$(basename "$file")" = "ct_application_binding.h" ] || cp "$file" "$DEST/"
