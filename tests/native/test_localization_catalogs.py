@@ -41,13 +41,16 @@ class LocalizationCatalogTests(unittest.TestCase):
             self.assertIn("placeholder mismatch", result.stderr)
 
     def test_duplicate_keys_across_catalogs_are_rejected(self):
-        result = subprocess.run(
-            ["python3", str(TOOL), "--catalog", str(CATALOG),
-             "--catalog", str(CATALOG), "--locales", "en,uk", "--check-only"],
-            text=True, capture_output=True
-        )
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("duplicate localization key", result.stderr)
+        with tempfile.TemporaryDirectory() as tmp:
+            second = Path(tmp) / "duplicate.json"
+            second.write_text(CATALOG.read_text(encoding="utf-8"), encoding="utf-8")
+            result = subprocess.run(
+                ["python3", str(TOOL), "--catalog", str(CATALOG),
+                 "--catalog", str(second), "--locales", "en,uk", "--check-only"],
+                text=True, capture_output=True
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("duplicate localization key", result.stderr)
 
     def test_generator_falls_back_to_english(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
