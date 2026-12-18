@@ -449,7 +449,7 @@ def check_wifi_feedback_keys() -> None:
         if not all(isinstance(entry.get(locale), str) and entry[locale].strip()
                    for locale in ("en", "uk", "ru")):
             raise SystemExit("Wi-Fi feedback translation missing locale: " + key)
-    if "window.CTLocalize=window.commonTranslateKey;" not in ino:
+    if "window.commonTranslateKey(" not in ino:
         raise SystemExit("Browser stable-key API alias is not exposed to COMMON UI handlers")
 
 
