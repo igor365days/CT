@@ -111,16 +111,22 @@ def generate(catalogs, requested):
         ""
     ]
     js_text = "\n".join(js)
+    # Legacy source aliases are consumed by the browser compatibility translator.
+    # They are already embedded in CT_LOCALIZATION_JS below, so do not duplicate
+    # their strings in the C++ PROGMEM lookup table.
+    cpp_records = {
+        key: values for key, values in ordered.items() if ".legacy." not in key
+    }
     cpp = [
         "// Generated from localization catalogs. Do not edit.",
         "#pragma once", "#include <stddef.h>", "#include <pgmspace.h>",
         "struct CtLocalizationRecord { const char* key; const char* values[" + str(len(selected)) + "]; };",
-        "static const size_t CT_LOCALIZATION_COUNT = " + str(len(ordered)) + ";",
+        "static const size_t CT_LOCALIZATION_COUNT = " + str(len(cpp_records)) + ";",
         "static const size_t CT_LOCALIZATION_LANGUAGE_COUNT = " + str(len(selected)) + ";",
         "static const char* const CT_LOCALIZATION_LANGUAGES[] PROGMEM = {" + ", ".join(c_string(x) for x in selected) + "};",
         "static const CtLocalizationRecord CT_LOCALIZATION_RECORDS[] PROGMEM = {"
     ]
-    for key, values in ordered.items():
+    for key, values in cpp_records.items():
         cpp.append("  {" + c_string(key) + ", {" +
                    ", ".join(c_string(values[x]) for x in selected) + "}},")
     cpp += ["};", "static const char CT_LOCALIZATION_JS[] PROGMEM = " + c_string(js_text) + ";", ""]
