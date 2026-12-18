@@ -51,13 +51,13 @@ def load_catalog(path: Path):
         if not isinstance(entry.get("en"), str) or not entry["en"].strip():
             raise ValueError(f"{path}: {key}: non-empty English translation is required")
         source = entry.get("source")
-        if source is not None and (not isinstance(source, str) or not source or "\\x00" in source):
+        if source is not None and (not isinstance(source, str) or not source or "\x00" in source):
             raise ValueError(f"{path}: {key}: source must be a non-empty string without NUL")
         base = sorted(PLACEHOLDER_RE.findall(entry["en"]))
         for locale, value in entry.items():
             if locale == "source":
                 continue
-            if not isinstance(value, str) or not value.strip() or "\\x00" in value:
+            if not isinstance(value, str) or not value.strip() or "\x00" in value:
                 raise ValueError(f"{path}: {key}: {locale} translation must be a non-empty string without NUL")
             if sorted(PLACEHOLDER_RE.findall(value)) != base:
                 raise ValueError(f"{path}: {key}: placeholder mismatch in {locale}")
