@@ -453,7 +453,7 @@ def check_generated_browser_catalog_is_current() -> None:
     if ast.literal_eval(match.group(1)) != script:
         raise SystemExit("Embedded browser catalog differs from the generated JavaScript resource")
     generated_js = (SKETCH / "ct_localization_generated.js").read_text(encoding="utf-8")
-    if "window.CTLocalize=window.commonTranslateKey;" not in generated_js:
+    if "window.commonTranslateKey=function(key)" not in generated_js:
         raise SystemExit("Browser stable-key API alias is not exposed to COMMON UI handlers")
 
 
