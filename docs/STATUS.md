@@ -195,26 +195,35 @@ The small variation between the page header and detailed memory panel reflects s
 
 ## Localization foundation — PR #31 in validation
 
-- PR [#31](https://github.com/igor365days/CT/pull/31), branch `feat/localization-foundation`; not merged. Audit implementation commit: `db8e2571e22fef62fe8fd31ade54b89d7a55f113`. Documentation record updated separately afterward.
+- PR [#31](https://github.com/igor365days/CT/pull/31), branch `feat/localization-foundation`; current HEAD `7b4fcedde0afcc517ce198a3bbc4910581e6c0e1`; open, mergeable and not merged.
 - Main baseline: `12d2b48de9e5bb0f5a0dbc01ea1cea5c0e0f90dc`.
-- Current ownership: CT owns locale selection/persistence and runtime API; CT contains only `ct.*`; APPLICATION catalogs remain in their own repositories. Standalone CT staging includes only the CT catalog. Integration staging may include an APPLICATION catalog when supplied by that APPLICATION.
-- Catalog: 151 entries (146 `ct.legacy.*` aliases, three language-name labels and two descriptive navigation labels). Only the two navigation keys are wired into C++-rendered CT UI. The rest of CT UI remains on transitional phrase aliases or hardcoded text; ScalePrinter has not yet migrated.
-- Audit fixes in PR #31: validate requested locale codes and mandatory unique English, enforce selected locales declared by each catalog, reject NULs, reject duplicate legacy source aliases, restore generator negative tests, fix the duplicate `Language` alias, regenerate committed C++/JS resources and verify exact reproducibility. The reduced `en,uk` output is checked to exclude Russian translation fields.
-- Runtime API is in `ct_localization.h` and the CT runtime translation unit. C++ lookup uses binary search over sorted PROGMEM records; unknown key returns the key and unknown locale falls back to English. Browser `commonTranslate(source)` remains as a compatibility layer. Native tests cover catalog/generator rules; the C++ runtime lookup itself is not yet independently tested in native tests.
-- Exact CI for implementation commit `db8e2571e22fef62fe8fd31ade54b89d7a55f113`:
-  - Platform [run 50254607678](https://github.com/igor365days/CT/actions/runs/50254607678): native tests, standalone ESP32-C3 and Classic ESP32 builds, and delivery assembly passed.
-  - Localization [run 50254607698](https://github.com/igor365days/CT/actions/runs/50254607698): 12 catalog/generator tests and generated-resource checks passed.
-  - CT + ScalePrinter integration [run 50254607707](https://github.com/igor365days/CT/actions/runs/50254607707): both targets passed; this is composition/compile validation, not evidence that ScalePrinter UI uses localization.
-  - Exact-main resource baseline [run 50254607666](https://github.com/igor365days/CT/actions/runs/50254607666): both targets passed.
-  - Release dry-run [run 50254607663](https://github.com/igor365days/CT/actions/runs/50254607663): native tests passed; target compilation/package verification was still in progress at this record.
-- Controlled build profile: Arduino ESP32 core 3.3.12, partition `min_spiffs`, same FQBN and warnings profile. Main baseline and PR build identity strings were normalized to equal width.
-
+- Exact-head successful CI:
+  - Localization validation [run 50255265140](https://github.com/igor365days/CT/actions/runs/50255265140).
+  - Baseline resource audit [run 50255265063](https://github.com/igor365days/CT/actions/runs/50255265063).
+  - CT + ScalePrinter integration [run 50255265030](https://github.com/igor365days/CT/actions/runs/50255265030), both target builds passed. This is composition/compile evidence, not evidence of ScalePrinter UI localization.
+  - CT platform validation and delivery [run 50255265050](https://github.com/igor365days/CT/actions/runs/50255265050).
+  - CT release dry-run [run 50255265099](https://github.com/igor365days/CT/actions/runs/50255265099), completed successfully: native tests, both standalone target builds, package generation and verification passed; stable publication was skipped as expected.
+- Catalog: 151 entries (146 `ct.legacy.*` aliases, three language labels and two descriptive navigation keys). Only the two navigation keys are wired into C++-rendered UI. Most CT UI still needs migration; ScalePrinter has not migrated.
+- Controlled build profile: Arduino ESP32 core 3.3.12, `min_spiffs`, identical FQBN and comparable build identity.
+  
   | Target | Main Flash | PR Flash | Delta | Main static RAM | PR static RAM |
   |---|---:|---:|---:|---:|---:|
   | ESP32-C3 | 1,217,981 B | 1,245,589 B | +27,608 B (+2.27%) | 40,368 B | 40,368 B |
   | Classic ESP32 | 1,132,068 B | 1,158,080 B | +26,012 B (+2.30%) | 49,952 B | 49,952 B |
 
-- Flash increase is the compiled localization catalog/runtime cost. Static RAM did not change. These are compiler build metrics, not runtime Heap, minimum free Heap, largest block, stack high-water or CPU measurements; no runtime measurements have been collected specifically for this change.
-- PR [#30](https://github.com/igor365days/CT/pull/30) is the earlier catalog/generator-only implementation. Its essential functionality is subsumed by #31; its additional negative validation cases were restored in #31. No unique feature requiring a separate merge was identified. Do not merge or close #30 without explicit user approval.
-- Remaining migration: shared header/navigation, home/dashboard, network/Wi-Fi, status/diagnostics, identity, security/authentication, OTA/maintenance/error pages, browser dynamic messages and ScalePrinter in its own repository. Preserve `commonTranslate(source)` until all legacy usages have moved to stable keys.
+- The Flash increase is approximately 2.3%; compiler-reported static RAM is unchanged. These are build metrics only. Runtime Heap, minimum free Heap, largest block, stack high-water and CPU have not been measured for this change.
+- C++ runtime source review:
+  - Null locale is rejected by `commonLocalizationHasLocale`; null and unknown locales select English through locale index 0.
+  - Out-of-range language index returns nullptr.
+  - Null key returns an empty string; unknown key returns the original key.
+  - Binary search reads catalog pointers with `pgm_read_ptr`, and lookup does not copy strings or allocate heap.
+  - This is static inspection. Actual production C++ runtime functions still need dedicated native tests.
+- Browser source review:
+  - `/common-localization.js` is emitted before `/common-ui.js`; the selected locale is validated and assigned before the generated catalog code runs.
+  - The generated resource exposes `commonTranslateKey`, `commonTranslateSource` and backward-compatible `commonTranslate`.
+  - The CT language selector posts to the CT-owned handler, which validates and persists the locale.
+  - This is static source inspection only. Real browser execution, dynamic DOM updates and compatibility with existing COMMON UI scripts have not yet been tested.
+- The 12 generator/catalog native tests and generated-resource reproducibility checks passed. They do not test C++ runtime lookup.
+- PR #30 remains open and untouched. Do not merge or close it without explicit approval.
 - No PR merge, PR close or stable release operation has been performed.
+- Next validation work: add minimal native tests that execute the production C++ runtime implementation without duplicating it or adding firmware dependencies; then perform browser-level tests of locale loading, key lookup, legacy translation and selector persistence. Do not declare PR #31 ready for acceptance until these checks and a final review pass.
