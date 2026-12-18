@@ -167,3 +167,32 @@ No PR merge or stable release operation has been performed for PR #31. Keep `com
 - Initial localization validation exposed a test-only defect: the new status-page regression check used `json.loads` without importing `json`.
 - The test file was corrected to import `json`. The failure did not establish a firmware defect; all 13 pre-existing catalog tests completed successfully before the missing-import exception.
 - Revalidation is required on the new exact head before any PASS is recorded.
+
+
+## Exact-head combined candidate verification — 2026-12-18
+
+The combined CT localization candidate has now passed all principal CI checks on source HEAD `02d6ac374338cef68a668c2ea607ffe3ce6ee059`, exposed through validation-only PR [#35](https://github.com/igor365days/CT/pull/35):
+
+| Check | Workflow run | Result |
+|---|---:|---|
+| Catalog, runtime tests and deterministic generated-resource comparison | [50272214463](https://github.com/igor365days/CT/actions/runs/50272214463) | PASS |
+| Native tests, standalone ESP32-C3 and Classic ESP32, delivery assembly | [50272214537](https://github.com/igor365days/CT/actions/runs/50272214537) | PASS |
+| CT + ScalePrinter integration compile, both targets | [50272214462](https://github.com/igor365days/CT/actions/runs/50272214462) | PASS |
+| Release dry-run, both standalone targets and package verification | [50272214662](https://github.com/igor365days/CT/actions/runs/50272214662) | PASS; stable publication skipped |
+
+The generator check confirms the committed `ct_localization_generated.h` and `ct_localization_generated.js` are byte-for-byte consistent with `tools/localization/build_catalogs.py` for `en,uk,ru`. The catalog has 345 messages. No runtime JSON parsing or additional localization task was introduced.
+
+The candidate's compile-time resource profile (Arduino ESP32 core 3.3.12, `min_spiffs`) is:
+
+| Target | Main baseline Flash | Candidate Flash | Delta | Static RAM delta |
+|---|---:|---:|---:|---:|
+| ESP32-C3 | 1,217,981 B | 1,282,963 B | +64,982 B (+5.34%) | 0 B |
+| Classic ESP32 | 1,132,068 B | 1,195,584 B | +63,516 B (+5.61%) | 0 B |
+
+Compared with the foundation candidate (265 messages), the network-result and /status migration add 30,230 B on ESP32-C3 and 30,304 B on Classic ESP32; static RAM is unchanged. These are build metrics only, not runtime resource measurements.
+
+The dedicated baseline-audit workflow was initially skipped because it was restricted to PR #31. Its condition has been extended to include validation PR #35; a new exact-head CI run is required to capture the automated baseline audit. This does not invalidate the directly comparable build metrics above, but the automated baseline job is not yet PASS for this candidate.
+
+The standalone delivery package and per-target firmware are available as Actions artifacts from platform run 50272214537 (complete package artifact 17214684664; ESP32-C3 artifact 17215568669; Classic ESP32 artifact 17215384771). The release dry-run also produced complete package artifact 17216036858. No stable tag or release was published.
+
+PR #35 is validation-only and must not be merged. PRs #31, #33 and #34 remain separate and unmerged. Physical OTA installation, locale switching and UI verification on both boards remain outstanding. Keep `commonTranslate(source)` until all legacy call sites are migrated.
