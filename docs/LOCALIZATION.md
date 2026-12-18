@@ -159,3 +159,11 @@ No PR merge or stable release operation has been performed for PR #31. Keep `com
 - Diagnostic calculations, sampling-on-request behavior, numeric values, FreeRTOS stack units and existing runtime APIs are unchanged. No timer, task, background sampler, buffer or new runtime allocation was added.
 - Native regression coverage checks all status keys and all three locale values, and guards the existing heap/stack diagnostic APIs.
 - Static source/catalog review passed. CI and both firmware builds remain unverified because repository workflows do not trigger for PRs targeting intermediate feature branches.
+
+
+### CI feedback and test correction — 2026-12-18
+
+- The combined validation PR #35 triggered the repository workflows after being marked ready for review.
+- Initial localization validation exposed a test-only defect: the new status-page regression check used `json.loads` without importing `json`.
+- The test file was corrected to import `json`. The failure did not establish a firmware defect; all 13 pre-existing catalog tests completed successfully before the missing-import exception.
+- Revalidation is required on the new exact head before any PASS is recorded.
