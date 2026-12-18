@@ -1895,7 +1895,7 @@ private:
         }
     }
 };
-void htmlHeaderStream(HtmlStreamWriter& html, const String& title);
+void htmlHeaderStream(HtmlStreamWriter& html, const char* titleKey);
 void htmlFooterStream(HtmlStreamWriter& html);
 bool saveUiLanguage();
 
@@ -3768,7 +3768,7 @@ bool requireServiceAuth()
     beginHtmlStreamResponse(401);
 
     HtmlStreamWriter html;
-    htmlHeaderStream(html, "Сервисная авторизация");
+    htmlHeaderStream(html, "ct.page.title.service_authorization");
     html += "<h1>Требуется сервисный пароль</h1>";
     html += "<div class='warning'>";
     html += "Для выполнения этой операции требуется сервисный пароль.";
@@ -3868,7 +3868,7 @@ void handleLogin()
         logLoginHeap("POST wrong password: before stream");
         beginHtmlStreamResponse(401);
         HtmlStreamWriter html(384);
-        htmlHeaderStream(html, "Вход в контроллер");
+        htmlHeaderStream(html, "ct.page.title.login");
         html += "<h1>Вход в контроллер</h1>";
         html += "<div class='warning'>Неверный пароль администратора.</div>";
         html += "<form method='POST' action='/login'>";
@@ -3890,7 +3890,7 @@ void handleLogin()
     server.setContentLength(CONTENT_LENGTH_UNKNOWN);
     server.send(200, "text/html; charset=UTF-8", "");
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Вход в контроллер");
+    htmlHeaderStream(html, "ct.page.title.login");
     html += "<h1>Вход в контроллер</h1>";
     html += "<div class='info'>Для доступа к веб-интерфейсу требуется пароль администратора.</div>";
     html += "<form method='POST' action='/login'>";
@@ -3924,7 +3924,7 @@ void commonSetAppHeaderInfo(const char* info)
 }
 
 
-void htmlHeaderStream(HtmlStreamWriter& html, const String& title)
+void htmlHeaderStream(HtmlStreamWriter& html, const char* titleKey)
 {
 
     html +=
@@ -3947,6 +3947,7 @@ void htmlHeaderStream(HtmlStreamWriter& html, const String& title)
     html +=
         "<title>";
 
+    const char* title = commonLocalizationTranslate(titleKey, uiLanguage.c_str());
     html.writeEscaped(title);
 
     html +=
@@ -4184,7 +4185,7 @@ void handleRoot()
     server.setContentLength(CONTENT_LENGTH_UNKNOWN);
     server.send(200, "text/html; charset=UTF-8", "");
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "COMMON");
+    htmlHeaderStream(html, "ct.page.title.common");
     html += "<p>";
     html += commonLocalizationTranslate("ct.dashboard.intro", uiLanguage.c_str());
     html += "</p>";
@@ -4335,7 +4336,7 @@ void handleCommonStatus()
 
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Состояние контроллера");
+    htmlHeaderStream(html, "ct.page.title.status");
     html += "<h1 class='network-page-title'>Состояние контроллера</h1>";
 
     html += "<div class='info'><b>Состояние платформы</b><div class='status-info-grid'>";
@@ -4469,7 +4470,7 @@ void handleNetwork()
     if (!requireWebAuth()) return;
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Сеть");
+    htmlHeaderStream(html, "ct.page.title.network");
     html += "<h1>Network</h1>";
     html += "<div class='network-profile-link'><a class='button' href='/profiles'>Профили</a></div>";
     html += "<div class='info network-info'><h2>Текущие настройки сети</h2>";
@@ -4530,7 +4531,7 @@ void handleWiFiProfilesPage()
     }
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Профили Wi-Fi");
+    htmlHeaderStream(html, "ct.page.title.wifi_profiles");
     html += "<h1 class='network-page-title'>Профили подключения к сети</h1><p class='page-intro'>Сохранённые сетевые профили (до 5).</p>";
     if (savedWiFiProfileCount == 0) html += "<div class='info'>Сохранённых профилей пока нет.</div>";
     for (uint8_t i=0; i<savedWiFiProfileCount; ++i)
@@ -4586,7 +4587,7 @@ void handleWiFiProfileEditPage()
     SavedWiFiProfile& p = savedWiFiProfiles[index];
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Редактирование профиля");
+    htmlHeaderStream(html, "ct.page.title.profile_edit");
     html += "<h1 class='network-page-title'>Редактирование профиля</h1><form method='POST' action='/profile-update' id='profileForm'>";
     char profileIndex[12];
     snprintf(profileIndex, sizeof(profileIndex), "%d", index);
@@ -4723,7 +4724,7 @@ void handleWiFiProfileSelectPage()
     }
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Выбор профиля");
+    htmlHeaderStream(html, "ct.page.title.profile_select");
     html += "<h1 class='network-page-title'>Выбрать профиль и подключиться</h1>";
     if (!savedWiFiProfileCount) html += "<p>Нет сохранённых профилей. Сначала подключитесь к новой сети.</p>";
     else
@@ -4822,7 +4823,7 @@ void handleWiFiProfileConnect()
 
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Подключение к профилю");
+    htmlHeaderStream(html, "ct.page.title.profile_connect");
     html += "<h1>Подключение к профилю</h1><p>Выбран профиль: <b>";
     html.writeEscaped(wifiSsid);
     html += "</b>.</p><p>Контроллер применит профиль и перезапустится для подключения.</p><p>После перезапуска откройте контроллер по новому IP-адресу.</p>";
@@ -4840,10 +4841,7 @@ void handleNetworkNew()
 
     HtmlStreamWriter html;
 
-    htmlHeaderStream(
-            html,
-            "Сеть"
-        );
+    htmlHeaderStream(html, "ct.page.title.network");
 
     // --------------------------------------------------------
     // Setup / Recovery information
@@ -5232,7 +5230,7 @@ void handleNetworkSave()
         beginHtmlStreamResponse(400);
 
         HtmlStreamWriter html;
-        htmlHeaderStream(html, "Ошибка");
+        htmlHeaderStream(html, "ct.page.title.error");
         html += "<h1>Не удалось выбрать профиль</h1>";
         html += "<p>Список профилей изменился. Повторите операцию.</p>";
         html += "<p><a class='button' href='/network-new'>Вернуться к подключению</a></p>";
@@ -5371,7 +5369,7 @@ void handleNetworkSave()
         beginHtmlStreamResponse();
 
         HtmlStreamWriter html;
-        htmlHeaderStream(html, "Выбор профиля для замены");
+        htmlHeaderStream(html, "ct.page.title.profile_replace");
         html += "<h1>Список профилей заполнен</h1>";
         html += "<p>Сохранено пять профилей. Выберите профиль, который можно заменить новой сетью:</p>";
         html += "<form action='/network-save' method='POST'>";
@@ -5459,7 +5457,7 @@ void handleNetworkSave()
 
                 beginHtmlStreamResponse(500);
                 HtmlStreamWriter errorHtml;
-                htmlHeaderStream(errorHtml, "Ошибка сохранения профиля");
+                htmlHeaderStream(errorHtml, "ct.page.title.profile_save_error");
                 errorHtml += "<h1>Не удалось сохранить Wi-Fi профиль</h1>";
                 errorHtml += "<p>Подключение к новой сети установлено, но профиль не записан в постоянную память. Перезапуск отменён, чтобы не потерять доступ к контроллеру.</p>";
                 errorHtml += "<p>Текущая Wi-Fi связь остаётся активной. Повторите сохранение профиля.</p>";
@@ -5475,7 +5473,7 @@ void handleNetworkSave()
                 restoreOldCommonConfig();
                 beginHtmlStreamResponse(500);
                 HtmlStreamWriter errorHtml;
-                htmlHeaderStream(errorHtml, "Ошибка сохранения");
+                htmlHeaderStream(errorHtml, "ct.page.title.save_error");
                 errorHtml += "<h1>Не удалось сохранить настройки Wi-Fi</h1>";
                 errorHtml += "<p>Профиль восстановлен насколько позволило хранилище. Подключение остаётся активным; перезапуск отменён.</p>";
                 htmlFooterStream(errorHtml);
@@ -5485,7 +5483,7 @@ void handleNetworkSave()
 
             beginHtmlStreamResponse();
             HtmlStreamWriter html;
-            htmlHeaderStream(html, "Wi-Fi подключен");
+            htmlHeaderStream(html, "ct.page.title.wifi_connected");
             html += "<h1>Wi-Fi подключен</h1>";
             html += "<div class='info'>";
             html += "<b>SSID:</b> ";
@@ -5556,7 +5554,7 @@ void handleNetworkSave()
         beginHtmlStreamResponse();
 
         HtmlStreamWriter html;
-        htmlHeaderStream(html, "Ошибка подключения");
+        htmlHeaderStream(html, "ct.page.title.connection_error");
         html += "<h1>Wi-Fi не подключен</h1>";
         html += "<div class='warning'>";
         html += "<b>SSID:</b> ";
@@ -5583,7 +5581,7 @@ void handleNetworkSave()
         restoreOldCommonConfig();
         beginHtmlStreamResponse(500);
         HtmlStreamWriter errorHtml;
-        htmlHeaderStream(errorHtml, "Ошибка сохранения профиля");
+        htmlHeaderStream(errorHtml, "ct.page.title.profile_save_error");
         errorHtml += "<h1>Не удалось сохранить Wi-Fi профиль</h1>";
         errorHtml += "<p>Новая сеть не применена, перезапуск отменён. Проверьте доступность NVS и повторите операцию.</p>";
         htmlFooterStream(errorHtml);
@@ -5598,7 +5596,7 @@ void handleNetworkSave()
         restoreOldCommonConfig();
         beginHtmlStreamResponse(500);
         HtmlStreamWriter errorHtml;
-        htmlHeaderStream(errorHtml, "Ошибка сохранения");
+        htmlHeaderStream(errorHtml, "ct.page.title.save_error");
         errorHtml += "<h1>Не удалось сохранить настройки сети</h1>";
         errorHtml += "<p>Предыдущие настройки восстановлены насколько позволило хранилище. Изменения не применены, перезапуск отменён.</p>";
         htmlFooterStream(errorHtml);
@@ -5609,7 +5607,7 @@ void handleNetworkSave()
     beginHtmlStreamResponse();
 
     HtmlStreamWriter html;
-    htmlHeaderStream(html, "Сеть сохранена");
+    htmlHeaderStream(html, "ct.page.title.network_saved");
     html += "<h1>Настройки сохранены</h1>";
     html += "<div class='info'>";
     html += "<b>SSID:</b> "; html.writeEscaped(wifiSsid); html += "<br>";
@@ -5647,7 +5645,7 @@ void handleDevice()
     beginHtmlStreamResponse();
 
     HtmlStreamWriter html;
-    htmlHeaderStream(html, "Устройство");
+    htmlHeaderStream(html, "ct.page.title.device");
 
     html += "<h1>Устройство</h1>";
     html += "<form action='/device-save' method='POST'>";
@@ -5732,7 +5730,7 @@ void handleDeviceSave()
 
         beginHtmlStreamResponse(500);
         HtmlStreamWriter errorHtml;
-        htmlHeaderStream(errorHtml, "Ошибка сохранения");
+        htmlHeaderStream(errorHtml, "ct.page.title.save_error");
         errorHtml += "<h1>Не удалось сохранить настройки</h1>";
         errorHtml += "<p>Хранилище настроек недоступно или запись завершилась ошибкой. Изменения не применены.</p>";
         errorHtml += "<p><a href='/device'>Вернуться</a></p>";
@@ -5744,7 +5742,7 @@ void handleDeviceSave()
     beginHtmlStreamResponse();
 
     HtmlStreamWriter html;
-    htmlHeaderStream(html, "Сохранено");
+    htmlHeaderStream(html, "ct.page.title.saved");
     html += "<h1>Сохранено</h1>";
     html += "<p><a href='/device'>Вернуться</a></p>";
     htmlFooterStream(html);
@@ -5887,7 +5885,7 @@ void handleSecuritySave()
         {
             beginHtmlStreamResponse(400);
             HtmlStreamWriter html;
-            htmlHeaderStream(html, "Ошибка");
+            htmlHeaderStream(html, "ct.page.title.error");
             html += "<h1>Ошибка</h1><p>Пароль должен содержать не менее 4 символов.</p>";
             html += "<p><a href='/security'>Вернуться</a></p>";
             htmlFooterStream(html);
@@ -5899,7 +5897,7 @@ void handleSecuritySave()
         {
             beginHtmlStreamResponse(400);
             HtmlStreamWriter html;
-            htmlHeaderStream(html, "Ошибка");
+            htmlHeaderStream(html, "ct.page.title.error");
             html += "<h1>Ошибка</h1><p>Пароли не совпадают.</p>";
             html += "<p><a href='/security'>Вернуться</a></p>";
             htmlFooterStream(html);
@@ -5914,7 +5912,7 @@ void handleSecuritySave()
             webPassword = oldPassword;
             beginHtmlStreamResponse(500);
             HtmlStreamWriter errorHtml;
-            htmlHeaderStream(errorHtml, "Ошибка сохранения");
+            htmlHeaderStream(errorHtml, "ct.page.title.save_error");
             errorHtml += "<h1>Не удалось сохранить пароль администратора</h1>";
             errorHtml += "<p>Старый пароль оставлен без изменений.</p>";
             errorHtml += "<p><a href='/security'>Вернуться</a></p>";
@@ -5925,7 +5923,7 @@ void handleSecuritySave()
 
         beginHtmlStreamResponse();
         HtmlStreamWriter html;
-        htmlHeaderStream(html, "Пароль изменён");
+        htmlHeaderStream(html, "ct.page.title.password_changed");
         html += "<h1>Пароль администратора изменён</h1>";
         html += "<p>Новый пароль будет использоваться при следующем запросе авторизации.</p>";
         html += "<p><a href='/security'>Вернуться в раздел Безопасность</a></p>";
@@ -5943,7 +5941,7 @@ void handleSecuritySave()
             logAuthEvent("SERVICE", false, "service");
             beginHtmlStreamResponse(401);
             HtmlStreamWriter html;
-            htmlHeaderStream(html, "Ошибка");
+            htmlHeaderStream(html, "ct.page.title.error");
             html += "<h1>Ошибка</h1><p>Неверный сервисный пароль.</p>";
             html += "<p><a href='/security'>Вернуться в раздел Безопасность</a></p>";
             htmlFooterStream(html);
@@ -5960,7 +5958,7 @@ void handleSecuritySave()
         {
             beginHtmlStreamResponse(400);
             HtmlStreamWriter html;
-            htmlHeaderStream(html, "Ошибка");
+            htmlHeaderStream(html, "ct.page.title.error");
             html += "<h1>Ошибка</h1><p>Пароль должен содержать не менее 4 символов.</p>";
             html += "<p><a href='/security'>Вернуться</a></p>";
             htmlFooterStream(html);
@@ -5972,7 +5970,7 @@ void handleSecuritySave()
         {
             beginHtmlStreamResponse(400);
             HtmlStreamWriter html;
-            htmlHeaderStream(html, "Ошибка");
+            htmlHeaderStream(html, "ct.page.title.error");
             html += "<h1>Ошибка</h1><p>Пароли не совпадают.</p>";
             html += "<p><a href='/security'>Вернуться</a></p>";
             htmlFooterStream(html);
@@ -5987,7 +5985,7 @@ void handleSecuritySave()
             servicePassword = oldPassword;
             beginHtmlStreamResponse(500);
             HtmlStreamWriter errorHtml;
-            htmlHeaderStream(errorHtml, "Ошибка сохранения");
+            htmlHeaderStream(errorHtml, "ct.page.title.save_error");
             errorHtml += "<h1>Не удалось сохранить сервисный пароль</h1>";
             errorHtml += "<p>Старый пароль оставлен без изменений.</p>";
             errorHtml += "<p><a href='/security'>Вернуться</a></p>";
@@ -5998,7 +5996,7 @@ void handleSecuritySave()
 
         beginHtmlStreamResponse();
         HtmlStreamWriter html;
-        htmlHeaderStream(html, "Пароль изменён");
+        htmlHeaderStream(html, "ct.page.title.password_changed");
         html += "<h1>Сервисный пароль изменён</h1>";
         html += "<p>Новый пароль будет использоваться при следующем запросе авторизации.</p>";
         html += "<p><a href='/security'>Вернуться в раздел Безопасность</a></p>";
@@ -6021,7 +6019,7 @@ void handleSecurity()
 
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Безопасность");
+    htmlHeaderStream(html, "ct.page.title.security");
     html += "<p><a href='/'>Настройки устройства</a></p>";
     html += "<h1>Безопасность</h1>";
 
@@ -6065,7 +6063,7 @@ void handleCommonConnections()
     }
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Подключения периферии");
+    htmlHeaderStream(html, "ct.page.title.peripheral_connections");
     html += "<main><h1 class='network-page-title'>Подключения периферии</h1>";
     html += "<p class='page-intro'>Настройки принадлежат COMMON. Профиль весов APPLICATION должен соответствовать параметрам UART.</p>";
     html += "<form action='/connections-save' method='POST'>";
@@ -6161,7 +6159,7 @@ void handleMaintenance()
 
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Обслуживание");
+    htmlHeaderStream(html, "ct.page.title.maintenance");
 
     html += "<main class='maintenance-page'>";
     html += "<h1 class='network-page-title'>Обслуживание</h1>";
@@ -6221,10 +6219,7 @@ void handleOTA()
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
 
-    htmlHeaderStream(
-        html,
-        "Обновление прошивки"
-    );
+    htmlHeaderStream(html, "ct.page.title.firmware_update");
 
     html +=
         "<h1>Обновление прошивки</h1>";
@@ -6506,7 +6501,7 @@ void handleResetSettings()
 
     beginHtmlStreamResponse();
     HtmlStreamWriter html;
-    htmlHeaderStream(html, "Reset Settings");
+    htmlHeaderStream(html, "ct.page.title.reset_settings");
     html += "<h1>Настройки сброшены</h1>";
     html += "<p>Контроллер будет перезапущен и перейдет в режим первоначальной настройки.</p>";
     html += "<p>После перезапуска подключитесь к Wi-Fi сети контроллера и откройте:</p>";
@@ -6573,7 +6568,7 @@ void handleFactoryReset()
 
     beginHtmlStreamResponse();
     HtmlStreamWriter html;
-    htmlHeaderStream(html, "Factory Reset");
+    htmlHeaderStream(html, "ct.page.title.factory_reset");
     html += "<h1>Factory Reset выполнен</h1>";
     html += "<p>Контроллер будет перезапущен и перейдет в режим первоначальной настройки.</p>";
     html += "<p>После перезапуска подключитесь к Wi-Fi сети контроллера и откройте:</p>";
@@ -6595,7 +6590,7 @@ void handleRestart()
 
     beginHtmlStreamResponse();
     HtmlStreamWriter html;
-    htmlHeaderStream(html, "Restart");
+    htmlHeaderStream(html, "ct.page.title.restart");
     html += "<h1>Перезапуск</h1>";
     html += "<p>Контроллер перезапускается.</p>";
     html += "<p>Страница автоматически обновится после восстановления контроллера.</p>";

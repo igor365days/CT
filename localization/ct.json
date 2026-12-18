@@ -990,6 +990,136 @@
       "uk": "Перезапуск і скидання налаштувань",
       "ru": "Перезагрузка и сброс настроек",
       "source": null
+    },
+    "ct.page.title.service_authorization": {
+      "en": "Service authorization",
+      "uk": "Сервісна авторизація",
+      "ru": "Сервисная авторизация"
+    },
+    "ct.page.title.login": {
+      "en": "Controller login",
+      "uk": "Вхід до контролера",
+      "ru": "Вход в контроллер"
+    },
+    "ct.page.title.common": {
+      "en": "COMMON",
+      "uk": "COMMON",
+      "ru": "COMMON"
+    },
+    "ct.page.title.status": {
+      "en": "Controller status",
+      "uk": "Стан контролера",
+      "ru": "Состояние контроллера"
+    },
+    "ct.page.title.network": {
+      "en": "Network",
+      "uk": "Мережа",
+      "ru": "Сеть"
+    },
+    "ct.page.title.wifi_profiles": {
+      "en": "Wi-Fi profiles",
+      "uk": "Профілі Wi-Fi",
+      "ru": "Профили Wi-Fi"
+    },
+    "ct.page.title.profile_edit": {
+      "en": "Edit profile",
+      "uk": "Редагування профілю",
+      "ru": "Редактирование профиля"
+    },
+    "ct.page.title.profile_select": {
+      "en": "Select profile",
+      "uk": "Вибір профілю",
+      "ru": "Выбор профиля"
+    },
+    "ct.page.title.profile_connect": {
+      "en": "Connect to profile",
+      "uk": "Підключення до профілю",
+      "ru": "Подключение к профилю"
+    },
+    "ct.page.title.error": {
+      "en": "Error",
+      "uk": "Помилка",
+      "ru": "Ошибка"
+    },
+    "ct.page.title.profile_replace": {
+      "en": "Select profile to replace",
+      "uk": "Виберіть профіль для заміни",
+      "ru": "Выбор профиля для замены"
+    },
+    "ct.page.title.profile_save_error": {
+      "en": "Profile save error",
+      "uk": "Помилка збереження профілю",
+      "ru": "Ошибка сохранения профиля"
+    },
+    "ct.page.title.save_error": {
+      "en": "Save error",
+      "uk": "Помилка збереження",
+      "ru": "Ошибка сохранения"
+    },
+    "ct.page.title.wifi_connected": {
+      "en": "Wi-Fi connected",
+      "uk": "Wi-Fi підключено",
+      "ru": "Wi-Fi подключен"
+    },
+    "ct.page.title.connection_error": {
+      "en": "Connection error",
+      "uk": "Помилка підключення",
+      "ru": "Ошибка подключения"
+    },
+    "ct.page.title.network_saved": {
+      "en": "Network saved",
+      "uk": "Мережу збережено",
+      "ru": "Сеть сохранена"
+    },
+    "ct.page.title.device": {
+      "en": "Device",
+      "uk": "Пристрій",
+      "ru": "Устройство"
+    },
+    "ct.page.title.saved": {
+      "en": "Saved",
+      "uk": "Збережено",
+      "ru": "Сохранено"
+    },
+    "ct.page.title.password_changed": {
+      "en": "Password changed",
+      "uk": "Пароль змінено",
+      "ru": "Пароль изменён"
+    },
+    "ct.page.title.security": {
+      "en": "Security",
+      "uk": "Безпека",
+      "ru": "Безопасность"
+    },
+    "ct.page.title.peripheral_connections": {
+      "en": "Peripheral connections",
+      "uk": "Підключення периферії",
+      "ru": "Подключения периферии"
+    },
+    "ct.page.title.maintenance": {
+      "en": "Maintenance",
+      "uk": "Обслуговування",
+      "ru": "Обслуживание"
+    },
+    "ct.page.title.firmware_update": {
+      "en": "Firmware update",
+      "uk": "Оновлення прошивки",
+      "ru": "Обновление прошивки"
+    },
+    "ct.page.title.reset_settings": {
+      "en": "Reset Settings",
+      "uk": "Скинути налаштування",
+      "ru": "Сброс настроек"
+    },
+    "ct.page.title.factory_reset": {
+      "en": "Factory Reset",
+      "uk": "Скидання до заводських налаштувань",
+      "ru": "Сброс к заводским настройкам"
+    },
+    "ct.page.title.restart": {
+      "en": "Restart",
+      "uk": "Перезапуск",
+      "ru": "Перезагрузка"
     }
   }
 }

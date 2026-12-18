@@ -229,7 +229,7 @@ def check_dashboard_stable_keys() -> None:
     if any(key not in dashboard for key in required):
         raise SystemExit("Dashboard must use stable localization keys for all visible card text")
 
-    header_start = ino.rfind("void htmlHeaderStream(HtmlStreamWriter& html, const String& title)")
+    header_start = ino.rfind("void htmlHeaderStream(HtmlStreamWriter& html, const char* titleKey)")
     header_end = ino.find("void htmlFooterStream(HtmlStreamWriter& html)", header_start)
     header = ino[header_start:header_end]
     for key in [
@@ -241,6 +241,20 @@ def check_dashboard_stable_keys() -> None:
             raise SystemExit("Shared navigation or locale selector missing stable key: " + key)
     if 'html += "Українська"' in header or 'html += "Русский"' in header:
         raise SystemExit("Language selector labels must use translated catalog values")
+
+
+def check_page_titles_use_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    calls = re.findall(
+        r'htmlHeaderStream\\(\\s*(?:html|errorHtml)\\s*,\\s*"([^"]+)"\\s*\\)',
+        ino,
+    )
+    if not calls:
+        raise SystemExit("No CT page header calls were found")
+    if any(not key.startswith("ct.page.title.") for key in calls):
+        raise SystemExit("Every CT page title must use a stable ct.page.title.* key")
+    if "commonLocalizationTranslate(titleKey, uiLanguage.c_str())" not in ino:
+        raise SystemExit("Shared HTML header must translate page-title keys using the active locale")
 
 
 def check_firmware_browser_wiring() -> None:
@@ -292,6 +306,7 @@ def main() -> None:
     run_cpp_runtime_test()
     run_generated_browser_api_test()
     check_dashboard_stable_keys()
+    check_page_titles_use_stable_keys()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
 
