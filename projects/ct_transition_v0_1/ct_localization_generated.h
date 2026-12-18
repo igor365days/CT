@@ -6,7 +6,6 @@ struct CtLocalizationRecord { const char* key; const char* values[3]; };
 static const size_t CT_LOCALIZATION_COUNT = 136;
 static const size_t CT_LOCALIZATION_LANGUAGE_COUNT = 3;
 static const char* const CT_LOCALIZATION_LANGUAGES[] PROGMEM = {"en", "uk", "ru"};
-static const CtLocalizationRecord CT_LOCALIZATION_RECORDS[] PROGMEM = {
   {"ct.dashboard.identity.description", {"Name, serial number and controller type", "Ім’я, серійний номер і тип контролера", "Имя, серийный номер и тип контроллера"}},
   {"ct.dashboard.identity.title", {"Identity", "Ідентифікація", "Идентификация"}},
   {"ct.dashboard.intro", {"System settings and controller maintenance.", "Системні налаштування та обслуговування контролера.", "Системные настройки и обслуживание контроллера."}},
@@ -89,6 +88,13 @@ static const CtLocalizationRecord CT_LOCALIZATION_RECORDS[] PROGMEM = {
   {"ct.wifi.feedback.selected_config_save_failed", {"Could not save the selected network configuration. The connection was not started.", "Не вдалося зберегти вибрану конфігурацію мережі. Підключення не розпочато.", "Не удалось сохранить выбранную конфигурацию сети. Подключение не начато."}},
   {"ct.wifi.feedback.ssid_required", {"A Wi-Fi network name (SSID) is required.", "Необхідно вказати назву мережі Wi-Fi (SSID).", "Необходимо указать имя сети Wi-Fi (SSID)."}},
   {"ct.wifi.feedback.storage_unavailable", {"Wi-Fi profile storage is temporarily unavailable.", "Сховище профілів Wi-Fi тимчасово недоступне.", "Хранилище профилей Wi-Fi временно недоступно."}},
+  {"ct.wifi.profile.cancel", {"Cancel", "Скасувати", "Отмена"}},
+  {"ct.wifi.profile.ip_acquisition", {"IP configuration", "Отримання IP", "Получение IP"}},
+  {"ct.wifi.profile.new_password_hint", {"New Wi-Fi password (leave blank to keep the current password)", "Новий пароль Wi-Fi (залиште порожнім, щоб не змінювати)", "Новый пароль Wi-Fi (оставьте пустым, чтобы не менять)"}},
+  {"ct.wifi.profile.save", {"Save", "Зберегти", "Сохранить"}},
+  {"ct.wifi.profile.service_password", {"Service password", "Сервісний пароль", "Сервисный пароль"}},
+  {"ct.wifi.profile.ssid", {"Network SSID", "SSID мережі", "SSID сети"}},
+  {"ct.wifi.profile.subnet_mask", {"Subnet mask", "Маска підмережі", "Маска подсети"}},
   {"ct.wifi.profile_connect.after_restart", {"After restart, open the controller at its new IP address.", "Після перезапуску відкрийте контролер за новою IP-адресою.", "После перезапуска откройте контроллер по новому IP-адресу."}},
   {"ct.wifi.profile_connect.apply_restart", {"The controller will apply this profile and restart to connect.", "Контролер застосує профіль і перезапуститься для підключення.", "Контроллер применит профиль и перезапустится для подключения."}},
   {"ct.wifi.profile_connect.heading", {"Connecting to profile", "Підключення до профілю", "Подключение к профилю"}},
@@ -97,13 +103,6 @@ static const CtLocalizationRecord CT_LOCALIZATION_RECORDS[] PROGMEM = {
   {"ct.wifi.profile_select.heading", {"Select a profile and connect", "Вибрати профіль і підключитися", "Выбрать профиль и подключиться"}},
   {"ct.wifi.profile_select.none", {"No saved profiles. Connect to a new network first.", "Немає збережених профілів. Спочатку підключіться до нової мережі.", "Нет сохранённых профилей. Сначала подключитесь к новой сети."}},
   {"ct.wifi.profile_select.saved_profile", {"Saved profile", "Збережений профіль", "Сохранённый профиль"}},
-  {"ct.wifi.profile.cancel", {"Cancel", "Скасувати", "Отмена"}},
-  {"ct.wifi.profile.ip_acquisition", {"IP configuration", "Отримання IP", "Получение IP"}},
-  {"ct.wifi.profile.new_password_hint", {"New Wi-Fi password (leave blank to keep the current password)", "Новий пароль Wi-Fi (залиште порожнім, щоб не змінювати)", "Новый пароль Wi-Fi (оставьте пустым, чтобы не менять)"}},
-  {"ct.wifi.profile.save", {"Save", "Зберегти", "Сохранить"}},
-  {"ct.wifi.profile.service_password", {"Service password", "Сервісний пароль", "Сервисный пароль"}},
-  {"ct.wifi.profile.ssid", {"Network SSID", "SSID мережі", "SSID сети"}},
-  {"ct.wifi.profile.subnet_mask", {"Subnet mask", "Маска підмережі", "Маска подсети"}},
   {"ct.wifi.profiles.active", {"Active profile", "Активний профіль", "Активный профиль"}},
   {"ct.wifi.profiles.back", {"Back to Network", "Назад до мережі", "Назад к сети"}},
   {"ct.wifi.profiles.delete", {"Delete", "Видалити", "Удалить"}},
