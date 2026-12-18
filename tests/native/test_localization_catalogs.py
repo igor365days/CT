@@ -148,7 +148,7 @@ class LocalizationCatalogTests(unittest.TestCase):
             generated_cpp = cpp.read_text(encoding="utf-8")
             generated_js = js.read_text(encoding="utf-8")
             self.assertIn('CT_LOCALIZATION_LANGUAGE_COUNT = 2', generated_cpp)
-            self.assertIn('"locales":["en","uk"]', generated_js)
+            self.assertIn('locales:["en", "uk"]', generated_js)
             self.assertNotIn('"ru":', generated_js)
 
 if __name__ == "__main__":
