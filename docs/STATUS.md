@@ -208,7 +208,7 @@ The small variation between the page header and detailed memory panel reflects s
 
 ## Network feedback localization — PR #32 (2026-12-18)
 
-- PR [#32](https://github.com/igor365days/CT/pull/32), branch `feat/network-feedback-localization`, is open and unmerged. Current verified source head: `5c4437b71c0944093b1578a986783d47462edb16`.. PR #31 and PR #30 remain open and unmerged; `main` remains `12d2b48de9e5bb0f5a0dbc01ea1cea5c0e0f90dc`.
+- PR [#32](https://github.com/igor365days/CT/pull/32), branch `feat/network-feedback-localization`, is open and unmerged. Current PR HEAD is `2c96c1160be90310bbefa5a05c28ed23a158216d`. The immediately preceding code-verification head is `5c4437b71c0944093b1578a986783d47462edb16`; the only commit after it changes this STATUS.md file.nd PR #30 remain open and unmerged; `main` remains `12d2b48de9e5bb0f5a0dbc01ea1cea5c0e0f90dc`.
 - The CT catalog has 282 messages: 136 descriptive stable keys and 146 browser compatibility aliases. 17 new `ct.wifi.feedback.*` keys have complete English, Ukrainian and Russian translations. All 17 are referenced by CT firmware call sites.
 - Network UI migration covers Wi-Fi scan and interrupted browser request feedback, profile validation/storage errors, save results, connection failures, and persistent-storage rollback outcomes. Legacy `commonTranslate(source)` remains required by unmigrated pages and has not been removed.
 - Generated browser JS and embedded C++ PROGMEM resources were synchronized with the generator output format. The locale list formatting mismatch was corrected on `dd737e0`; the CI localization-validation workflow on this exact commit completed SUCCESS (run 50268772983).
