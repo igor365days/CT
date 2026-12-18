@@ -1601,13 +1601,13 @@
       "en": "Scanning for Wi-Fi networks...",
       "uk": "Триває сканування мереж Wi-Fi...",
       "ru": "Выполняется поиск сетей Wi-Fi...",
-      "source": "Идёт сканирование Wi-Fi сетей..."
+      "source": null
     },
     "ct.wifi.feedback.connection_interrupted": {
       "en": "Connection to the controller was interrupted. Check the controller status.",
       "uk": "З’єднання з контролером перервано. Перевірте стан контролера.",
       "ru": "Соединение с контроллером прервано. Проверьте состояние контроллера.",
-      "source": "Соединение с контроллером прервано. Проверьте состояние контроллера."
+      "source": null
     },
     "ct.wifi.feedback.storage_unavailable": {
       "en": "Wi-Fi profile storage is temporarily unavailable.",
