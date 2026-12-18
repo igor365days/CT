@@ -445,6 +445,48 @@ def check_network_save_outcomes_use_stable_keys() -> None:
                 raise SystemExit("Missing locale " + locale + " for " + key)
 
 
+
+def check_status_page_uses_stable_localization_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    catalog = json.loads((ROOT / "localization/ct.json").read_text(encoding="utf-8"))
+    required = [
+        "ct.status.title", "ct.status.platform", "ct.status.common_lifecycle",
+        "ct.status.application_lifecycle", "ct.status.application_state_age",
+        "ct.status.application_last_error", "ct.status.ct_version", "ct.status.mode",
+        "ct.status.common_configuration", "ct.status.completed", "ct.status.not_completed",
+        "ct.status.device_id", "ct.status.serial_number", "ct.status.not_set", "ct.status.name",
+        "ct.status.controller_type", "ct.status.microcontroller_model", "ct.status.chip_revision",
+        "ct.status.flash_size", "ct.status.uptime", "ct.status.days_short", "ct.status.hours_short",
+        "ct.status.minutes_short", "ct.status.free_ram", "ct.status.ct_build_identity",
+        "ct.status.build_type", "ct.status.source_branch", "ct.status.commit", "ct.status.ci_build",
+        "ct.status.application_build_identity", "ct.status.application_not_selected",
+        "ct.status.version", "ct.status.git_commit", "ct.status.git_branch", "ct.status.pull_request",
+        "ct.status.build_type_app", "ct.status.memory_snapshot", "ct.status.total_heap",
+        "ct.status.used_heap", "ct.status.free_now", "ct.status.minimum_free_since_boot",
+        "ct.status.largest_contiguous_block", "ct.status.heap_fragmentation_estimate",
+        "ct.status.loop_stack_minimum", "ct.status.application_stack_minimum",
+        "ct.status.task_not_created", "ct.status.queue_overflows", "ct.status.heap_fragmentation_note",
+        "ct.status.flash_ota", "ct.status.current_firmware_size", "ct.status.ota_available",
+        "ct.status.physical_flash", "ct.status.flash_ota_note", "ct.status.network", "ct.status.state",
+        "ct.status.connected", "ct.status.not_connected_wifi", "ct.status.ap_ip", "ct.status.rssi",
+        "ct.status.open_network_settings",
+    ]
+    missing_source = [key for key in required if key not in ino]
+    missing_catalog = [key for key in required if key not in catalog["messages"]]
+    if missing_source or missing_catalog:
+        raise SystemExit(
+            "Status page localization incomplete; source="
+            + ", ".join(missing_source)
+            + "; catalog="
+            + ", ".join(missing_catalog)
+        )
+    for key in required:
+        translations = catalog["messages"][key]
+        if not all(isinstance(translations.get(locale), str) and translations[locale] for locale in ("en", "uk", "ru")):
+            raise SystemExit("Missing en/uk/ru status translation: " + key)
+    if "ESP.getFreeHeap()" not in ino or "uxTaskGetStackHighWaterMark" not in ino:
+        raise SystemExit("Status page runtime memory diagnostics were unexpectedly removed")
+
 def main() -> None:
     run_cpp_runtime_test()
     run_generated_browser_api_test()
@@ -454,6 +496,7 @@ def main() -> None:
     check_wifi_setup_and_profile_forms_use_stable_keys()
     check_network_status_and_profile_list_use_stable_keys()
     check_network_save_outcomes_use_stable_keys()
+    check_status_page_uses_stable_localization_keys()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
 
