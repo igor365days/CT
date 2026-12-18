@@ -4862,8 +4862,7 @@ void handleNetworkNew()
         html +=
             "<div class='warning'>";
 
-        html +=
-            htmlWriteLocalized(html, "ct.wifi.setup.access_point_notice");
+        htmlWriteLocalized(html, "ct.wifi.setup.access_point_notice");
 
         html +=
             "<br><br>";
@@ -4918,8 +4917,7 @@ void handleNetworkNew()
         "id='networkScanButton' "
         "type='submit'>";
 
-    html +=
-        htmlWriteLocalized(html, "ct.wifi.setup.refresh");
+    htmlWriteLocalized(html, "ct.wifi.setup.refresh");
 
     html +=
         "</button>";
@@ -5038,8 +5036,7 @@ void handleNetworkNew()
         html +=
             "<p>";
 
-        html +=
-            htmlWriteLocalized(html, "ct.wifi.setup.scan_not_updated");
+        htmlWriteLocalized(html, "ct.wifi.setup.scan_not_updated");
 
         html +=
             "</p>";
@@ -5074,7 +5071,7 @@ void handleNetworkNew()
     html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.wifi.setup.ip_acquisition"); html += "</label><select id='dhcp' name='dhcp'>";
     html += "<option value='1'";
     if (dhcp) html += " selected";
-    html += ">DHCP</option><option value='0'";
+    html += ">"; htmlWriteLocalized(html, "ct.network.dhcp"); html += "</option><option value='0'";
     if (!dhcp) html += " selected";
     html += ">"; htmlWriteLocalized(html, "ct.network.static_ip_mode"); html += "</option></select></div>";
     html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.network.static_ip"); html += "</label><input type='text' id='staticIp' name='ip' value='";
@@ -5105,26 +5102,22 @@ void handleNetworkNew()
     htmlWriteLocalized(html, "ct.wifi.setup.port_forward_warning");
     html += "</div>";
 
-    html +=
-        "<button id='networkSaveButton' type='submit' disabled>"
-        "");
+    html += "<button id='networkSaveButton' type='submit' disabled>";
     htmlWriteLocalized(html, "ct.wifi.setup.save_connect");
     html += "</button>";
-        "</button>";
 
     html += "</form>";
 
-    html +=
-        "<div id='serviceModal' class='service-modal-overlay'>"
-        "<div class='service-modal-panel'>"
-        "<h2>"); htmlWriteLocalized(html, "ct.wifi.setup.service_password_required"); html += "</h2>"
-        "<p>"); htmlWriteLocalized(html, "ct.wifi.setup.service_password_required_desc"); html += "</p>"
-        "<label>"); htmlWriteLocalized(html, "ct.wifi.profile.service_password"); html += "</label>"
-        "<input type='password' id='networkServicePassword' autocomplete='current-password'>"
-        "<div class='service-modal-actions'>"
-        "<button type='button' id='serviceConfirmButton'>"); htmlWriteLocalized(html, "ct.wifi.setup.confirm"); html += "</button>"
-        "<button type='button' id='serviceCancelButton'>"); htmlWriteLocalized(html, "ct.wifi.setup.cancel"); html += "</button>"
-        "</div></div></div>";
+    html += "<div id='serviceModal' class='service-modal-overlay'>";
+    html += "<div class='service-modal-panel'>";
+    html += "<h2>"; htmlWriteLocalized(html, "ct.wifi.setup.service_password_required"); html += "</h2>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.wifi.setup.service_password_required_desc"); html += "</p>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.wifi.profile.service_password"); html += "</label>";
+    html += "<input type='password' id='networkServicePassword' autocomplete='current-password'>";
+    html += "<div class='service-modal-actions'>";
+    html += "<button type='button' id='serviceConfirmButton'>"; htmlWriteLocalized(html, "ct.wifi.setup.confirm"); html += "</button>";
+    html += "<button type='button' id='serviceCancelButton'>"; htmlWriteLocalized(html, "ct.wifi.setup.cancel"); html += "</button>";
+    html += "</div></div></div>";
 
 
 
@@ -5135,51 +5128,49 @@ void handleNetworkNew()
     html +=
         "<div class='info'>";
 
-    html +=
-        "<b>"); htmlWriteLocalized(html, "ct.wifi.setup.current_state"); html += ":</b><br>";
+    html += "<b>"; htmlWriteLocalized(html, "ct.wifi.setup.current_state"); html += ":</b><br>";
 
     if (
         WiFi.status() ==
         WL_CONNECTED
     )
     {
-        html +=
-            htmlWriteLocalized(html, "ct.wifi.setup.connected"); html += "<br>";
+        htmlWriteLocalized(html, "ct.wifi.setup.connected");
+        html += "<br>";
 
         html +=
             "SSID: ";
         html.writeEscaped(WiFi.SSID());
         html += "<br>";
 
-        html +=
-            "IP: ";
+        htmlWriteLocalized(html, "ct.network.ip_address");
+        html += ": ";
         html += WiFi.localIP();
         html += "<br>";
 
-        html +=
-            htmlWriteLocalized(html, "ct.wifi.setup.mask"); html += " ";
+        htmlWriteLocalized(html, "ct.wifi.setup.mask");
+        html += " ";
         html += WiFi.subnetMask();
         html += "<br>";
 
-        html +=
-            htmlWriteLocalized(html, "ct.wifi.setup.gateway"); html += " ";
+        htmlWriteLocalized(html, "ct.wifi.setup.gateway");
+        html += " ";
         html += WiFi.gatewayIP();
         html += "<br>";
 
-        html +=
-            htmlWriteLocalized(html, "ct.wifi.setup.dns"); html += " ";
+        htmlWriteLocalized(html, "ct.wifi.setup.dns");
+        html += " ";
         html += WiFi.dnsIP();
         html += "<br>";
 
-        html +=
-            htmlWriteLocalized(html, "ct.wifi.setup.rssi"); html += " ";
+        htmlWriteLocalized(html, "ct.wifi.setup.rssi");
+        html += " ";
         html += (int)WiFi.RSSI();
         html += " dBm";
     }
     else
     {
-        html +=
-            htmlWriteLocalized(html, "ct.wifi.setup.not_connected");
+        htmlWriteLocalized(html, "ct.wifi.setup.not_connected");
     }
 
     html +=
