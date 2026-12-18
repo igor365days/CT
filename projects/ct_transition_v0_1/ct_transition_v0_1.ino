@@ -907,6 +907,11 @@ bool commonConfigReadyForWrite = false;
 // COMMON interface language: en (default), uk, ru
 String uiLanguage = "en";
 
+const char* commonLocalizationCurrentLocale()
+{
+    return uiLanguage.c_str();
+}
+
 // Current operating mode
 String currentMode;
 
