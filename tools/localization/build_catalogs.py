@@ -51,14 +51,14 @@ def load_catalog(path: Path):
         if not isinstance(entry.get("en"), str) or not entry["en"].strip():
             raise ValueError(f"{path}: {key}: non-empty English translation is required")
         source = entry.get("source")
-        if source is not None and (not isinstance(source, str) or not source):
-            raise ValueError(f"{path}: {key}: source must be a non-empty string")
+        if source is not None and (not isinstance(source, str) or not source or "\\x00" in source):
+            raise ValueError(f"{path}: {key}: source must be a non-empty string without NUL")
         base = sorted(PLACEHOLDER_RE.findall(entry["en"]))
         for locale, value in entry.items():
             if locale == "source":
                 continue
-            if not isinstance(value, str) or not value.strip():
-                raise ValueError(f"{path}: {key}: {locale} translation must be non-empty")
+            if not isinstance(value, str) or not value.strip() or "\\x00" in value:
+                raise ValueError(f"{path}: {key}: {locale} translation must be a non-empty string without NUL")
             if sorted(PLACEHOLDER_RE.findall(value)) != base:
                 raise ValueError(f"{path}: {key}: placeholder mismatch in {locale}")
         normalized[key] = entry
@@ -68,15 +68,29 @@ def c_string(value: str) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 def generate(catalogs, requested):
+    if not requested or "en" not in requested or len(set(requested)) != len(requested):
+        raise ValueError("--locales must contain en exactly once")
+    if any(not isinstance(locale, str) or not LOCALE_RE.fullmatch(locale) for locale in requested):
+        raise ValueError("--locales contains an invalid locale code")
     selected = ["en"] + [x for x in requested if x != "en"]
     records = {}
+    source_to_key = {}
     namespaces = set()
     for path, (namespace, locales, messages) in catalogs.items():
+        missing_locales = set(selected) - set(locales)
+        if missing_locales:
+            raise ValueError(f"{path}: selected locales are not declared: {sorted(missing_locales)}")
         for key, entry in messages.items():
             if key in records:
                 raise ValueError(f"duplicate localization key across catalogs: {key}")
             records[key] = {locale: entry.get(locale, entry["en"]) for locale in selected}
-            records[key]["source"] = entry.get("source")
+            source = entry.get("source")
+            if source is not None:
+                previous = source_to_key.get(source)
+                if previous is not None:
+                    raise ValueError(f"duplicate localization source alias {source!r}: {previous} and {key}")
+                source_to_key[source] = key
+            records[key]["source"] = source
         if namespace in namespaces:
             raise ValueError(f"duplicate localization namespace across catalogs: {namespace}")
         namespaces.add(namespace)
