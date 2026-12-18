@@ -52,3 +52,11 @@ The initial generator is a foundation. Wiring generated resources into the firmw
 5. Add regression checks that detect newly introduced untranslated UI strings and verify standalone CT excludes APPLICATION resources.
 
 No step changes the CT / APPLICATION ownership boundary.
+
+## Runtime API (initial CT implementation)
+
+The generated `ct_localization_generated.h` is consumed by `ct_localization.h`. The public inline API provides locale availability, locale enumeration, stable-key lookup and a compatibility source-string lookup. It returns immutable flash-resident strings and uses a sorted catalog with binary search for stable-key lookup; it allocates no heap memory and creates no background task.
+
+The shared browser resource is generated from the same catalog and served by CT as `/common-localization.js` before the existing COMMON UI behavior script. The legacy `commonTranslate(source)` entry point remains available during the staged migration and preserves exact/substring translation behavior for existing pages. Source phrases are transitional aliases only; new UI code should use stable namespaced keys.
+
+The initial firmware catalog includes the 146 existing COMMON phrase translations, migrated without changing their wording, plus navigation labels. The existing NVS language preference and current three-language selector remain CT-owned. APPLICATION catalog aggregation is supported by the generator but still needs integration into each APPLICATION build pipeline before app-owned resources are available in a combined firmware.
