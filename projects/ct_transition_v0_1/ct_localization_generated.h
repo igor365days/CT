@@ -1,11 +1,3 @@
-// Generated from localization catalogs. Do not edit.
-#pragma once
-#include <stddef.h>
-#include <pgmspace.h>
-struct CtLocalizationRecord { const char* key; const char* values[3]; };
-static const size_t CT_LOCALIZATION_COUNT = 136;
-static const size_t CT_LOCALIZATION_LANGUAGE_COUNT = 3;
-static const char* const CT_LOCALIZATION_LANGUAGES[] PROGMEM = {"en", "uk", "ru"};
   {"ct.dashboard.identity.description", {"Name, serial number and controller type", "Ім’я, серійний номер і тип контролера", "Имя, серийный номер и тип контроллера"}},
   {"ct.dashboard.identity.title", {"Identity", "Ідентифікація", "Идентификация"}},
   {"ct.dashboard.intro", {"System settings and controller maintenance.", "Системні налаштування та обслуговування контролера.", "Системные настройки и обслуживание контроллера."}},
