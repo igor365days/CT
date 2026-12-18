@@ -402,6 +402,49 @@ def check_network_status_and_profile_list_use_stable_keys() -> None:
     if missing:
         raise SystemExit("Network status/profile list missing stable localization keys: " + ", ".join(missing))
 
+
+def check_network_save_outcomes_use_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    catalog = (ROOT / "localization/ct.json").read_text(encoding="utf-8")
+    required = [
+        "ct.network.save.wifi_profile_error",
+        "ct.network.save.wifi_profile_connection_not_persisted",
+        "ct.network.save.wifi_profile_retry",
+        "ct.network.save.wifi_settings_error",
+        "ct.network.save.profile_restored_restart_cancelled",
+        "ct.network.status.wifi_connected",
+        "ct.network.status.subnet_mask",
+        "ct.network.save.new_configuration_saved_restart_3s",
+        "ct.network.save.after_restart_connect_to_network",
+        "ct.network.save.old_setup_address_unavailable",
+        "ct.network.status.wifi_not_connected",
+        "ct.network.save.new_configuration_not_saved_old_preserved",
+        "ct.network.save.profile_not_saved_retry",
+        "ct.network.save.network_not_applied_restart_cancelled",
+        "ct.network.save.network_settings_error",
+        "ct.network.save.previous_settings_restored",
+        "ct.network.save.settings_saved",
+        "ct.network.save.restarting_to_connect_new_network",
+        "ct.network.save.connection_details_after_connect",
+    ]
+    missing_source = [key for key in required if f'commonLocalizationTranslate("{key}"' not in ino]
+    missing_catalog = [key for key in required if f'"{key}"' not in catalog]
+    if missing_source or missing_catalog:
+        raise SystemExit(
+            "Network save localization incomplete; source="
+            + ", ".join(missing_source)
+            + "; catalog="
+            + ", ".join(missing_catalog)
+        )
+    for key in required:
+        match = re.search(r'"' + re.escape(key) + r'"\s*:\s*\{([^}]+)\}', catalog)
+        if not match:
+            raise SystemExit("Missing network result catalog entry: " + key)
+        for locale in ['"en":', '"uk":', '"ru":']:
+            if locale not in match.group(1):
+                raise SystemExit("Missing locale " + locale + " for " + key)
+
+
 def main() -> None:
     run_cpp_runtime_test()
     run_generated_browser_api_test()
@@ -410,6 +453,7 @@ def main() -> None:
     check_network_overview_stable_keys()
     check_wifi_setup_and_profile_forms_use_stable_keys()
     check_network_status_and_profile_list_use_stable_keys()
+    check_network_save_outcomes_use_stable_keys()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
 
