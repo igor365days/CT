@@ -245,7 +245,7 @@ def check_dashboard_stable_keys() -> None:
 
 def check_page_titles_use_stable_keys() -> None:
     ino = INO.read_text(encoding="utf-8")
-    keys = re.findall(r'"(ct\.page\.title\.[a-z_]+)"', ino)
+    keys = re.findall(r'htmlHeaderStream\((?:html|errorHtml),\s*"(ct\.page\.title\.[a-z_]+)"\)', ino)
     if len(keys) != 39:
         raise SystemExit(f"Expected 39 stable CT page title references, found {len(keys)}")
     if "commonLocalizationTranslate(titleKey, uiLanguage.c_str())" not in ino:
