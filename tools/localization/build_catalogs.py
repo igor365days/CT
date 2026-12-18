@@ -7,9 +7,9 @@ import re
 import sys
 from pathlib import Path
 
-KEY_RE = re.compile(r"^[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)+$")
+KEY_RE = re.compile(r"^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$")
 LOCALE_RE = re.compile(r"^[a-z]{2}(?:-[A-Z]{2})?$")
-PLACEHOLDER_RE = re.compile(r"\\{([a-zA-Z_][a-zA-Z0-9_]*)\\}")
+PLACEHOLDER_RE = re.compile(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
 
 def unique_object(pairs):
     result = {}
@@ -127,8 +127,8 @@ def main():
                 raise ValueError("--output-cpp and --output-js are required unless --check-only")
             args.output_cpp.parent.mkdir(parents=True, exist_ok=True)
             args.output_js.parent.mkdir(parents=True, exist_ok=True)
-            args.output_cpp.write_text(cpp, encoding="utf-8", newline="\\n")
-            args.output_js.write_text(js, encoding="utf-8", newline="\\n")
+            args.output_cpp.write_text(cpp, encoding="utf-8", newline="\n")
+            args.output_js.write_text(js, encoding="utf-8", newline="\n")
         print(f"Localization OK: {sum(len(x[2]) for x in catalogs.values())} messages; locales={','.join(requested)}")
         return 0
     except ValueError as exc:
