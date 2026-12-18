@@ -402,6 +402,44 @@ def check_network_status_and_profile_list_use_stable_keys() -> None:
     if missing:
         raise SystemExit("Network status/profile list missing stable localization keys: " + ", ".join(missing))
 
+
+def check_wifi_feedback_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    catalog = __import__("json").loads((ROOT / "localization/ct.json").read_text(encoding="utf-8"))
+    required = [
+    "ct.wifi.feedback.scan_in_progress",
+    "ct.wifi.feedback.connection_interrupted",
+    "ct.wifi.feedback.storage_unavailable",
+    "ct.wifi.feedback.profile_index_invalid",
+    "ct.wifi.feedback.profile_ssid_required",
+    "ct.wifi.feedback.profile_duplicate",
+    "ct.wifi.feedback.profile_save_failed",
+    "ct.wifi.feedback.config_save_failed",
+    "ct.wifi.feedback.profile_order_save_failed",
+    "ct.wifi.feedback.selected_config_save_failed",
+    "ct.wifi.feedback.ssid_required",
+    "ct.wifi.feedback.save_success",
+    "ct.wifi.feedback.connection_failed",
+    "ct.wifi.feedback.profile_persistence_failed",
+    "ct.wifi.feedback.config_persistence_failed",
+    "ct.wifi.feedback.retry_profile_save",
+    "ct.wifi.feedback.profile_commit_failed",
+    ]
+    missing_catalog = [key for key in required if key not in catalog["messages"]]
+    missing_firmware = [key for key in required if key not in ino]
+    if missing_catalog:
+        raise SystemExit("Wi-Fi feedback catalog keys missing: " + ", ".join(missing_catalog))
+    if missing_firmware:
+        raise SystemExit("Wi-Fi feedback implementation missing catalog keys: " + ", ".join(missing_firmware))
+    for key in required:
+        entry = catalog["messages"][key]
+        if not all(isinstance(entry.get(locale), str) and entry[locale].strip()
+                   for locale in ("en", "uk", "ru")):
+            raise SystemExit("Wi-Fi feedback translation missing locale: " + key)
+    if "window.CTLocalize=window.commonTranslateKey;" not in ino:
+        raise SystemExit("Browser stable-key API alias is not exposed to COMMON UI handlers")
+
+
 def main() -> None:
     run_cpp_runtime_test()
     run_generated_browser_api_test()
@@ -410,6 +448,7 @@ def main() -> None:
     check_network_overview_stable_keys()
     check_wifi_setup_and_profile_forms_use_stable_keys()
     check_network_status_and_profile_list_use_stable_keys()
+    check_wifi_feedback_keys()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
 
