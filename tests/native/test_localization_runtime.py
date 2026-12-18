@@ -381,6 +381,27 @@ def check_wifi_setup_and_profile_forms_use_stable_keys() -> None:
     if "htmlWriteLocalized(HtmlStreamWriter& html, const char* key)" not in ino:
         raise SystemExit("Escaped HTML localization writer helper is missing")
 
+
+def check_network_status_and_profile_list_use_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    required = [
+        "ct.network.mode",
+        "ct.network.access_point",
+        "ct.network.access_point_ssid",
+        "ct.network.additional_wifi_connected",
+        "ct.network.saved_wifi_disconnected",
+        "ct.network.connection_profile",
+        "ct.network.ip_mode",
+        "ct.network.signal_strength",
+        "ct.wifi.profiles.edit",
+        "ct.wifi.profiles.delete",
+        "ct.wifi.profiles.back",
+        "ct.wifi.profiles.storage_unavailable",
+    ]
+    missing = [key for key in required if key not in ino]
+    if missing:
+        raise SystemExit("Network status/profile list missing stable localization keys: " + ", ".join(missing))
+
 def main() -> None:
     run_cpp_runtime_test()
     run_generated_browser_api_test()
@@ -388,6 +409,7 @@ def main() -> None:
     check_page_titles_use_stable_keys()
     check_network_overview_stable_keys()
     check_wifi_setup_and_profile_forms_use_stable_keys()
+    check_network_status_and_profile_list_use_stable_keys()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
 

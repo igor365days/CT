@@ -1524,6 +1524,78 @@
       "uk": "Після перезапуску відкрийте контролер за новою IP-адресою.",
       "ru": "После перезапуска откройте контроллер по новому IP-адресу.",
       "source": null
+    },
+    "ct.network.mode": {
+      "en": "Mode",
+      "uk": "Режим",
+      "ru": "Режим",
+      "source": null
+    },
+    "ct.network.access_point": {
+      "en": "Access point (AP)",
+      "uk": "Точка доступу (AP)",
+      "ru": "Точка доступа (AP)",
+      "source": null
+    },
+    "ct.network.access_point_ssid": {
+      "en": "Access point SSID",
+      "uk": "SSID точки доступу",
+      "ru": "SSID точки доступа",
+      "source": null
+    },
+    "ct.network.additional_wifi_connected": {
+      "en": "Also connected to Wi-Fi:",
+      "uk": "Додатково підключено до Wi-Fi:",
+      "ru": "Дополнительно подключено к Wi-Fi:",
+      "source": null
+    },
+    "ct.network.saved_wifi_disconnected": {
+      "en": "No connection to the saved Wi-Fi network.",
+      "uk": "Немає підключення до збереженої мережі Wi-Fi.",
+      "ru": "Подключение к сохранённой сети Wi-Fi отсутствует.",
+      "source": null
+    },
+    "ct.network.connection_profile": {
+      "en": "Connection / profile",
+      "uk": "Підключення / профіль",
+      "ru": "Подключение / профиль",
+      "source": null
+    },
+    "ct.network.ip_mode": {
+      "en": "IP mode",
+      "uk": "Режим IP",
+      "ru": "Режим IP",
+      "source": null
+    },
+    "ct.network.signal_strength": {
+      "en": "Signal strength",
+      "uk": "Рівень сигналу",
+      "ru": "Уровень сигнала",
+      "source": null
+    },
+    "ct.wifi.profiles.edit": {
+      "en": "Edit",
+      "uk": "Редагувати",
+      "ru": "Редактировать",
+      "source": null
+    },
+    "ct.wifi.profiles.delete": {
+      "en": "Delete",
+      "uk": "Видалити",
+      "ru": "Удалить",
+      "source": null
+    },
+    "ct.wifi.profiles.back": {
+      "en": "Back to Network",
+      "uk": "Назад до мережі",
+      "ru": "Назад к сети",
+      "source": null
+    },
+    "ct.wifi.profiles.storage_unavailable": {
+      "en": "Wi-Fi profile storage is temporarily unavailable. Please try again later.",
+      "uk": "Сховище Wi-Fi-профілів тимчасово недоступне. Повторіть спробу пізніше.",
+      "ru": "Хранилище Wi-Fi-профилей временно недоступно. Повторите попытку позже.",
+      "source": null
     }
   }
 }

@@ -4484,36 +4484,36 @@ void handleNetwork()
     if (currentMode == "SETUP" || currentMode == "RECOVERY")
     {
         html += "<div class='network-info-grid'>";
-        html += "<div><small>Режим</small><br><b>Точка доступа (AP)</b></div>";
-        html += "<div><small>SSID точки доступа</small><br>";
+        html += "<div><small>"; htmlWriteLocalized(html, "ct.network.mode"); html += "</small><br><b>"; htmlWriteLocalized(html, "ct.network.access_point"); html += "</b></div>";
+        html += "<div><small>"; htmlWriteLocalized(html, "ct.network.access_point_ssid"); html += "</small><br>";
         html.writeEscaped(deviceId);
-        html += "</div><div><small>IP-адрес</small><br>";
+        html += "</div><div><small>"; htmlWriteLocalized(html, "ct.network.ip_address"); html += "</small><br>";
         html += WiFi.softAPIP();
         html += "</div></div>";
         if (WiFi.status() == WL_CONNECTED)
         {
-            html += "<p>Дополнительно подключено к Wi-Fi: ";
+            html += "<p>"; htmlWriteLocalized(html, "ct.network.additional_wifi_connected"); html += " ";
             html.writeEscaped(WiFi.SSID());
             html += "</p>";
         }
-        else html += "<p>Подключение к сохранённой Wi-Fi сети отсутствует.</p>";
+        else { html += "<p>"; htmlWriteLocalized(html, "ct.network.saved_wifi_disconnected"); html += "</p>"; }
     }
     else if (WiFi.status() == WL_CONNECTED)
     {
         html += "<div class='network-info-grid'>";
-        html += "<div><small>Подключение / профиль</small><br><b>";
+        html += "<div><small>"; htmlWriteLocalized(html, "ct.network.connection_profile"); html += "</small><br><b>";
         html.writeEscaped(WiFi.SSID());
-        html += "</b></div><div><small>Режим IP</small><br>";
-        html += dhcp ? "DHCP" : "Статический IP";
-        html += "</div><div><small>IP-адрес</small><br>";
+        html += "</b></div><div><small>"; htmlWriteLocalized(html, "ct.network.ip_mode"); html += "</small><br>";
+        if (dhcp) htmlWriteLocalized(html, "ct.network.dhcp"); else htmlWriteLocalized(html, "ct.network.static_ip_mode");
+        html += "</div><div><small>"; htmlWriteLocalized(html, "ct.network.ip_address"); html += "</small><br>";
         html += WiFi.localIP();
-        html += "</div><div><small>Маска</small><br>";
+        html += "</div><div><small>"; htmlWriteLocalized(html, "ct.network.subnet_mask"); html += "</small><br>";
         html += WiFi.subnetMask();
-        html += "</div><div><small>Шлюз</small><br>";
+        html += "</div><div><small>"; htmlWriteLocalized(html, "ct.network.gateway"); html += "</small><br>";
         html += WiFi.gatewayIP();
-        html += "</div><div><small>DNS</small><br>";
+        html += "</div><div><small>"; htmlWriteLocalized(html, "ct.network.dns"); html += "</small><br>";
         html += WiFi.dnsIP();
-        html += "</div><div><small>Уровень сигнала</small><br>";
+        html += "</div><div><small>"; htmlWriteLocalized(html, "ct.network.signal_strength"); html += "</small><br>";
         char rssiText[5];
         snprintf(rssiText, sizeof(rssiText), "%d", (int)WiFi.RSSI());
         html += rssiText;
@@ -4533,7 +4533,7 @@ void handleWiFiProfilesPage()
     if (!requireWebAuth()) return;
     if (!wifiProfilesStorageReady)
     {
-        server.send(503, "text/plain; charset=UTF-8", "Хранилище Wi-Fi-профилей временно недоступно. Повторите попытку позже.");
+        server.send(503, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profiles.storage_unavailable", uiLanguage.c_str()));
         return;
     }
     beginHtmlStreamResponse();
@@ -4558,25 +4558,25 @@ void handleWiFiProfilesPage()
         if (active) { html += "<div class='profile-active'>"; htmlWriteLocalized(html, "ct.wifi.profiles.active"); html += "</div>"; }
         html += "<div class='profile-meta'>SSID: ";
         html.writeEscaped(p.ssid);
-        html += "<br>Режим IP: ";
-        html += p.dhcp ? "DHCP" : "Статический IP";
+        html += "<br>"; htmlWriteLocalized(html, "ct.network.ip_mode"); html += ": ";
+        if (p.dhcp) htmlWriteLocalized(html, "ct.network.dhcp"); else htmlWriteLocalized(html, "ct.network.static_ip_mode");
         if (!p.dhcp)
         {
-            html += "<br>IP: "; html.writeEscaped(p.ip);
-            html += "<br>Маска: "; html.writeEscaped(p.subnet);
-            html += "<br>Шлюз: "; html.writeEscaped(p.gateway);
-            html += "<br>DNS: "; html.writeEscaped(p.dns);
+            html += "<br>"; htmlWriteLocalized(html, "ct.network.ip_address"); html += ": "; html.writeEscaped(p.ip);
+            html += "<br>"; htmlWriteLocalized(html, "ct.network.subnet_mask"); html += ": "; html.writeEscaped(p.subnet);
+            html += "<br>"; htmlWriteLocalized(html, "ct.network.gateway"); html += ": "; html.writeEscaped(p.gateway);
+            html += "<br>"; htmlWriteLocalized(html, "ct.network.dns"); html += ": "; html.writeEscaped(p.dns);
         }
         html += "</div><div class='profile-actions'>";
         html += "<a class='button' href='/profile-edit-page?index=";
         html += profileIndex;
-        html += "'>Редактировать</a>";
+        html += "'>"; htmlWriteLocalized(html, "ct.wifi.profiles.edit"); html += "</a>";
         html += "<form class='profile-delete-form' data-profile-delete method='POST' action='/profile-delete'><input type='hidden' name='index' value='";
         html += profileIndex;
-        html += "'><button type='submit'>Удалить</button></form>";
+        html += "'><button type='submit'>"; htmlWriteLocalized(html, "ct.wifi.profiles.delete"); html += "</button></form>";
         html += "</div></div>";
     }
-    html += "<div class='form-actions'><a class='button' href='/network'>Назад к Network</a></div>";
+    html += "<div class='form-actions'><a class='button' href='/network'>"; htmlWriteLocalized(html, "ct.wifi.profiles.back"); html += "</a></div>";
     htmlFooterStream(html);
     html.finish();
 }
