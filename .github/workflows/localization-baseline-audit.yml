@@ -50,7 +50,7 @@ jobs:
           #pragma once
           #define CT_BUILD_COMMIT "$GITHUB_SHA"
           #define CT_BUILD_BRANCH "$GITHUB_HEAD_REF"
-          #define CT_BUILD_RUN "#$GITHUB_RUN_NUMBER"
+          #define CT_BUILD_RUN "#000"
           #define CT_BUILD_STAGE "ct-standalone"
           #define CT_APP_BUILD_NAME ""
           #define CT_APP_BUILD_VERSION ""
