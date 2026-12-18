@@ -910,7 +910,7 @@ String uiLanguage = "en";
 
 const char* commonLocalizationCurrentLocale()
 {
-    return uiLanguage.c_str();
+    return commonLocalizationLanguageAt(commonLocalizationLocaleIndex(uiLanguage.c_str()));
 }
 
 bool commonLocalizationHasLocale(const char* locale)

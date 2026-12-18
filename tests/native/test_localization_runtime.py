@@ -53,7 +53,9 @@ extern const char* applicationTranslationProbe();
 
 int main() {
     assert(commonLocalizationCurrentLocale() != nullptr);
-    assert(std::strcmp(commonLocalizationCurrentLocale(), "en") == 0);
+    const char* initialLocale = commonLocalizationCurrentLocale();
+    assert(std::strcmp(initialLocale, "en") == 0);
+    assert(initialLocale == commonLocalizationLanguageAt(0));
 
     assert(commonLocalizationHasLocale("en"));
     assert(commonLocalizationHasLocale("uk"));
@@ -97,6 +99,7 @@ int main() {
 
     uiLanguage = "uk";
     assert(std::strcmp(commonLocalizationCurrentLocale(), "uk") == 0);
+    assert(std::strcmp(initialLocale, "en") == 0);
     assert(std::strcmp(commonLocalizationTranslate("ct.navigation.language"), "Мова") == 0);
 
     // Separate translation unit models an APPLICATION consumer of the public API.
