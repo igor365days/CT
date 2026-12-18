@@ -49,7 +49,7 @@ String uiLanguage = "en";
 
 __PRODUCTION_LOCALIZATION_FUNCTIONS__
 
-extern const char* applicationTranslationProbe();
+extern bool applicationApiProbe();
 
 int main() {
     assert(commonLocalizationCurrentLocale() != nullptr);
@@ -103,15 +103,20 @@ int main() {
     assert(std::strcmp(commonLocalizationTranslate("ct.navigation.language"), "Мова") == 0);
 
     // Separate translation unit models an APPLICATION consumer of the public API.
-    assert(std::strcmp(applicationTranslationProbe(), "Мова") == 0);
+    assert(applicationApiProbe());
     return 0;
 }
 """
     consumer = r"""
 #include "ct_localization.h"
 
-const char* applicationTranslationProbe() {
-    return commonLocalizationTranslate("ct.navigation.language", "uk");
+bool applicationApiProbe() {
+    return commonLocalizationHasLocale("uk") &&
+           commonLocalizationLocaleIndex("uk") == 1 &&
+           std::strcmp(commonLocalizationCurrentLocale(), "uk") == 0 &&
+           std::strcmp(commonLocalizationLanguageAt(1), "uk") == 0 &&
+           std::strcmp(commonLocalizationTranslate("ct.navigation.language"), "Мова") == 0 &&
+           std::strcmp(commonLocalizationTranslate("ct.navigation.language", "uk"), "Мова") == 0;
 }
 """
 
