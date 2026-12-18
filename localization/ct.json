@@ -994,132 +994,158 @@
     "ct.page.title.service_authorization": {
       "en": "Service authorization",
       "uk": "Сервісна авторизація",
-      "ru": "Сервисная авторизация"
+      "ru": "Сервисная авторизация",
+      "source": null
     },
     "ct.page.title.login": {
       "en": "Controller login",
       "uk": "Вхід до контролера",
-      "ru": "Вход в контроллер"
+      "ru": "Вход в контроллер",
+      "source": null
     },
     "ct.page.title.common": {
       "en": "COMMON",
       "uk": "COMMON",
-      "ru": "COMMON"
+      "ru": "COMMON",
+      "source": null
     },
     "ct.page.title.status": {
       "en": "Controller status",
       "uk": "Стан контролера",
-      "ru": "Состояние контроллера"
+      "ru": "Состояние контроллера",
+      "source": null
     },
     "ct.page.title.network": {
       "en": "Network",
       "uk": "Мережа",
-      "ru": "Сеть"
+      "ru": "Сеть",
+      "source": null
     },
     "ct.page.title.wifi_profiles": {
       "en": "Wi-Fi profiles",
       "uk": "Профілі Wi-Fi",
-      "ru": "Профили Wi-Fi"
+      "ru": "Профили Wi-Fi",
+      "source": null
     },
     "ct.page.title.profile_edit": {
       "en": "Edit profile",
       "uk": "Редагування профілю",
-      "ru": "Редактирование профиля"
+      "ru": "Редактирование профиля",
+      "source": null
     },
     "ct.page.title.profile_select": {
       "en": "Select profile",
       "uk": "Вибір профілю",
-      "ru": "Выбор профиля"
+      "ru": "Выбор профиля",
+      "source": null
     },
     "ct.page.title.profile_connect": {
       "en": "Connect to profile",
       "uk": "Підключення до профілю",
-      "ru": "Подключение к профилю"
+      "ru": "Подключение к профилю",
+      "source": null
     },
     "ct.page.title.error": {
       "en": "Error",
       "uk": "Помилка",
-      "ru": "Ошибка"
+      "ru": "Ошибка",
+      "source": null
     },
     "ct.page.title.profile_replace": {
       "en": "Select profile to replace",
       "uk": "Виберіть профіль для заміни",
-      "ru": "Выбор профиля для замены"
+      "ru": "Выбор профиля для замены",
+      "source": null
     },
     "ct.page.title.profile_save_error": {
       "en": "Profile save error",
       "uk": "Помилка збереження профілю",
-      "ru": "Ошибка сохранения профиля"
+      "ru": "Ошибка сохранения профиля",
+      "source": null
     },
     "ct.page.title.save_error": {
       "en": "Save error",
       "uk": "Помилка збереження",
-      "ru": "Ошибка сохранения"
+      "ru": "Ошибка сохранения",
+      "source": null
     },
     "ct.page.title.wifi_connected": {
       "en": "Wi-Fi connected",
       "uk": "Wi-Fi підключено",
-      "ru": "Wi-Fi подключен"
+      "ru": "Wi-Fi подключен",
+      "source": null
     },
     "ct.page.title.connection_error": {
       "en": "Connection error",
       "uk": "Помилка підключення",
-      "ru": "Ошибка подключения"
+      "ru": "Ошибка подключения",
+      "source": null
     },
     "ct.page.title.network_saved": {
       "en": "Network saved",
       "uk": "Мережу збережено",
-      "ru": "Сеть сохранена"
+      "ru": "Сеть сохранена",
+      "source": null
     },
     "ct.page.title.device": {
       "en": "Device",
       "uk": "Пристрій",
-      "ru": "Устройство"
+      "ru": "Устройство",
+      "source": null
     },
     "ct.page.title.saved": {
       "en": "Saved",
       "uk": "Збережено",
-      "ru": "Сохранено"
+      "ru": "Сохранено",
+      "source": null
     },
     "ct.page.title.password_changed": {
       "en": "Password changed",
       "uk": "Пароль змінено",
-      "ru": "Пароль изменён"
+      "ru": "Пароль изменён",
+      "source": null
     },
     "ct.page.title.security": {
       "en": "Security",
       "uk": "Безпека",
-      "ru": "Безопасность"
+      "ru": "Безопасность",
+      "source": null
     },
     "ct.page.title.peripheral_connections": {
       "en": "Peripheral connections",
       "uk": "Підключення периферії",
-      "ru": "Подключения периферии"
+      "ru": "Подключения периферии",
+      "source": null
     },
     "ct.page.title.maintenance": {
       "en": "Maintenance",
       "uk": "Обслуговування",
-      "ru": "Обслуживание"
+      "ru": "Обслуживание",
+      "source": null
     },
     "ct.page.title.firmware_update": {
       "en": "Firmware update",
       "uk": "Оновлення прошивки",
-      "ru": "Обновление прошивки"
+      "ru": "Обновление прошивки",
+      "source": null
     },
     "ct.page.title.reset_settings": {
       "en": "Reset Settings",
       "uk": "Скинути налаштування",
-      "ru": "Сброс настроек"
+      "ru": "Сброс настроек",
+      "source": null
     },
     "ct.page.title.factory_reset": {
       "en": "Factory Reset",
       "uk": "Скидання до заводських налаштувань",
-      "ru": "Сброс к заводским настройкам"
+      "ru": "Сброс к заводским настройкам",
+      "source": null
     },
     "ct.page.title.restart": {
       "en": "Restart",
       "uk": "Перезапуск",
-      "ru": "Перезагрузка"
+      "ru": "Перезагрузка",
+      "source": null
     }
   }
 }
