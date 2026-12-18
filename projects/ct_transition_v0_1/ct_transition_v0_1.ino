@@ -973,28 +973,6 @@ const char* commonLocalizationTranslate(const char* key)
     return commonLocalizationTranslate(key, commonLocalizationCurrentLocale());
 }
 
-const char* commonLocalizationTranslateSource(const char* source, const char* locale)
-{
-    if (source == nullptr) return "";
-    for (size_t i = 0; i < CT_LOCALIZATION_COUNT; ++i)
-    {
-        const CtLocalizationRecord* record = &CT_LOCALIZATION_RECORDS[i];
-        const char* storedSource = reinterpret_cast<const char*>(
-            pgm_read_ptr(&record->source));
-        if (storedSource != nullptr && strcmp(source, storedSource) == 0)
-        {
-            const size_t language = commonLocalizationLocaleIndex(locale);
-            return reinterpret_cast<const char*>(
-                pgm_read_ptr(&record->values[language]));
-        }
-    }
-    return source;
-}
-
-const char* commonLocalizationTranslateSource(const char* source)
-{
-    return commonLocalizationTranslateSource(source, commonLocalizationCurrentLocale());
-}
 
 // Current operating mode
 String currentMode;
