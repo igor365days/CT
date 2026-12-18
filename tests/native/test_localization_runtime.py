@@ -296,11 +296,33 @@ def check_firmware_browser_wiring() -> None:
         raise SystemExit("Existing COMMON dynamic DOM translation hook is missing")
 
 
+
+def check_network_overview_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    required = [
+        "ct.network.title",
+        "ct.network.profiles",
+        "ct.network.current_settings",
+        "ct.network.no_active_connection",
+        "ct.network.select_profile_connect",
+        "ct.network.connect_new_network",
+        "ct.wifi.profiles.heading",
+        "ct.wifi.profiles.intro",
+        "ct.wifi.profiles.empty",
+        "ct.wifi.profiles.active",
+    ]
+    missing = [key for key in required if key not in ino]
+    if missing:
+        raise SystemExit("Network overview/profile list missing stable keys: " + ", ".join(missing))
+    if "htmlWriteLocalized(HtmlStreamWriter& html, const char* key)" not in ino:
+        raise SystemExit("Escaped HTML localization helper is missing")
+
 def main() -> None:
     run_cpp_runtime_test()
     run_generated_browser_api_test()
     check_dashboard_stable_keys()
     check_page_titles_use_stable_keys()
+    check_network_overview_stable_keys()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
 

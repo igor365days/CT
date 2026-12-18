@@ -1146,6 +1146,66 @@
       "uk": "Перезапуск",
       "ru": "Перезагрузка",
       "source": null
+    },
+    "ct.network.title": {
+      "en": "Network",
+      "uk": "Мережа",
+      "ru": "Сеть",
+      "source": null
+    },
+    "ct.network.profiles": {
+      "en": "Profiles",
+      "uk": "Профілі",
+      "ru": "Профили",
+      "source": null
+    },
+    "ct.network.current_settings": {
+      "en": "Current network settings",
+      "uk": "Поточні налаштування мережі",
+      "ru": "Текущие настройки сети",
+      "source": null
+    },
+    "ct.network.no_active_connection": {
+      "en": "No active Wi-Fi connection.",
+      "uk": "Немає активного підключення до Wi-Fi.",
+      "ru": "Нет активного подключения к Wi-Fi.",
+      "source": null
+    },
+    "ct.network.select_profile_connect": {
+      "en": "Select a profile and connect",
+      "uk": "Вибрати профіль і підключитися",
+      "ru": "Выбрать профиль и подключиться",
+      "source": null
+    },
+    "ct.network.connect_new_network": {
+      "en": "Connect to a new network",
+      "uk": "Підключитися до нової мережі",
+      "ru": "Подключиться к новой сети",
+      "source": null
+    },
+    "ct.wifi.profiles.heading": {
+      "en": "Network connection profiles",
+      "uk": "Профілі підключення до мережі",
+      "ru": "Профили подключения к сети",
+      "source": null
+    },
+    "ct.wifi.profiles.intro": {
+      "en": "Saved network profiles (up to 5).",
+      "uk": "Збережені мережеві профілі (до 5).",
+      "ru": "Сохранённые сетевые профили (до 5).",
+      "source": null
+    },
+    "ct.wifi.profiles.empty": {
+      "en": "No profiles saved yet.",
+      "uk": "Поки що немає збережених профілів.",
+      "ru": "Сохранённых профилей пока нет.",
+      "source": null
+    },
+    "ct.wifi.profiles.active": {
+      "en": "Active profile",
+      "uk": "Активний профіль",
+      "ru": "Активный профиль",
+      "source": null
     }
   }
 }

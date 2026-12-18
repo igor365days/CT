@@ -1895,8 +1895,15 @@ private:
         }
     }
 };
+
+void htmlWriteLocalized(HtmlStreamWriter& html, const char* key)
+{
+    html.writeEscaped(commonLocalizationTranslate(key, uiLanguage.c_str()));
+}
+
 void htmlHeaderStream(HtmlStreamWriter& html, const char* titleKey);
 void htmlFooterStream(HtmlStreamWriter& html);
+void htmlWriteLocalized(HtmlStreamWriter& html, const char* key);
 bool saveUiLanguage();
 
 
@@ -4471,9 +4478,9 @@ void handleNetwork()
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
     htmlHeaderStream(html, "ct.page.title.network");
-    html += "<h1>Network</h1>";
-    html += "<div class='network-profile-link'><a class='button' href='/profiles'>Профили</a></div>";
-    html += "<div class='info network-info'><h2>Текущие настройки сети</h2>";
+    html += "<h1>"; htmlWriteLocalized(html, "ct.network.title"); html += "</h1>";
+    html += "<div class='network-profile-link'><a class='button' href='/profiles'>"; htmlWriteLocalized(html, "ct.network.profiles"); html += "</a></div>";
+    html += "<div class='info network-info'><h2>"; htmlWriteLocalized(html, "ct.network.current_settings"); html += "</h2>";
     if (currentMode == "SETUP" || currentMode == "RECOVERY")
     {
         html += "<div class='network-info-grid'>";
@@ -4512,11 +4519,11 @@ void handleNetwork()
         html += rssiText;
         html += " dBm</div></div>";
     }
-    else html += "<div>Нет активного подключения к Wi-Fi.</div>";
+    else { html += "<div>"; htmlWriteLocalized(html, "ct.network.no_active_connection"); html += "</div>"; }
     html += "</div>";
     html += "<div class='network-actions-grid'>";
-    html += "<a class='button' href='/network-select-profile'>Выбрать профиль и подключиться</a>";
-    html += "<a class='button' href='/network-new'>Подключиться к новой сети</a></div>";
+    html += "<a class='button' href='/network-select-profile'>"; htmlWriteLocalized(html, "ct.network.select_profile_connect"); html += "</a>";
+    html += "<a class='button' href='/network-new'>"; htmlWriteLocalized(html, "ct.network.connect_new_network"); html += "</a></div>";
     htmlFooterStream(html);
     html.finish();
 }
@@ -4532,8 +4539,8 @@ void handleWiFiProfilesPage()
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
     htmlHeaderStream(html, "ct.page.title.wifi_profiles");
-    html += "<h1 class='network-page-title'>Профили подключения к сети</h1><p class='page-intro'>Сохранённые сетевые профили (до 5).</p>";
-    if (savedWiFiProfileCount == 0) html += "<div class='info'>Сохранённых профилей пока нет.</div>";
+    html += "<h1 class='network-page-title'>"; htmlWriteLocalized(html, "ct.wifi.profiles.heading"); html += "</h1><p class='page-intro'>"; htmlWriteLocalized(html, "ct.wifi.profiles.intro"); html += "</p>";
+    if (savedWiFiProfileCount == 0) { html += "<div class='info'>"; htmlWriteLocalized(html, "ct.wifi.profiles.empty"); html += "</div>"; }
     for (uint8_t i=0; i<savedWiFiProfileCount; ++i)
     {
         SavedWiFiProfile& p = savedWiFiProfiles[i];
@@ -4548,7 +4555,7 @@ void handleWiFiProfilesPage()
         html += ". ";
         html.writeEscaped(p.ssid);
         html += "</div>";
-        if (active) html += "<div class='profile-active'>Активный профиль</div>";
+        if (active) { html += "<div class='profile-active'>"; htmlWriteLocalized(html, "ct.wifi.profiles.active"); html += "</div>"; }
         html += "<div class='profile-meta'>SSID: ";
         html.writeEscaped(p.ssid);
         html += "<br>Режим IP: ";
