@@ -220,3 +220,15 @@ The small variation between the page header and detailed memory panel reflects s
 - Next after this group: diagnostics/status, device identity, security, maintenance/OTA, then remaining JavaScript confirmations/errors/dynamic strings. Keep `commonTranslate(source)` until every legacy caller is migrated.
 - ScalePrinter catalog migration is separate APPLICATION work and must not be added to standalone CT.
 - No PR merge or new stable release operation has been performed.
+
+
+## Localization progress — 2026-12-18
+
+- Foundation PR #31 remains open against `main`; no merge or stable release has been performed.
+- PR #33 adds 20 network-save outcome messages and migrates 19 result strings. Exact head: `a7180318eaea453be0b867226ff7ebacccb4e2a0`.
+- PR #34 adds 60 status-page messages and migrates controller diagnostics. Exact head: `f8a22eda53573369bb31146815747e3fb15bf096`.
+- Current status catalog total: 345 messages (265 foundation + 20 network-save + 60 status page).
+- PR #33 and #34 target intermediate feature branches. Existing CI workflows only trigger for PRs targeting `main` or `docs/ecosystem-operating-model`; therefore neither PR currently has Actions runs. No native-test or firmware-build PASS is claimed for these incremental heads.
+- Both incremental PRs are CT-only. No ScalePrinter catalog/source is included. No changes were made to network persistence, diagnostic calculations, sampling behavior or task/resource profile.
+- Physical testing remains outstanding for the localization candidate. Previously confirmed physical validation applies to CT v1.1.0, not these new localization changes.
+- Next: establish a safe CI route for the feature-branch stack (or validate a combined candidate on a dedicated main-target validation branch), then continue with device page, security/authentication and maintenance/OTA messages.
