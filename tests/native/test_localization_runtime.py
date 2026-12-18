@@ -114,6 +114,10 @@ const char* applicationTranslationProbe() {
 
     with tempfile.TemporaryDirectory(prefix="ct-localization-runtime-") as temp:
         temp_path = Path(temp)
+        (temp_path / "pgmspace.h").write_text(
+            "#pragma once\n#ifndef PROGMEM\n#define PROGMEM\n#endif\n#ifndef pgm_read_ptr\n#define pgm_read_ptr(address) (*(address))\n#endif\n",
+            encoding="utf-8",
+        )
         (temp_path / "runtime_test.cpp").write_text(
             harness.replace("__PRODUCTION_LOCALIZATION_FUNCTIONS__", production_functions),
             encoding="utf-8",
@@ -123,7 +127,7 @@ const char* applicationTranslationProbe() {
         subprocess.run(
             [
                 "g++", "-std=c++11", "-Wall", "-Wextra", "-Werror",
-                f"-I{SKETCH}", str(temp_path / "runtime_test.cpp"),
+                f"-I{temp_path}", f"-I{SKETCH}", str(temp_path / "runtime_test.cpp"),
                 str(temp_path / "application_consumer.cpp"), "-o", str(binary),
             ],
             check=True,
@@ -206,7 +210,7 @@ def check_firmware_browser_wiring() -> None:
     handler_start = ino.find("void handleCommonLocalizationScript")
     handler_end = ino.find("void handleCommonUiScript", handler_start)
     handler = ino[handler_start:handler_end]
-    language_assignment = handler.find('server.sendContent("window.CT_UI_LANGUAGE=\\'")')
+    language_assignment = handler.find("window.CT_UI_LANGUAGE='")
     catalog_output = handler.find("CT_LOCALIZATION_JS + offset")
     if language_assignment < 0 or catalog_output < 0 or language_assignment > catalog_output:
         raise SystemExit("Selected locale must be assigned before generated catalog execution")

@@ -19,6 +19,11 @@ on:
       - "localization/**"
       - "tools/localization/**"
       - "tests/native/test_localization_catalogs.py"
+      - "tests/native/test_localization_runtime.py"
+      - "projects/ct_transition_v0_1/ct_localization.h"
+      - "projects/ct_transition_v0_1/ct_localization_generated.h"
+      - "projects/ct_transition_v0_1/ct_localization_generated.js"
+      - "projects/ct_transition_v0_1/ct_transition_v0_1.ino"
       - ".github/workflows/localization-validation.yml"
   workflow_dispatch:
 
