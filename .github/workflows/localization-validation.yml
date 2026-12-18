@@ -44,8 +44,16 @@ jobs:
             --output-cpp /tmp/ct_localization_en_uk.h \
             --output-js /tmp/ct_localization_en_uk.js
           grep -q 'CT_LOCALIZATION_LANGUAGE_COUNT = 2' /tmp/ct_localization_en_uk.h
-          grep -q '"locales":\["en", "uk"\]' /tmp/ct_localization_en_uk.js
-          if grep -q '"ru":' /tmp/ct_localization_en_uk.js; then
-            echo "Russian resources must not be generated for en,uk." >&2
-            exit 1
-          fi
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          text = Path("/tmp/ct_localization_en_uk.js").read_text(encoding="utf-8")
+          if 'locales:["en", "uk"]' not in text:
+              raise SystemExit("Generated browser catalog has an unexpected locale list")
+          match = re.search(r"const messages=Object.freeze\((.*)\);", text)
+          if not match:
+              raise SystemExit("Generated browser catalog messages object not found")
+          messages = json.loads(match.group(1))
+          if any("ru" in entry for entry in messages.values()):
+              raise SystemExit("Russian resources must not be generated for en,uk.")
+          PY
