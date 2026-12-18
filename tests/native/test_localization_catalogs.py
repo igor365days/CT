@@ -104,7 +104,7 @@ class LocalizationCatalogTests(unittest.TestCase):
 
     def test_nul_in_translation_is_rejected(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
-        data["messages"]["ct.localization.language.english"]["uk"] = "bad\\x00text"
+        data["messages"]["ct.localization.language.english"]["uk"] = "bad\x00text"
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "nul.json"
             path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
@@ -114,7 +114,7 @@ class LocalizationCatalogTests(unittest.TestCase):
 
     def test_nul_in_source_alias_is_rejected(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
-        data["messages"]["ct.localization.language.english"]["source"] = "bad\\x00alias"
+        data["messages"]["ct.localization.language.english"]["source"] = "bad\x00alias"
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "nul-source.json"
             path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
