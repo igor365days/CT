@@ -5,6 +5,7 @@
 #include "ct_localization_generated.h"
 
 // Public CT localization API. Catalog data is immutable and stored in flash.
+const char* commonLocalizationCurrentLocale();
 inline bool commonLocalizationHasLocale(const char* locale)
 {
     if (locale == nullptr) return false;
@@ -72,4 +73,14 @@ inline const char* commonLocalizationLanguageAt(size_t index)
 {
     if (index >= CT_LOCALIZATION_LANGUAGE_COUNT) return nullptr;
     return reinterpret_cast<const char*>(pgm_read_ptr(&CT_LOCALIZATION_LANGUAGES[index]));
+}
+
+inline const char* commonLocalizationTranslate(const char* key)
+{
+    return commonLocalizationTranslate(key, commonLocalizationCurrentLocale());
+}
+
+inline const char* commonLocalizationTranslateSource(const char* source)
+{
+    return commonLocalizationTranslateSource(source, commonLocalizationCurrentLocale());
 }
