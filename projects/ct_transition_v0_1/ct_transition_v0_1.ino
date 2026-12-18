@@ -5458,9 +5458,9 @@ void handleNetworkSave()
                 beginHtmlStreamResponse(500);
                 HtmlStreamWriter errorHtml;
                 htmlHeaderStream(errorHtml, "ct.page.title.profile_save_error");
-                errorHtml += "<h1>"; errorHtml += CT_T("ct.network.save.wifi_profile_error"); errorHtml += "</h1>";
-                errorHtml += "<p>"; errorHtml += CT_T("ct.network.save.wifi_profile_connection_not_persisted"); errorHtml += "</p>";
-                errorHtml += "<p>"; errorHtml += CT_T("ct.network.save.wifi_profile_retry"); errorHtml += "</p>";
+                errorHtml += "<h1>"; errorHtml += commonLocalizationTranslate("ct.network.save.wifi_profile_error", uiLanguage.c_str()); errorHtml += "</h1>";
+                errorHtml += "<p>"; errorHtml += commonLocalizationTranslate("ct.network.save.wifi_profile_connection_not_persisted", uiLanguage.c_str()); errorHtml += "</p>";
+                errorHtml += "<p>"; errorHtml += commonLocalizationTranslate("ct.network.save.wifi_profile_retry", uiLanguage.c_str()); errorHtml += "</p>";
                 htmlFooterStream(errorHtml);
                 errorHtml.finish();
                 return;
@@ -5474,8 +5474,8 @@ void handleNetworkSave()
                 beginHtmlStreamResponse(500);
                 HtmlStreamWriter errorHtml;
                 htmlHeaderStream(errorHtml, "ct.page.title.save_error");
-                errorHtml += "<h1>"; errorHtml += CT_T("ct.network.save.wifi_settings_error"); errorHtml += "</h1>";
-                errorHtml += "<p>"; errorHtml += CT_T("ct.network.save.profile_restored_restart_cancelled"); errorHtml += "</p>";
+                errorHtml += "<h1>"; errorHtml += commonLocalizationTranslate("ct.network.save.wifi_settings_error", uiLanguage.c_str()); errorHtml += "</h1>";
+                errorHtml += "<p>"; errorHtml += commonLocalizationTranslate("ct.network.save.profile_restored_restart_cancelled", uiLanguage.c_str()); errorHtml += "</p>";
                 htmlFooterStream(errorHtml);
                 errorHtml.finish();
                 return;
@@ -5484,7 +5484,7 @@ void handleNetworkSave()
             beginHtmlStreamResponse();
             HtmlStreamWriter html;
             htmlHeaderStream(html, "ct.page.title.wifi_connected");
-            html += "<h1>"; html += CT_T("ct.network.status.wifi_connected"); html += "</h1>";
+            html += "<h1>"; html += commonLocalizationTranslate("ct.network.status.wifi_connected", uiLanguage.c_str()); html += "</h1>";
             html += "<div class='info'>";
             html += "<b>SSID:</b> ";
             html.writeEscaped(wifiSsid);
@@ -5492,7 +5492,7 @@ void handleNetworkSave()
             html += WiFi.localIP();
             html += "<br><b>Gateway:</b> ";
             html += WiFi.gatewayIP();
-            html += "<br><b>"; html += CT_T("ct.network.status.subnet_mask"); html += "</b> ";
+            html += "<br><b>"; html += commonLocalizationTranslate("ct.network.status.subnet_mask", uiLanguage.c_str()); html += "</b> ";
             html += WiFi.subnetMask();
             html += "<br><b>DNS:</b> ";
             html += WiFi.dnsIP();
@@ -5511,15 +5511,15 @@ void handleNetworkSave()
                 html += (int)externalPort;
             }
             html += "</div>";
-            html += "<p>"; html += CT_T("ct.network.save.new_configuration_saved_restart_3s"); html += "</p>";
-            html += "<p><b>"; html += CT_T("ct.network.save.after_restart_connect_to_network"); html += ":</b> <b>";
+            html += "<p>"; html += commonLocalizationTranslate("ct.network.save.new_configuration_saved_restart_3s", uiLanguage.c_str()); html += "</p>";
+            html += "<p><b>"; html += commonLocalizationTranslate("ct.network.save.after_restart_connect_to_network", uiLanguage.c_str()); html += ":</b> <b>";
             html.writeEscaped(wifiSsid);
             html += "</b> и откройте <a href='http://";
             html += WiFi.localIP();
             html += "/'>http://";
             html += WiFi.localIP();
             html += "/</a>.</p>";
-            html += "<p>"; html += CT_T("ct.network.save.old_setup_address_unavailable"); html += "</p>";
+            html += "<p>"; html += commonLocalizationTranslate("ct.network.save.old_setup_address_unavailable", uiLanguage.c_str()); html += "</p>";
             htmlFooterStream(html);
             html.finish();
 
@@ -5555,7 +5555,7 @@ void handleNetworkSave()
 
         HtmlStreamWriter html;
         htmlHeaderStream(html, "ct.page.title.connection_error");
-        html += "<h1>"; html += CT_T("ct.network.status.wifi_not_connected"); html += "</h1>";
+        html += "<h1>"; html += commonLocalizationTranslate("ct.network.status.wifi_not_connected", uiLanguage.c_str()); html += "</h1>";
         html += "<div class='warning'>";
         html += "<b>SSID:</b> ";
         html.writeEscaped(newWifiSsid);
@@ -5566,7 +5566,7 @@ void handleNetworkSave()
         html += " — ";
         html += wifiStatusName(status);
         html += "<br><br>";
-        html += CT_T("ct.network.save.new_configuration_not_saved_old_preserved");
+        html += commonLocalizationTranslate("ct.network.save.new_configuration_not_saved_old_preserved", uiLanguage.c_str());
         html += "</div>";
         html += "<p><a href='/network'>Вернуться к настройкам сети</a></p>";
         htmlFooterStream(html);
@@ -5582,8 +5582,8 @@ void handleNetworkSave()
         beginHtmlStreamResponse(500);
         HtmlStreamWriter errorHtml;
         htmlHeaderStream(errorHtml, "ct.page.title.profile_save_error");
-        errorHtml += "<h1>"; errorHtml += CT_T("ct.network.save.profile_not_saved_retry"); errorHtml += "</h1>";
-        errorHtml += "<p>"; errorHtml += CT_T("ct.network.save.network_not_applied_restart_cancelled"); errorHtml += "</p>";
+        errorHtml += "<h1>"; errorHtml += commonLocalizationTranslate("ct.network.save.profile_not_saved_retry", uiLanguage.c_str()); errorHtml += "</h1>";
+        errorHtml += "<p>"; errorHtml += commonLocalizationTranslate("ct.network.save.network_not_applied_restart_cancelled", uiLanguage.c_str()); errorHtml += "</p>";
         htmlFooterStream(errorHtml);
         errorHtml.finish();
         return;
@@ -5597,8 +5597,8 @@ void handleNetworkSave()
         beginHtmlStreamResponse(500);
         HtmlStreamWriter errorHtml;
         htmlHeaderStream(errorHtml, "ct.page.title.save_error");
-        errorHtml += "<h1>"; errorHtml += CT_T("ct.network.save.network_settings_error"); errorHtml += "</h1>";
-        errorHtml += "<p>"; errorHtml += CT_T("ct.network.save.previous_settings_restored"); errorHtml += "</p>";
+        errorHtml += "<h1>"; errorHtml += commonLocalizationTranslate("ct.network.save.network_settings_error", uiLanguage.c_str()); errorHtml += "</h1>";
+        errorHtml += "<p>"; errorHtml += commonLocalizationTranslate("ct.network.save.previous_settings_restored", uiLanguage.c_str()); errorHtml += "</p>";
         htmlFooterStream(errorHtml);
         errorHtml.finish();
         return;
@@ -5608,7 +5608,7 @@ void handleNetworkSave()
 
     HtmlStreamWriter html;
     htmlHeaderStream(html, "ct.page.title.network_saved");
-    html += "<h1>"; html += CT_T("ct.network.save.settings_saved"); html += "</h1>";
+    html += "<h1>"; html += commonLocalizationTranslate("ct.network.save.settings_saved", uiLanguage.c_str()); html += "</h1>";
     html += "<div class='info'>";
     html += "<b>SSID:</b> "; html.writeEscaped(wifiSsid); html += "<br>";
     if (portForwardEnabled && externalIp.length() > 0)
@@ -5617,9 +5617,9 @@ void handleNetworkSave()
         html += "<b>Внешний IP:</b> "; html.writeEscaped(externalIp); html += "<br>";
         html += "<b>Внешний порт:</b> "; html += (int)externalPort; html += "<br>";
     }
-    html += "<br>"; html += CT_T("ct.network.save.restarting_to_connect_new_network");
+    html += "<br>"; html += commonLocalizationTranslate("ct.network.save.restarting_to_connect_new_network", uiLanguage.c_str());
     html += "</div>";
-    html += "<p>"; html += CT_T("ct.network.save.connection_details_after_connect"); html += "</p>";
+    html += "<p>"; html += commonLocalizationTranslate("ct.network.save.connection_details_after_connect", uiLanguage.c_str()); html += "</p>";
     htmlFooterStream(html);
             html.finish();
 
