@@ -1,6 +1,6 @@
 # CT — current status
 
-Last updated: 2026-12-17. GitHub is the source of truth.
+Last updated: 2026-12-18. GitHub is the source of truth.
 
 ## Repository and product
 
@@ -191,3 +191,29 @@ The small variation between the page header and detailed memory panel reflects s
   - Release CI [run #17](https://github.com/igor365days/CT/actions/runs/50071212883): passed native tests, both standalone target builds, and package assembly/verification. The release publication job was skipped as expected for a PR validation run; this was not a release publication.
   - CT + ScalePrinter Integration CI [run #97](https://github.com/igor365days/CT/actions/runs/50071213034): passed integration compilation for ESP32-C3 and Classic ESP32.
 - These CI results establish the recorded test and compilation outcomes for the PR head only. They do not establish physical operation or runtime resource margins for CT v1.1.0. Physical validation is recorded separately above based on user confirmation; no per-board measurements for v1.1.0 are available in this record.
+
+
+
+## Localization — active incremental implementation
+
+- PR [#31](https://github.com/igor365days/CT/pull/31) remains open and unmerged. PR #30 remains open and untouched.
+- PR #31 head `8618cb2b65d64c43ec6cb05ec593909eafadb8c4` passed all five CI workflows on 2026-12-18. Release dry-run #98 succeeded; package assembly and verification passed; release publication was skipped as expected.
+- A branch `feat/network-feedback-localization` was created from PR #31 head to continue the network-feedback migration without changing either existing PR.
+- Added 17 stable CT network-feedback messages in English, Ukrainian and Russian; migrated 14 matching browser/server feedback call sites in the Wi-Fi flows. The catalog now has 282 entries: 146 legacy aliases and 136 stable keys. Generated output files are build products and must be regenerated from the catalog.
+- The prior PR #31 resource comparison remains the available baseline: ESP32-C3 Flash 1,217,981 B → 1,252,733 B (+2.85%); Classic ESP32 Flash 1,132,068 B → 1,165,280 B (+2.93%); static RAM unchanged. No post-change resource comparison is available until CI builds the new branch.
+- CI on `8618cb2` does not validate this new branch. Run localization validation, platform builds for both boards, CT + ScalePrinter integration for both boards, baseline resource audit and release dry-run on the new branch.
+- Hardware OTA checks are still outstanding. Use the successful release dry-run standalone package for `8618cb2` to start the physical test while this branch continues through CI.
+- Next: add regression checks for all newly introduced `ct.wifi.feedback.*` keys and run the full branch CI. Then continue with the remaining network-save result pages and diagnostics. Keep `commonTranslate(source)` until all legacy callers are gone.
+- No merge, close or release publication was performed.
+
+## Network feedback localization — PR #32 (2026-12-18)
+
+- PR [#32](https://github.com/igor365days/CT/pull/32), branch `feat/network-feedback-localization`, is open and unmerged. Current PR HEAD is `2c96c1160be90310bbefa5a05c28ed23a158216d`. The immediately preceding code-verification head is `5c4437b71c0944093b1578a986783d47462edb16`; the only commit after it changes this STATUS.md file.nd PR #30 remain open and unmerged; `main` remains `12d2b48de9e5bb0f5a0dbc01ea1cea5c0e0f90dc`.
+- The CT catalog has 282 messages: 136 descriptive stable keys and 146 browser compatibility aliases. 17 new `ct.wifi.feedback.*` keys have complete English, Ukrainian and Russian translations. All 17 are referenced by CT firmware call sites.
+- Network UI migration covers Wi-Fi scan and interrupted browser request feedback, profile validation/storage errors, save results, connection failures, and persistent-storage rollback outcomes. Legacy `commonTranslate(source)` remains required by unmigrated pages and has not been removed.
+- Generated browser JS and embedded C++ PROGMEM resources were synchronized with the generator output format. The locale list formatting mismatch was corrected on `dd737e0`; the CI localization-validation workflow on this exact commit completed SUCCESS (run 50268772983).
+- Native CT contract tests, including C++ localization lookup, generated browser API, firmware browser wiring, sorted-table guard and Wi-Fi feedback checks, completed SUCCESS (platform job in run 50268772948, job 155045461568).
+- All five workflows on exact PR #32 head `5c4437b71c0944093b1578a986783d47462edb16` completed: Localization validation [run 50269031667](https://github.com/igor365days/CT/actions/runs/50269031667) PASS; Platform validation and delivery [run 50269031652](https://github.com/igor365days/CT/actions/runs/50269031652) PASS; CT + ScalePrinter integration [run 50269031636](https://github.com/igor365days/CT/actions/runs/50269031636) PASS; Release dry-run [run 50269031679](https://github.com/igor365days/CT/actions/runs/50269031679) PASS; baseline resource audit [run 50269031596](https://github.com/igor365days/CT/actions/runs/50269031596) SKIPPED by matrix conditions. Release dry-run built and verified both standalone targets, then skipped immutable stable publication as expected. The platform workflow produced the complete standalone delivery artifact `17214368184` with C3 binary `17214831142` and Classic ESP32 binary `17213892721`. No new resource-delta audit result was produced.
+- Previously verified resource baseline remains tied to the 8618cb2 candidate: ESP32-C3 Flash 1,252,733 B (+2.85% vs main) and Classic ESP32 Flash 1,165,280 B (+2.93%); static RAM unchanged. These are build metrics only. New-branch build metrics are not yet available.
+- Physical OTA validation is still outstanding. The new standalone package from exact PR #32 head is available as [artifact `17214368184`](https://github.com/igor365days/CT/actions/runs/50269031652/artifacts/17214368184); CI compile/package success does not establish runtime operation on a physical controller. The earlier candidate package for `8618cb2` also remains available.
+- No merge to main, merge of PR #31/#30, release publication or tag creation was performed.
