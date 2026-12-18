@@ -1,6 +1,6 @@
 # CT — current status
 
-Last updated: 2026-12-17. GitHub is the source of truth.
+Last updated: 2026-12-18. GitHub is the source of truth.
 
 ## Repository and product
 
@@ -191,3 +191,35 @@ The small variation between the page header and detailed memory panel reflects s
   - Release CI [run #17](https://github.com/igor365days/CT/actions/runs/50071212883): passed native tests, both standalone target builds, and package assembly/verification. The release publication job was skipped as expected for a PR validation run; this was not a release publication.
   - CT + ScalePrinter Integration CI [run #97](https://github.com/igor365days/CT/actions/runs/50071213034): passed integration compilation for ESP32-C3 and Classic ESP32.
 - These CI results establish the recorded test and compilation outcomes for the PR head only. They do not establish physical operation or runtime resource margins for CT v1.1.0. Physical validation is recorded separately above based on user confirmation; no per-board measurements for v1.1.0 are available in this record.
+
+
+## Localization — PR #31 implementation and current verification
+
+- PR [#31](https://github.com/igor365days/CT/pull/31), branch `feat/localization-foundation`; verified firmware source revision `9a91ccb0c4929acf0ca47188b88af28f276e50a5`.
+- Main baseline: `12d2b48de9e5bb0f5a0dbc01ea1cea5c0e0f90dc`.
+- PR #31 remains open, mergeable and unmerged. PR #30 remains open and untouched.
+- All five exact-source CI workflows passed:
+  - Localization validation [50265018948](https://github.com/igor365days/CT/actions/runs/50265018948).
+  - Main baseline resource audit [50265019011](https://github.com/igor365days/CT/actions/runs/50265019011).
+  - CT + ScalePrinter integration [50265019046](https://github.com/igor365days/CT/actions/runs/50265019046), both targets.
+  - Standalone CT platform validation and delivery [50265019062](https://github.com/igor365days/CT/actions/runs/50265019062), both targets and delivery archive.
+  - CT release dry-run [50265018959](https://github.com/igor365days/CT/actions/runs/50265018959); stable publication skipped as expected.
+- Native/runtime verification:
+  - 13 native catalog/generator tests passed.
+  - Production C++ localization API and a separate APPLICATION consumer translation unit compiled and executed in the host test harness.
+  - Node VM tested all 265 catalog messages in English, Ukrainian and Russian, including legacy compatibility, fallback and locale switching.
+  - Static firmware checks cover dashboard, 39 page headers, network/Wi-Fi migration and browser resource wiring.
+- Catalog: 265 messages (146 legacy aliases + 119 stable keys). C++ PROGMEM contains only the 119 stable keys; browser JavaScript retains all 265 entries.
+- Migrated UI areas: shared navigation, language selector, dashboard, page headers, network overview, Wi-Fi setup and profile management. Other CT page groups and network-save result messages remain in the migration queue. ScalePrinter UI localization is a separate APPLICATION task.
+- Build resource profile, Arduino ESP32 core 3.3.12, `min_spiffs`, matching FQBN/build identities:
+
+  | Target | Main Flash | Candidate Flash | Delta | Main static RAM | Candidate static RAM |
+  |---|---:|---:|---:|---:|---:|
+  | ESP32-C3 | 1,217,981 B | 1,252,733 B | +34,752 B (+2.85%) | 40,368 B | 40,368 B |
+  | Classic ESP32 | 1,132,068 B | 1,165,280 B | +33,212 B (+2.93%) | 49,952 B | 49,952 B |
+
+- Static RAM is unchanged. Runtime Heap, minimum free Heap, largest free block, stack high-water and CPU were not measured.
+- Verified firmware package: [CI artifact 17213160436](https://github.com/igor365days/CT/actions/runs/50265019062/artifacts/17213160436). Contains standalone ESP32-C3 and Classic ESP32 binaries and SHA256 sums.
+- Browser interaction and physical controller testing remain outstanding. CI compilation is not physical validation.
+- No PR merge, PR close or stable release operation has been performed.
+- Next stage: migrate network-save success/error responses, then diagnostics, device identity, security, maintenance/OTA and remaining dynamic CT messages. Keep `commonTranslate(source)` until every legacy caller is migrated.
