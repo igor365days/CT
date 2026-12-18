@@ -246,7 +246,7 @@ def check_dashboard_stable_keys() -> None:
 def check_page_titles_use_stable_keys() -> None:
     ino = INO.read_text(encoding="utf-8")
     calls = re.findall(
-        r'htmlHeaderStream\\(\\s*(?:html|errorHtml)\\s*,\\s*"([^"]+)"\\s*\\)',
+        r'htmlHeaderStream\(\s*(?:html|errorHtml)\s*,\s*"([^"]+)"\s*\)',
         ino,
     )
     if not calls:
