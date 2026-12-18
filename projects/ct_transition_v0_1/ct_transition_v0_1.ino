@@ -133,7 +133,7 @@ function tr(s){return window.commonTranslate(s);}
     },2500);
    }else{status.innerHTML='Ошибка OTA: HTTP '+xhr.status+'<br>'+xhr.responseText;button.disabled=false;file.disabled=false;}
   };
-  xhr.onerror=function(){status.innerText=window.CTLocalize('ct.wifi.feedback.connection_interrupted');};
+  xhr.onerror=function(){status.innerText=window.commonTranslateKey('ct.wifi.feedback.connection_interrupted');};
   const data=new FormData();data.append('firmware',f,f.name);xhr.send(data);
  });
 })();
@@ -223,7 +223,7 @@ function startWifiScan(){
  const b=document.getElementById('networkScanButton');
  const s=document.getElementById('wifiScanStatus');
  if(b){b.disabled=true;b.innerText=window.commonTranslate('Сканирование...');}
- if(s){s.innerText=window.CTLocalize('ct.wifi.feedback.scan_in_progress');}
+ if(s){s.innerText=window.commonTranslateKey('ct.wifi.feedback.scan_in_progress');}
 }
 
 // Enable saving a Wi-Fi profile only when its settings have changed.
