@@ -5231,8 +5231,8 @@ void handleNetworkSave()
 
         HtmlStreamWriter html;
         htmlHeaderStream(html, "ct.page.title.error");
-        html += "<h1>Не удалось выбрать профиль</h1>";
-        html += "<p>Список профилей изменился. Повторите операцию.</p>";
+        html += "<h1>"; htmlWriteLocalized(html, "ct.wifi.feedback.profile_index_invalid"); html += "</h1>";
+        html += "<p>"; htmlWriteLocalized(html, "ct.wifi.feedback.profile_index_invalid"); html += "</p>";
         html += "<p><a class='button' href='/network-new'>Вернуться к подключению</a></p>";
         htmlFooterStream(html);
             html.finish();
@@ -5341,8 +5341,8 @@ void handleNetworkSave()
             beginHtmlStreamResponse(400);
 
             HtmlStreamWriter html;
-            html += "<h1>Ошибка</h1>";
-            html += "<p>Для внешнего доступа укажите корректный IP и порт.</p>";
+            html += "<h1>"; htmlWriteLocalized(html, "ct.wifi.feedback.ssid_required"); html += "</h1>";
+            html += "<p>"; htmlWriteLocalized(html, "ct.wifi.feedback.config_save_failed"); html += "</p>";
             html += "<p><a href='/network'>Вернуться к настройкам сети</a></p>";
             html.finish();
             return;
@@ -5458,9 +5458,9 @@ void handleNetworkSave()
                 beginHtmlStreamResponse(500);
                 HtmlStreamWriter errorHtml;
                 htmlHeaderStream(errorHtml, "ct.page.title.profile_save_error");
-                errorHtml += "<h1>Не удалось сохранить Wi-Fi профиль</h1>";
-                errorHtml += "<p>Подключение к новой сети установлено, но профиль не записан в постоянную память. Перезапуск отменён, чтобы не потерять доступ к контроллеру.</p>";
-                errorHtml += "<p>Текущая Wi-Fi связь остаётся активной. Повторите сохранение профиля.</p>";
+                errorHtml += "<h1>"; htmlWriteLocalized(errorHtml, "ct.wifi.feedback.profile_save_failed"); errorHtml += "</h1>";
+                errorHtml += "<p>"; htmlWriteLocalized(errorHtml, "ct.wifi.feedback.profile_persistence_failed"); errorHtml += "</p>";
+                errorHtml += "<p>"; htmlWriteLocalized(errorHtml, "ct.wifi.feedback.retry_profile_save"); errorHtml += "</p>";
                 htmlFooterStream(errorHtml);
                 errorHtml.finish();
                 return;
@@ -5474,8 +5474,8 @@ void handleNetworkSave()
                 beginHtmlStreamResponse(500);
                 HtmlStreamWriter errorHtml;
                 htmlHeaderStream(errorHtml, "ct.page.title.save_error");
-                errorHtml += "<h1>Не удалось сохранить настройки Wi-Fi</h1>";
-                errorHtml += "<p>Профиль восстановлен насколько позволило хранилище. Подключение остаётся активным; перезапуск отменён.</p>";
+                errorHtml += "<h1>"; htmlWriteLocalized(errorHtml, "ct.wifi.feedback.config_save_failed"); errorHtml += "</h1>";
+                errorHtml += "<p>"; htmlWriteLocalized(errorHtml, "ct.wifi.feedback.config_persistence_failed"); errorHtml += "</p>";
                 htmlFooterStream(errorHtml);
                 errorHtml.finish();
                 return;
@@ -5484,7 +5484,7 @@ void handleNetworkSave()
             beginHtmlStreamResponse();
             HtmlStreamWriter html;
             htmlHeaderStream(html, "ct.page.title.wifi_connected");
-            html += "<h1>Wi-Fi подключен</h1>";
+            html += "<h1>"; htmlWriteLocalized(html, "ct.wifi.feedback.save_success"); html += "</h1>";
             html += "<div class='info'>";
             html += "<b>SSID:</b> ";
             html.writeEscaped(wifiSsid);
@@ -5511,7 +5511,7 @@ void handleNetworkSave()
                 html += (int)externalPort;
             }
             html += "</div>";
-            html += "<p>Новая конфигурация сохранена. Контроллер будет перезапущен через 3 секунды.</p>";
+            html += "<p>"; htmlWriteLocalized(html, "ct.wifi.feedback.save_success"); html += "</p>";
             html += "<p><b>После перезапуска:</b> подключитесь к сети <b>";
             html.writeEscaped(wifiSsid);
             html += "</b> и откройте <a href='http://";
@@ -5555,7 +5555,7 @@ void handleNetworkSave()
 
         HtmlStreamWriter html;
         htmlHeaderStream(html, "ct.page.title.connection_error");
-        html += "<h1>Wi-Fi не подключен</h1>";
+        html += "<h1>"; htmlWriteLocalized(html, "ct.wifi.feedback.connection_failed"); html += "</h1>";
         html += "<div class='warning'>";
         html += "<b>SSID:</b> ";
         html.writeEscaped(newWifiSsid);
@@ -5566,7 +5566,7 @@ void handleNetworkSave()
         html += " — ";
         html += wifiStatusName(status);
         html += "<br><br>";
-        html += "Новую конфигурацию не сохраняли. Предыдущая рабочая конфигурация сохранена.";
+        htmlWriteLocalized(html, "ct.wifi.feedback.connection_failed");
         html += "</div>";
         html += "<p><a href='/network'>Вернуться к настройкам сети</a></p>";
         htmlFooterStream(html);
@@ -5583,7 +5583,7 @@ void handleNetworkSave()
         HtmlStreamWriter errorHtml;
         htmlHeaderStream(errorHtml, "ct.page.title.profile_save_error");
         errorHtml += "<h1>Не удалось сохранить Wi-Fi профиль</h1>";
-        errorHtml += "<p>Новая сеть не применена, перезапуск отменён. Проверьте доступность NVS и повторите операцию.</p>";
+        errorHtml += "<p>"; htmlWriteLocalized(errorHtml, "ct.wifi.feedback.profile_commit_failed"); errorHtml += "</p>";
         htmlFooterStream(errorHtml);
         errorHtml.finish();
         return;
@@ -5597,8 +5597,8 @@ void handleNetworkSave()
         beginHtmlStreamResponse(500);
         HtmlStreamWriter errorHtml;
         htmlHeaderStream(errorHtml, "ct.page.title.save_error");
-        errorHtml += "<h1>Не удалось сохранить настройки сети</h1>";
-        errorHtml += "<p>Предыдущие настройки восстановлены насколько позволило хранилище. Изменения не применены, перезапуск отменён.</p>";
+        errorHtml += "<h1>"; htmlWriteLocalized(errorHtml, "ct.wifi.feedback.config_save_failed"); errorHtml += "</h1>";
+        errorHtml += "<p>"; htmlWriteLocalized(errorHtml, "ct.wifi.feedback.config_persistence_failed"); errorHtml += "</p>";
         htmlFooterStream(errorHtml);
         errorHtml.finish();
         return;
@@ -5608,7 +5608,7 @@ void handleNetworkSave()
 
     HtmlStreamWriter html;
     htmlHeaderStream(html, "ct.page.title.network_saved");
-    html += "<h1>Настройки сохранены</h1>";
+    html += "<h1>"; htmlWriteLocalized(html, "ct.wifi.feedback.save_success"); html += "</h1>";
     html += "<div class='info'>";
     html += "<b>SSID:</b> "; html.writeEscaped(wifiSsid); html += "<br>";
     if (portForwardEnabled && externalIp.length() > 0)
@@ -5619,7 +5619,7 @@ void handleNetworkSave()
     }
     html += "<br>Контроллер будет перезапущен для подключения к новой сети.";
     html += "</div>";
-    html += "<p>После подключения IP-адрес и параметры соединения будут выведены в Serial Monitor.</p>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.wifi.feedback.save_success"); html += "</p>";
     htmlFooterStream(html);
             html.finish();
 
