@@ -4595,35 +4595,35 @@ void handleWiFiProfileEditPage()
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
     htmlHeaderStream(html, "ct.page.title.profile_edit");
-    html += "<h1 class='network-page-title'>Редактирование профиля</h1><form method='POST' action='/profile-update' id='profileForm'>";
+    html += "<h1 class='network-page-title'>"; htmlWriteLocalized(html, "ct.page.title.profile_edit"); html += "</h1><form method='POST' action='/profile-update' id='profileForm'>";
     char profileIndex[12];
     snprintf(profileIndex, sizeof(profileIndex), "%d", index);
     html += "<input type='hidden' name='index' value='";
     html += profileIndex;
     html += "'>";
-    html += "<label>SSID сети</label><input name='ssid' required maxlength='32' value='";
+    html += "<label>"; htmlWriteLocalized(html, "ct.wifi.profile.ssid"); html += "</label><input name='ssid' required maxlength='32' value='";
     html.writeEscaped(p.ssid);
     html += "'>";
-    html += "<label>Новый пароль Wi-Fi (оставьте пустым, чтобы не менять)</label><input type='password' name='password' autocomplete='new-password'>";
-    html += "<label>Получение IP</label><select name='dhcp' id='profileDhcp'><option value='1'";
+    html += "<label>"; htmlWriteLocalized(html, "ct.wifi.profile.new_password_hint"); html += "</label><input type='password' name='password' autocomplete='new-password'>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.wifi.profile.ip_acquisition"); html += "</label><select name='dhcp' id='profileDhcp'><option value='1'";
     if (p.dhcp) html += " selected";
     html += ">DHCP</option><option value='0'";
     if (!p.dhcp) html += " selected";
-    html += ">Статический IP</option></select>";
-    html += "<label>Статический IP</label><input name='ip' value='";
+    html += ">"; htmlWriteLocalized(html, "ct.network.static_ip_mode"); html += "</option></select>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.network.static_ip"); html += "</label><input name='ip' value='";
     html.writeEscaped(p.ip);
     html += "'>";
-    html += "<label>Маска</label><input name='mask' value='";
+    html += "<label>"; htmlWriteLocalized(html, "ct.wifi.profile.subnet_mask"); html += "</label><input name='mask' value='";
     html.writeEscaped(p.subnet);
     html += "'>";
-    html += "<label>Шлюз</label><input name='gateway' value='";
+    html += "<label>"; htmlWriteLocalized(html, "ct.network.gateway"); html += "</label><input name='gateway' value='";
     html.writeEscaped(p.gateway);
     html += "'>";
-    html += "<label>DNS</label><input name='dns' value='";
+    html += "<label>"; htmlWriteLocalized(html, "ct.network.dns"); html += "</label><input name='dns' value='";
     html.writeEscaped(p.dns);
     html += "'>";
-    html += "<label>Сервисный пароль</label><input type='password' name='servicePassword' required autocomplete='current-password'>";
-    html += "<div class='form-actions'><button class='button' id='profileSave' type='submit' disabled>Сохранить</button><a class='button' href='/profiles'>Отмена</a></div></form>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.wifi.profile.service_password"); html += "</label><input type='password' name='servicePassword' required autocomplete='current-password'>";
+    html += "<div class='form-actions'><button class='button' id='profileSave' type='submit' disabled>"; htmlWriteLocalized(html, "ct.wifi.profile.save"); html += "</button><a class='button' href='/profiles'>"; htmlWriteLocalized(html, "ct.wifi.profile.cancel"); html += "</a></div></form>";
     htmlFooterStream(html);
     html.finish();
 }
@@ -4732,11 +4732,11 @@ void handleWiFiProfileSelectPage()
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
     htmlHeaderStream(html, "ct.page.title.profile_select");
-    html += "<h1 class='network-page-title'>Выбрать профиль и подключиться</h1>";
-    if (!savedWiFiProfileCount) html += "<p>Нет сохранённых профилей. Сначала подключитесь к новой сети.</p>";
+    html += "<h1 class='network-page-title'>"; htmlWriteLocalized(html, "ct.wifi.profile_select.heading"); html += "</h1>";
+    if (!savedWiFiProfileCount) { html += "<p>"; htmlWriteLocalized(html, "ct.wifi.profile_select.none"); html += "</p>"; }
     else
     {
-        html += "<form method='POST' action='/network-connect-profile'><label>Сохранённый профиль</label><select name='index' required>";
+        html += "<form method='POST' action='/network-connect-profile'><label>"; htmlWriteLocalized(html, "ct.wifi.profile_select.saved_profile"); html += "</label><select name='index' required>";
         for (uint8_t i=0; i<savedWiFiProfileCount; ++i)
         {
             char profileIndex[4];
@@ -4748,10 +4748,10 @@ void handleWiFiProfileSelectPage()
                 html += " selected";
             html += ">";
             html.writeEscaped(savedWiFiProfiles[i].ssid);
-            html += savedWiFiProfiles[i].dhcp ? " — DHCP" : " — статический IP";
+            html += " — "; if (savedWiFiProfiles[i].dhcp) htmlWriteLocalized(html, "ct.network.dhcp"); else htmlWriteLocalized(html, "ct.network.static_ip_mode");
             html += "</option>";
         }
-        html += "</select><label>Сервисный пароль</label><input type='password' name='servicePassword' required autocomplete='current-password'><div class='form-actions'><button class='button' type='submit'>Подключиться</button><a class='button' href='/network'>Отмена</a></div></form>";
+        html += "</select><label>"; htmlWriteLocalized(html, "ct.wifi.profile.service_password"); html += "</label><input type='password' name='servicePassword' required autocomplete='current-password'><div class='form-actions'><button class='button' type='submit'>"; htmlWriteLocalized(html, "ct.wifi.profile_select.connect"); html += "</button><a class='button' href='/network'>"; htmlWriteLocalized(html, "ct.wifi.profile.cancel"); html += "</a></div></form>";
     }
     htmlFooterStream(html);
     html.finish();
@@ -4831,9 +4831,9 @@ void handleWiFiProfileConnect()
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
     htmlHeaderStream(html, "ct.page.title.profile_connect");
-    html += "<h1>Подключение к профилю</h1><p>Выбран профиль: <b>";
+    html += "<h1>"; htmlWriteLocalized(html, "ct.wifi.profile_connect.heading"); html += "</h1><p>"; htmlWriteLocalized(html, "ct.wifi.profile_connect.selected"); html += " <b>";
     html.writeEscaped(wifiSsid);
-    html += "</b>.</p><p>Контроллер применит профиль и перезапустится для подключения.</p><p>После перезапуска откройте контроллер по новому IP-адресу.</p>";
+    html += "</b>.</p><p>"; htmlWriteLocalized(html, "ct.wifi.profile_connect.apply_restart"); html += "</p><p>"; htmlWriteLocalized(html, "ct.wifi.profile_connect.after_restart"); html += "</p>";
     htmlFooterStream(html);
     html.finish();
     networkRestartPending = true;
@@ -4863,8 +4863,7 @@ void handleNetworkNew()
             "<div class='warning'>";
 
         html +=
-            "Контроллер работает через точку "
-            "доступа настройки.";
+            htmlWriteLocalized(html, "ct.wifi.setup.access_point_notice");
 
         html +=
             "<br><br>";
@@ -4906,7 +4905,7 @@ void handleNetworkNew()
         "<div class='scan'>";
 
     html +=
-        "<b>Доступные Wi-Fi сети</b>";
+        "<b>"; htmlWriteLocalized(html, "ct.wifi.setup.available_networks"); html += "</b>";
 
     html +=
         "<form "
@@ -4920,7 +4919,7 @@ void handleNetworkNew()
         "type='submit'>";
 
     html +=
-        "Обновить список";
+        htmlWriteLocalized(html, "ct.wifi.setup.refresh");
 
     html +=
         "</button>";
@@ -4938,7 +4937,7 @@ void handleNetworkNew()
     )
     {
         html +=
-            "<label>Выберите сеть</label>";
+            "<label>"; htmlWriteLocalized(html, "ct.wifi.setup.choose_network"); html += "</label>";
 
         html +=
             "<select "
@@ -4948,8 +4947,9 @@ void handleNetworkNew()
 
         html +=
             "<option value=''>"
-            "-- выбрать сеть --"
-            "</option>";
+            "";
+        htmlWriteLocalized(html, "ct.wifi.setup.select_placeholder");
+        html += "</option>";
 
         for (
             int i = 0;
@@ -4991,7 +4991,7 @@ void handleNetworkNew()
                 ">";
 
             if (hiddenSsid)
-                html += "(скрытая сеть)";
+                htmlWriteLocalized(html, "ct.wifi.setup.hidden_network");
             else
                 html.writeEscaped(wifiNetworks[i].ssid);
 
@@ -5039,7 +5039,7 @@ void handleNetworkNew()
             "<p>";
 
         html +=
-            "Список ещё не обновлялся.";
+            htmlWriteLocalized(html, "ct.wifi.setup.scan_not_updated");
 
         html +=
             "</p>";
@@ -5062,52 +5062,54 @@ void handleNetworkNew()
     html.writeEscaped(wifiSsid);
     html += "'>";
     html += "<div class='network-form-grid'>";
-    html += "<div class='field'><label>Безопасность выбранной сети</label>";
-    html += "<input type='text' id='selectedSecurityDisplay' readonly value='' placeholder='Не определена'></div>";
-    html += "<div class='field'><label for='wifiPassword'>Пароль Wi-Fi</label>";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.wifi.setup.selected_security"); html += "</label>";
+    html += "<input type='text' id='selectedSecurityDisplay' readonly value=''></div>";
+    html += "<div class='field'><label for='wifiPassword'>"; htmlWriteLocalized(html, "ct.wifi.setup.password"); html += "</label>";
     html += "<input type='password' id='wifiPassword' name='password' value=''>";
-    html += "<label class='show-password'><input type='checkbox' id='showWifiPassword' class='checkbox-inline-control'>Показать пароль</label></div>";
-    html += "<div class='field'><label>SSID вручную</label>";
-    html += "<input type='text' id='manualSsid' name='manualSsid' placeholder='Для скрытой сети'></div></div>";
+    html += "<label class='show-password'><input type='checkbox' id='showWifiPassword' class='checkbox-inline-control'>"; htmlWriteLocalized(html, "ct.wifi.setup.show_password"); html += "</label></div>";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.wifi.setup.manual_ssid"); html += "</label>";
+    html += "<input type='text' id='manualSsid' name='manualSsid' placeholder='"; htmlWriteLocalized(html, "ct.wifi.setup.manual_ssid_hint"); html += "'></div></div>";
 
     html += "<div class='network-form-grid'>";
-    html += "<div class='field'><label>Получение IP</label><select id='dhcp' name='dhcp'>";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.wifi.setup.ip_acquisition"); html += "</label><select id='dhcp' name='dhcp'>";
     html += "<option value='1'";
     if (dhcp) html += " selected";
     html += ">DHCP</option><option value='0'";
     if (!dhcp) html += " selected";
-    html += ">Статический IP</option></select></div>";
-    html += "<div class='field'><label>Статический IP</label><input type='text' id='staticIp' name='ip' value='";
+    html += ">"; htmlWriteLocalized(html, "ct.network.static_ip_mode"); html += "</option></select></div>";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.network.static_ip"); html += "</label><input type='text' id='staticIp' name='ip' value='";
     html.writeEscaped(staticIp);
     html += "'></div>";
-    html += "<div class='field'><label>Маска</label><input type='text' id='subnetMask' name='mask' value='";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.network.subnet_mask"); html += "</label><input type='text' id='subnetMask' name='mask' value='";
     html.writeEscaped(subnetMask);
     html += "'></div>";
-    html += "<div class='field'><label>Шлюз</label><input type='text' id='gateway' name='gateway' value='";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.network.gateway"); html += "</label><input type='text' id='gateway' name='gateway' value='";
     html.writeEscaped(gateway);
     html += "'></div>";
-    html += "<div class='field'><label>DNS</label><input type='text' id='dns' name='dns' value='";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.network.dns"); html += "</label><input type='text' id='dns' name='dns' value='";
     html.writeEscaped(dns);
     html += "'></div></div>";
 
     html += "<label class='inline-checkbox'>";
     html += "<input type='checkbox' id='portForward' name='portForward' value='1' class='checkbox-inline-control'";
     if (portForwardEnabled) html += " checked";
-    html += ">Доступ через проброс порта</label>";
+    html += ">"; htmlWriteLocalized(html, "ct.wifi.setup.port_forward"); html += "</label>";
     html += "<div class='network-form-grid'>";
-    html += "<div class='field'><label>Внешний IP</label><input type='text' id='externalIp' name='externalIp' value='";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.wifi.setup.external_ip"); html += "</label><input type='text' id='externalIp' name='externalIp' value='";
     html.writeEscaped(externalIp);
-    html += "' placeholder='например, 172.17.12.110'></div>";
-    html += "<div class='field'><label>Внешний порт</label><input type='number' id='externalPort' name='externalPort' min='1' max='65535' value='";
+    html += "' placeholder='"; htmlWriteLocalized(html, "ct.wifi.setup.external_ip_hint"); html += "'></div>";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.wifi.setup.external_port"); html += "</label><input type='number' id='externalPort' name='externalPort' min='1' max='65535' value='";
     if (externalPort > 0) html += (int)externalPort;
-    html += "' placeholder='например, 9080'></div></div>";
+    html += "' placeholder='"; htmlWriteLocalized(html, "ct.wifi.setup.external_port_hint"); html += "'></div></div>";
     html += "<div id='portForwardWarning' class='warning port-forward-warning'>";
-    html += "Внимание: контроллер будет доступен через проброс порта.";
+    htmlWriteLocalized(html, "ct.wifi.setup.port_forward_warning");
     html += "</div>";
 
     html +=
         "<button id='networkSaveButton' type='submit' disabled>"
-        "Сохранить и Подключиться"
+        "");
+    htmlWriteLocalized(html, "ct.wifi.setup.save_connect");
+    html += "</button>";
         "</button>";
 
     html += "</form>";
@@ -5115,13 +5117,13 @@ void handleNetworkNew()
     html +=
         "<div id='serviceModal' class='service-modal-overlay'>"
         "<div class='service-modal-panel'>"
-        "<h2>Требуется сервисный пароль</h2>"
-        "<p>Для изменения сетевых настроек требуется сервисный пароль.</p>"
-        "<label>Сервисный пароль</label>"
+        "<h2>"); htmlWriteLocalized(html, "ct.wifi.setup.service_password_required"); html += "</h2>"
+        "<p>"); htmlWriteLocalized(html, "ct.wifi.setup.service_password_required_desc"); html += "</p>"
+        "<label>"); htmlWriteLocalized(html, "ct.wifi.profile.service_password"); html += "</label>"
         "<input type='password' id='networkServicePassword' autocomplete='current-password'>"
         "<div class='service-modal-actions'>"
-        "<button type='button' id='serviceConfirmButton'>Подтвердить</button>"
-        "<button type='button' id='serviceCancelButton'>Отмена</button>"
+        "<button type='button' id='serviceConfirmButton'>"); htmlWriteLocalized(html, "ct.wifi.setup.confirm"); html += "</button>"
+        "<button type='button' id='serviceCancelButton'>"); htmlWriteLocalized(html, "ct.wifi.setup.cancel"); html += "</button>"
         "</div></div></div>";
 
 
@@ -5134,7 +5136,7 @@ void handleNetworkNew()
         "<div class='info'>";
 
     html +=
-        "<b>Текущее состояние:</b><br>";
+        "<b>"); htmlWriteLocalized(html, "ct.wifi.setup.current_state"); html += ":</b><br>";
 
     if (
         WiFi.status() ==
@@ -5142,7 +5144,7 @@ void handleNetworkNew()
     )
     {
         html +=
-            "Wi-Fi подключен<br>";
+            htmlWriteLocalized(html, "ct.wifi.setup.connected"); html += "<br>";
 
         html +=
             "SSID: ";
@@ -5155,29 +5157,29 @@ void handleNetworkNew()
         html += "<br>";
 
         html +=
-            "Маска: ";
+            htmlWriteLocalized(html, "ct.wifi.setup.mask"); html += " ";
         html += WiFi.subnetMask();
         html += "<br>";
 
         html +=
-            "Gateway: ";
+            htmlWriteLocalized(html, "ct.wifi.setup.gateway"); html += " ";
         html += WiFi.gatewayIP();
         html += "<br>";
 
         html +=
-            "DNS: ";
+            htmlWriteLocalized(html, "ct.wifi.setup.dns"); html += " ";
         html += WiFi.dnsIP();
         html += "<br>";
 
         html +=
-            "RSSI: ";
+            htmlWriteLocalized(html, "ct.wifi.setup.rssi"); html += " ";
         html += (int)WiFi.RSSI();
         html += " dBm";
     }
     else
     {
         html +=
-            "Wi-Fi не подключен";
+            htmlWriteLocalized(html, "ct.wifi.setup.not_connected");
     }
 
     html +=

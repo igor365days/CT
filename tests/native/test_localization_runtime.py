@@ -317,12 +317,77 @@ def check_network_overview_stable_keys() -> None:
     if "htmlWriteLocalized(HtmlStreamWriter& html, const char* key)" not in ino:
         raise SystemExit("Escaped HTML localization helper is missing")
 
+
+def check_wifi_setup_and_profile_forms_use_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    required = [
+        "ct.wifi.setup.access_point_notice",
+        "ct.wifi.setup.available_networks",
+        "ct.wifi.setup.refresh",
+        "ct.wifi.setup.choose_network",
+        "ct.wifi.setup.select_placeholder",
+        "ct.wifi.setup.hidden_network",
+        "ct.wifi.setup.scan_not_updated",
+        "ct.wifi.setup.selected_security",
+        "ct.wifi.setup.password",
+        "ct.wifi.setup.show_password",
+        "ct.wifi.setup.manual_ssid",
+        "ct.wifi.setup.manual_ssid_hint",
+        "ct.wifi.setup.ip_acquisition",
+        "ct.network.dhcp",
+        "ct.network.static_ip_mode",
+        "ct.network.static_ip",
+        "ct.network.subnet_mask",
+        "ct.network.gateway",
+        "ct.network.dns",
+        "ct.wifi.setup.port_forward",
+        "ct.wifi.setup.external_ip",
+        "ct.wifi.setup.external_port",
+        "ct.wifi.setup.external_ip_hint",
+        "ct.wifi.setup.external_port_hint",
+        "ct.wifi.setup.port_forward_warning",
+        "ct.wifi.setup.save_connect",
+        "ct.wifi.setup.service_password_required",
+        "ct.wifi.setup.service_password_required_desc",
+        "ct.wifi.profile.service_password",
+        "ct.wifi.setup.confirm",
+        "ct.wifi.setup.cancel",
+        "ct.wifi.setup.current_state",
+        "ct.wifi.setup.connected",
+        "ct.network.ip_address",
+        "ct.wifi.setup.mask",
+        "ct.wifi.setup.gateway",
+        "ct.wifi.setup.dns",
+        "ct.wifi.setup.rssi",
+        "ct.wifi.setup.not_connected",
+        "ct.wifi.profile.ssid",
+        "ct.wifi.profile.new_password_hint",
+        "ct.wifi.profile.ip_acquisition",
+        "ct.wifi.profile.subnet_mask",
+        "ct.wifi.profile.save",
+        "ct.wifi.profile.cancel",
+        "ct.wifi.profile_select.heading",
+        "ct.wifi.profile_select.none",
+        "ct.wifi.profile_select.saved_profile",
+        "ct.wifi.profile_select.connect",
+        "ct.wifi.profile_connect.heading",
+        "ct.wifi.profile_connect.selected",
+        "ct.wifi.profile_connect.apply_restart",
+        "ct.wifi.profile_connect.after_restart",
+    ]
+    missing = [key for key in required if key not in ino]
+    if missing:
+        raise SystemExit("Wi-Fi setup/profile forms missing stable localization keys: " + ", ".join(missing))
+    if "htmlWriteLocalized(HtmlStreamWriter& html, const char* key)" not in ino:
+        raise SystemExit("Escaped HTML localization writer helper is missing")
+
 def main() -> None:
     run_cpp_runtime_test()
     run_generated_browser_api_test()
     check_dashboard_stable_keys()
     check_page_titles_use_stable_keys()
     check_network_overview_stable_keys()
+    check_wifi_setup_and_profile_forms_use_stable_keys()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
 
