@@ -2700,6 +2700,61 @@
       "uk": "Показати пароль",
       "ru": "Показать пароль",
       "source": null
+    },
+    "ct.header.application": {
+      "en": "Application: ",
+      "uk": "Застосунок: ",
+      "ru": "Приложение: "
+    },
+    "ct.language.save_error": {
+      "en": "Could not save the interface language. The previous language has been restored.",
+      "uk": "Не вдалося зберегти мову інтерфейсу. Попередню мову відновлено.",
+      "ru": "Не удалось сохранить язык интерфейса. Предыдущий язык восстановлен."
+    },
+    "ct.language.saved": {
+      "en": "Language saved.",
+      "uk": "Мову збережено.",
+      "ru": "Язык сохранён."
+    },
+    "ct.home.board": {
+      "en": "Board: ",
+      "uk": "Плата: ",
+      "ru": "Плата: "
+    },
+    "ct.network.status.ssid": {
+      "en": "SSID: ",
+      "uk": "SSID: ",
+      "ru": "SSID: "
+    },
+    "ct.network.status.ip_address": {
+      "en": "IP address: ",
+      "uk": "IP-адреса: ",
+      "ru": "IP-адрес: "
+    },
+    "ct.network.status.gateway": {
+      "en": "Gateway: ",
+      "uk": "Шлюз: ",
+      "ru": "Шлюз: "
+    },
+    "ct.network.status.dns": {
+      "en": "DNS: ",
+      "uk": "DNS: ",
+      "ru": "DNS: "
+    },
+    "ct.units.megabytes_short": {
+      "en": " MB",
+      "uk": " МБ",
+      "ru": " МБ"
+    },
+    "ct.units.kilobytes_short": {
+      "en": " KB",
+      "uk": " КБ",
+      "ru": " КБ"
+    },
+    "ct.units.words_short": {
+      "en": " words",
+      "uk": " слів",
+      "ru": " слов"
     }
   }
 }
