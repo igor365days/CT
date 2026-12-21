@@ -20,7 +20,7 @@ The runtime composition remains one selected APPLICATION. This localization cont
 
 The public localization API and generator must exist in the exact CT revision used by an APPLICATION build. Do not infer availability from a CT version label or a moving branch name.
 
-The localization-enabled CT implementation is in [CT PR #45](https://github.com/igor365days/CT/pull/45), branch **feat/web-session-idle-timeout**, source head **09e1f1368e436b63e5787d206b8d98ba72b49172**. Its validation-only PR [#46](https://github.com/igor365days/CT/pull/46) records successful localization validation, native tests, standalone builds, APPLICATION integration builds for both targets, baseline audit, and release dry-run on the exact candidate. Both PRs are open and unmerged at the time this guide is written.
+The localization-enabled CT implementation is in [CT PR #43](https://github.com/igor365days/CT/pull/43), branch **fix/auth-redirect-after-language-post**, code candidate **ef6a211db682dfa9d0b61961cea861279f370471**. Its validation-only PR [#44](https://github.com/igor365days/CT/pull/44) records successful localization validation, native tests, standalone builds, APPLICATION integration builds for both targets, baseline audit, and release dry-run on the exact candidate. PR #43 is Draft and PR #44 is validation-only; both are open and unmerged at the time this guide is written.
 
 Therefore:
 
