@@ -2271,6 +2271,51 @@
       "ru": "Отмена",
       "source": null
     },
+    "ct.wifi.profile.error.config_save_failed": {
+      "en": "Could not save the active network configuration. Previous values were restored and profile deletion was cancelled.",
+      "uk": "Не вдалося зберегти активну конфігурацію мережі. Попередні значення відновлено, видалення профілю скасовано.",
+      "ru": "Не удалось сохранить активную конфигурацию сети. Предыдущие значения восстановлены, удаление профиля отменено."
+    },
+    "ct.wifi.profile.error.delete_failed": {
+      "en": "Could not delete the Wi-Fi profile from NVS.",
+      "uk": "Не вдалося видалити профіль Wi-Fi з NVS.",
+      "ru": "Не удалось удалить профиль Wi-Fi из NVS."
+    },
+    "ct.wifi.profile.error.duplicate_ssid": {
+      "en": "A profile with this SSID already exists.",
+      "uk": "Профіль із таким SSID уже існує.",
+      "ru": "Профиль с таким SSID уже существует."
+    },
+    "ct.wifi.profile.error.invalid_index": {
+      "en": "Invalid Wi-Fi profile index.",
+      "uk": "Неправильний індекс профілю Wi-Fi.",
+      "ru": "Неверный индекс профиля Wi-Fi."
+    },
+    "ct.wifi.profile.error.order_save_failed": {
+      "en": "Could not save the Wi-Fi profile order. Connection was not started.",
+      "uk": "Не вдалося зберегти порядок профілів Wi-Fi. Підключення не розпочато.",
+      "ru": "Не удалось сохранить порядок профилей Wi-Fi. Подключение не начато."
+    },
+    "ct.wifi.profile.error.save_failed": {
+      "en": "Could not save the Wi-Fi profile to NVS.",
+      "uk": "Не вдалося зберегти профіль Wi-Fi у NVS.",
+      "ru": "Не удалось сохранить профиль Wi-Fi в NVS."
+    },
+    "ct.wifi.profile.error.selection_save_failed": {
+      "en": "Could not save the selected network configuration. Connection was not started.",
+      "uk": "Не вдалося зберегти вибрану конфігурацію мережі. Підключення не розпочато.",
+      "ru": "Не удалось сохранить выбранную конфигурацию сети. Подключение не начато."
+    },
+    "ct.wifi.profile.error.ssid_required": {
+      "en": "Network SSID is required.",
+      "uk": "Потрібно вказати SSID мережі.",
+      "ru": "Необходимо указать SSID сети."
+    },
+    "ct.wifi.profile.error.update_config_save_failed": {
+      "en": "Could not save the active network configuration. Previous values were restored.",
+      "uk": "Не вдалося зберегти активну конфігурацію мережі. Попередні значення відновлено.",
+      "ru": "Не удалось сохранить активную конфигурацию сети. Предыдущие значения восстановлены."
+    },
     "ct.wifi.profile.ip_acquisition": {
       "en": "IP configuration",
       "uk": "Отримання IP",
