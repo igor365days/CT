@@ -432,10 +432,10 @@ The small variation between the page header and detailed memory panel reflects s
 
 ## Web session idle timeout — implementation candidate
 
-- Introduced a server-enforced 30-minute inactivity timeout for the web-admin session. Successful login starts the deadline; only explicit browser activity reports refresh it. Protected-route validation is side-effect free. Elapsed-time comparison is wrap-safe across `millis()` rollover.
+- Introduced a server-enforced 30-minute inactivity timeout for the web-admin session. Successful login starts the deadline; explicit browser activity reports and authenticated interactive protected requests refresh it. Known background diagnostics, APPLICATION action-status polling and OTA/restart recovery probes are excluded. Elapsed-time comparison is wrap-safe across `millis()` rollover.
 - The shared browser script reports actual user input/navigation activity (pointer, keyboard, touch, form input/change/submit and scroll), throttled to at most one request per minute. No periodic keepalive timer is used.
 - Diagnostic heap reads, APPLICATION action-status polling, and OTA/restart recovery probes do not extend the session. The existing one-time heap display request therefore cannot keep an unattended session alive.
-- The activity endpoint returns HTTP 401 for an expired session; the browser then navigates to login while preserving the current safe GET page. No protected route or background request refreshes the deadline. Protected POST recovery retains the previously validated safe-GET redirect behavior.
+- The activity endpoint returns HTTP 401 for an expired session; the browser then navigates to login while preserving the current safe GET page. Background requests do not refresh the deadline; activity reports use fetch keepalive so normal form navigation does not discard the report. Protected POST recovery retains the previously validated safe-GET redirect behavior.
 - The session token remains boot-scoped: controller restart invalidates existing sessions. No password, NVS, locale persistence, or APPLICATION API changes.
 - Implementation branch: `feat/web-session-idle-timeout`, based on the completed localization/authentication candidate. Native source-regression coverage added to `tests/native/test_localization_runtime.py`.
 - Exact-head CI, resource comparison, OTA package creation and physical verification are pending. The 30-minute period is a compile-time CT policy constant for this first implementation, not yet a user-configurable setting.
