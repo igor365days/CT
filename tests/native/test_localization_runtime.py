@@ -817,6 +817,8 @@ def check_web_session_idle_timeout_contract() -> None:
         raise SystemExit("Browser activity reports must be throttled and event-driven")
     if "response.status===401" not in script or "'/login?next='" not in script:
         raise SystemExit("Expired sessions must navigate to the login page")
+    if "if(location.pathname==='/login')return;" not in script:
+        raise SystemExit("The public login form must not send unauthenticated activity pings")
 
 def main() -> None:
     check_auth_redirect_returns_to_safe_get_after_protected_post()
