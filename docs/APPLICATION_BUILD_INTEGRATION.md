@@ -133,3 +133,12 @@ For each new APPLICATION, adapt only the application-specific values and reposit
 - [ ] Record exact commit SHAs, workflow runs, and validation results in the APPLICATION repository.
 
 Do not fork or redefine the CT metadata contract for individual APPLICATIONs. If the shared contract needs to change, propose the change in the CT repository first.
+
+
+## APPLICATION localization
+
+Every APPLICATION must follow the normative [APPLICATION localization standard](APPLICATION_LOCALIZATION.md). The standard defines catalog ownership/schema, stable keys, the public C++ and browser APIs, placeholders and escaping, build-time catalog composition, CI validation, and completion criteria.
+
+Localization is a build-time composition step. The integration workflow stages the CT catalog and only the selected APPLICATION catalog, runs CT's deterministic generator into the staged sketch, and compiles the generated C++/browser resources. Standalone CT continues to generate from the CT catalog alone and must not depend on APPLICATION repositories.
+
+**Dependency gate:** the localization API/generator are not present in CT v1.1.0 main at `12d2b48de9e5bb0f5a0dbc01ea1cea5c0e0f90dc`. Use an exact approved CT commit that contains the complete localization contract. The validated implementation candidate is tracked by [CT PR #43](https://github.com/igor365days/CT/pull/43), with exact-candidate CI evidence in [validation PR #44](https://github.com/igor365days/CT/pull/44). Recheck current PR/main state before selecting the dependency; do not change an APPLICATION's pinned CT revision until the combined two-target build passes.
