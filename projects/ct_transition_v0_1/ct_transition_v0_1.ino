@@ -6092,7 +6092,7 @@ void handleCommonConnectionsSave()
 {
     if (!requireWebAuth()) return;
     if (!server.hasArg("uartBaud") || !server.hasArg("uartRxPin") || !server.hasArg("uartTxPin") || !server.hasArg("printerIp") || !server.hasArg("printerPort")) {
-        server.send(400, "text/plain; charset=UTF-8", "Не заданы все параметры подключения.");
+        server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.connections.error.missing", uiLanguage.c_str()));
         return;
     }
     const String baudText = server.arg("uartBaud");
@@ -6111,7 +6111,7 @@ void handleCommonConnectionsSave()
         !isDigits(txPinText) || txPinText.length() > 2 ||
         !isDigits(portText) || portText.length() > 5 ||
         ipText.length() == 0 || ipText.length() > 15) {
-        server.send(400, "text/plain; charset=UTF-8", "Некорректный формат параметров.");
+        server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.connections.error.format", uiLanguage.c_str()));
         return;
     }
     const unsigned long baud = strtoul(baudText.c_str(), nullptr, 10);
@@ -6120,8 +6120,7 @@ void handleCommonConnectionsSave()
     const unsigned long port = strtoul(portText.c_str(), nullptr, 10);
     if (baud < 300 || baud > 115200 || rxPin > 21 || txPin > 21 ||
         rxPin == txPin || port == 0 || port > 65535) {
-        server.send(400, "text/plain; charset=UTF-8",
-                    "Проверьте скорость UART, GPIO RX/TX (0–21, разные выводы) и TCP-порт.");
+        server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.connections.error.values", uiLanguage.c_str()));
         return;
     }
     CommonConnectionSettings updated = {
@@ -6129,22 +6128,28 @@ void handleCommonConnectionsSave()
         static_cast<uint8_t>(txPin), IPAddress(), static_cast<uint16_t>(port)
     };
     if (!commonParseIPv4(ipText.c_str(), updated.printerAddress)) {
-        server.send(400, "text/plain; charset=UTF-8", "Некорректный IPv4-адрес принтера.");
+        server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.connections.error.ipv4", uiLanguage.c_str()));
         return;
     }
     if (!commonSaveConnectionSettings(updated, ipText.c_str())) {
-        server.send(500, "text/plain; charset=UTF-8", "Не удалось сохранить настройки. Предыдущие настройки сохранены.");
+        server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.connections.error.save", uiLanguage.c_str()));
         return;
     }
-    server.send(200, "text/html; charset=UTF-8",
-        "<!doctype html><html lang='ru'><meta charset='utf-8'><title>Настройки сохранены</title>"
-        "<body><h2>Настройки подключений сохранены</h2>"
-        "<p>Новые параметры UART RX/TX и скорость будут применены после перезапуска контроллера.</p>"
-        "<p><a href='/connections'>Вернуться к подключениям</a></p>"
-        "<p><a href='/maintenance'>Перейти к обслуживанию и перезапустить контроллер</a></p></body></html>");
-}
-
-void handleMaintenance()
+    beginHtmlStreamResponse();
+    HtmlStreamWriter html(384);
+    htmlHeaderStream(html, "ct.page.title.saved");
+    html += "<main><h2>";
+    htmlWriteLocalized(html, "ct.connections.saved_heading");
+    html += "</h2><p>";
+    htmlWriteLocalized(html, "ct.connections.restart_note");
+    html += "</p><p><a href='/connections'>";
+    htmlWriteLocalized(html, "ct.connections.return");
+    html += "</a></p><p><a href='/maintenance'>";
+    htmlWriteLocalized(html, "ct.connections.maintenance");
+    html += "</a></p></main>";
+    htmlFooterStream(html);
+    html.finish();
+}void handleMaintenance()
 {
     if (!requireWebAuth()) return;
     beginHtmlStreamResponse();
