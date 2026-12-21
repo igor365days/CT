@@ -1336,6 +1336,11 @@
       "uk": "Точка доступу (AP)",
       "ru": "Точка доступа (AP)"
     },
+    "ct.network.access_point_password": {
+      "en": "Access point password",
+      "uk": "Пароль точки доступу",
+      "ru": "Пароль точки доступа"
+    },
     "ct.network.access_point_ssid": {
       "en": "Access point SSID",
       "uk": "SSID точки доступу",
@@ -1371,6 +1376,31 @@
       "uk": "DNS",
       "ru": "DNS"
     },
+    "ct.network.error.external_address": {
+      "en": "Enter a valid external IP address and port.",
+      "uk": "Укажіть правильну зовнішню IP-адресу та порт.",
+      "ru": "Укажите правильный внешний IP-адрес и порт."
+    },
+    "ct.network.error.profile_selection_changed": {
+      "en": "The profile list has changed. Please try again.",
+      "uk": "Список профілів змінився. Повторіть спробу.",
+      "ru": "Список профилей изменился. Повторите попытку."
+    },
+    "ct.network.error.profile_selection_title": {
+      "en": "Could not select the profile",
+      "uk": "Не вдалося вибрати профіль",
+      "ru": "Не удалось выбрать профиль"
+    },
+    "ct.network.error.return_to_connect": {
+      "en": "Return to network connection",
+      "uk": "Повернутися до підключення мережі",
+      "ru": "Вернуться к подключению сети"
+    },
+    "ct.network.error.ssid_required": {
+      "en": "Wi-Fi SSID is required.",
+      "uk": "Потрібно вказати SSID Wi-Fi.",
+      "ru": "Необходимо указать SSID Wi-Fi."
+    },
     "ct.network.gateway": {
       "en": "Gateway",
       "uk": "Шлюз",
@@ -1386,6 +1416,41 @@
       "uk": "Режим IP",
       "ru": "Режим IP"
     },
+    "ct.network.label.bssid": {
+      "en": "BSSID",
+      "uk": "BSSID",
+      "ru": "BSSID"
+    },
+    "ct.network.label.channel": {
+      "en": "Channel",
+      "uk": "Канал",
+      "ru": "Канал"
+    },
+    "ct.network.label.current_network": {
+      "en": "Current network",
+      "uk": "Поточна мережа",
+      "ru": "Текущая сеть"
+    },
+    "ct.network.label.external_access": {
+      "en": "External access",
+      "uk": "Зовнішній доступ",
+      "ru": "Внешний доступ"
+    },
+    "ct.network.label.external_ip": {
+      "en": "External IP",
+      "uk": "Зовнішня IP-адреса",
+      "ru": "Внешний IP-адрес"
+    },
+    "ct.network.label.external_port": {
+      "en": "External port",
+      "uk": "Зовнішній порт",
+      "ru": "Внешний порт"
+    },
+    "ct.network.label.wifi_status": {
+      "en": "Wi-Fi status",
+      "uk": "Стан Wi-Fi",
+      "ru": "Состояние Wi-Fi"
+    },
     "ct.network.mode": {
       "en": "Mode",
       "uk": "Режим",
@@ -1400,6 +1465,26 @@
       "en": "Profiles",
       "uk": "Профілі",
       "ru": "Профили"
+    },
+    "ct.network.profiles.full_description": {
+      "en": "Five profiles are saved. Select the profile to replace with the new network:",
+      "uk": "Збережено п’ять профілів. Виберіть профіль, який потрібно замінити новою мережею:",
+      "ru": "Сохранено пять профилей. Выберите профиль, который нужно заменить новой сетью:"
+    },
+    "ct.network.profiles.full_title": {
+      "en": "All profile slots are occupied",
+      "uk": "Усі слоти профілів зайняті",
+      "ru": "Все слоты профилей заняты"
+    },
+    "ct.network.profiles.replace_action": {
+      "en": "Replace selected profile and connect",
+      "uk": "Замінити вибраний профіль і підключитися",
+      "ru": "Заменить выбранный профиль и подключиться"
+    },
+    "ct.network.profiles.replace_warning": {
+      "en": "The selected profile will be replaced only after the new network connects successfully.",
+      "uk": "Вибраний профіль буде замінено лише після успішного підключення до нової мережі.",
+      "ru": "Выбранный профиль будет заменён только после успешного подключения к новой сети."
     },
     "ct.network.save.after_restart_connect_to_network": {
       "en": "After restart, connect to network",
@@ -1435,6 +1520,11 @@
       "en": "The old address 192.168.4.1 will no longer be available after changing networks.",
       "uk": "Стара адреса 192.168.4.1 більше не буде доступна після зміни мережі.",
       "ru": "Старый адрес 192.168.4.1 больше не будет доступен после смены сети."
+    },
+    "ct.network.save.open_controller_at": {
+      "en": "and open the controller at",
+      "uk": "та відкрийте контролер за адресою",
+      "ru": "и откройте контроллер по адресу"
     },
     "ct.network.save.previous_settings_restored": {
       "en": "The previous settings were restored as far as storage allowed. Changes were not applied and restart was cancelled.",
@@ -1535,6 +1625,11 @@
       "en": "Network",
       "uk": "Мережа",
       "ru": "Сеть"
+    },
+    "ct.network.value.port_forwarding": {
+      "en": "through port forwarding",
+      "uk": "через перенаправлення порту",
+      "ru": "через проброс порта"
     },
     "ct.ota.choose_file": {
       "en": "Choose firmware file",
