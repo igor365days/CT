@@ -1975,6 +1975,251 @@
       "en": "Open network settings",
       "uk": "Відкрити налаштування мережі",
       "ru": "Открыть настройки сети"
+    },
+    "ct.security.back": {
+      "en": "Device settings",
+      "uk": "Налаштування пристрою",
+      "ru": "Настройки устройства"
+    },
+    "ct.security.title": {
+      "en": "Security",
+      "uk": "Безпека",
+      "ru": "Безопасность"
+    },
+    "ct.security.intro": {
+      "en": "The web password is used to sign in to the web interface. The service password is required to change Wi-Fi settings and reset options.",
+      "uk": "Пароль Web використовується для входу до вебінтерфейсу. Сервісний пароль потрібен для зміни налаштувань Wi-Fi та скидання параметрів.",
+      "ru": "Web-пароль используется для входа в веб-интерфейс. Сервисный пароль требуется для изменения настроек Wi-Fi и сброса параметров."
+    },
+    "ct.security.admin_new": {
+      "en": "New administrator password",
+      "uk": "Новий пароль адміністратора",
+      "ru": "Новый пароль администратора"
+    },
+    "ct.security.admin_confirm": {
+      "en": "Confirm administrator password",
+      "uk": "Підтвердьте пароль адміністратора",
+      "ru": "Подтвердите пароль администратора"
+    },
+    "ct.security.admin_change": {
+      "en": "Change administrator password",
+      "uk": "Змінити пароль адміністратора",
+      "ru": "Изменить пароль администратора"
+    },
+    "ct.security.service_current": {
+      "en": "Current service password",
+      "uk": "Поточний сервісний пароль",
+      "ru": "Текущий сервисный пароль"
+    },
+    "ct.security.service_new": {
+      "en": "New service password",
+      "uk": "Новий сервісний пароль",
+      "ru": "Новый сервисный пароль"
+    },
+    "ct.security.service_confirm": {
+      "en": "Confirm service password",
+      "uk": "Підтвердьте сервісний пароль",
+      "ru": "Подтвердите сервисный пароль"
+    },
+    "ct.security.service_change": {
+      "en": "Change service password",
+      "uk": "Змінити сервісний пароль",
+      "ru": "Изменить сервисный пароль"
+    },
+    "ct.maintenance.title": {
+      "en": "Maintenance",
+      "uk": "Обслуговування",
+      "ru": "Обслуживание"
+    },
+    "ct.maintenance.connections_title": {
+      "en": "Peripheral connections",
+      "uk": "Підключення периферії",
+      "ru": "Подключения периферии"
+    },
+    "ct.maintenance.connections_description": {
+      "en": "UART scale and printer network connection settings.",
+      "uk": "Налаштування UART ваг і мережевого підключення принтера.",
+      "ru": "Параметры UART весов и сетевого подключения принтера."
+    },
+    "ct.maintenance.connections_configure": {
+      "en": "Configure connections",
+      "uk": "Налаштувати підключення",
+      "ru": "Настроить подключения"
+    },
+    "ct.maintenance.restart_title": {
+      "en": "Restart",
+      "uk": "Перезапуск",
+      "ru": "Перезапуск"
+    },
+    "ct.maintenance.restart_now": {
+      "en": "Restart now",
+      "uk": "Перезапустити",
+      "ru": "Перезапустить"
+    },
+    "ct.maintenance.reset_title": {
+      "en": "Reset Settings",
+      "uk": "Скидання налаштувань",
+      "ru": "Сброс настроек"
+    },
+    "ct.maintenance.reset_description": {
+      "en": "Resets CT and APPLICATION settings. Device ID and Serial Number are preserved.",
+      "uk": "Скидає налаштування CT та APPLICATION. Device ID і Serial Number зберігаються.",
+      "ru": "Сбрасывает настройки CT и APPLICATION. Device ID и Serial Number сохраняются."
+    },
+    "ct.maintenance.reset_confirm": {
+      "en": "Reset settings?",
+      "uk": "Скинути налаштування?",
+      "ru": "Сбросить настройки?"
+    },
+    "ct.maintenance.factory_title": {
+      "en": "Factory Reset",
+      "uk": "Скидання до заводських налаштувань",
+      "ru": "Сброс к заводским настройкам"
+    },
+    "ct.maintenance.factory_description": {
+      "en": "Resets CT and APPLICATION settings. APPLICATION user data is removed by the APPLICATION module.",
+      "uk": "Скидає налаштування CT та APPLICATION. Дані користувача APPLICATION видаляються модулем APPLICATION.",
+      "ru": "Сбрасывает настройки CT и APPLICATION. Пользовательские данные APPLICATION удаляются модулем APPLICATION."
+    },
+    "ct.maintenance.factory_confirm": {
+      "en": "Perform Factory Reset?",
+      "uk": "Виконати скидання до заводських налаштувань?",
+      "ru": "Выполнить Factory Reset?"
+    },
+    "ct.maintenance.service_required": {
+      "en": "Service password required",
+      "uk": "Потрібен сервісний пароль",
+      "ru": "Требуется сервисный пароль"
+    },
+    "ct.maintenance.service_required_description": {
+      "en": "A service password is required to perform this operation.",
+      "uk": "Для виконання цієї операції потрібен сервісний пароль.",
+      "ru": "Для выполнения этой операции требуется сервисный пароль."
+    },
+    "ct.maintenance.service_password": {
+      "en": "Service password",
+      "uk": "Сервісний пароль",
+      "ru": "Сервисный пароль"
+    },
+    "ct.maintenance.confirm": {
+      "en": "Confirm",
+      "uk": "Підтвердити",
+      "ru": "Подтвердить"
+    },
+    "ct.maintenance.cancel": {
+      "en": "Cancel",
+      "uk": "Скасувати",
+      "ru": "Отмена"
+    },
+    "ct.ota.title": {
+      "en": "Firmware update",
+      "uk": "Оновлення прошивки",
+      "ru": "Обновление прошивки"
+    },
+    "ct.ota.current_version": {
+      "en": "Current version:",
+      "uk": "Поточна версія:",
+      "ru": "Текущая версия:"
+    },
+    "ct.ota.no_connection": {
+      "en": "not connected",
+      "uk": "не підключено",
+      "ru": "нет подключения"
+    },
+    "ct.ota.upload_instructions": {
+      "en": "Upload the firmware binary (.bin) created by Arduino IDE here. Do not disconnect power during the update.",
+      "uk": "Завантажте сюди бінарний файл прошивки (.bin), створений Arduino IDE. Не вимикайте живлення під час оновлення.",
+      "ru": "Загрузите сюда бинарный файл прошивки (.bin), созданный Arduino IDE. Не отключайте питание во время обновления."
+    },
+    "ct.ota.choose_file": {
+      "en": "Choose firmware file",
+      "uk": "Вибрати файл прошивки",
+      "ru": "Выбрать файл прошивки"
+    },
+    "ct.ota.no_file": {
+      "en": "No file selected",
+      "uk": "Файл не вибрано",
+      "ru": "Файл не выбран"
+    },
+    "ct.ota.upload": {
+      "en": "Update firmware",
+      "uk": "Оновити прошивку",
+      "ru": "Обновить прошивку"
+    },
+    "ct.ota.preparing": {
+      "en": "Preparing...",
+      "uk": "Підготовка...",
+      "ru": "Подготовка..."
+    },
+    "ct.connections.title": {
+      "en": "Peripheral connections",
+      "uk": "Підключення периферії",
+      "ru": "Подключения периферии"
+    },
+    "ct.connections.intro": {
+      "en": "These settings belong to CT. The APPLICATION scale profile must match the UART parameters.",
+      "uk": "Ці налаштування належать CT. Профіль ваг APPLICATION має відповідати параметрам UART.",
+      "ru": "Эти настройки принадлежат CT. Профиль весов APPLICATION должен соответствовать параметрам UART."
+    },
+    "ct.connections.scale_uart": {
+      "en": "Scale UART",
+      "uk": "UART ваг",
+      "ru": "UART весов"
+    },
+    "ct.connections.baud": {
+      "en": "Baud rate",
+      "uk": "Швидкість передавання",
+      "ru": "Скорость передачи"
+    },
+    "ct.connections.printer": {
+      "en": "Printer",
+      "uk": "Принтер",
+      "ru": "Принтер"
+    },
+    "ct.connections.printer_ip": {
+      "en": "Printer IPv4 address",
+      "uk": "IPv4-адреса принтера",
+      "ru": "IPv4-адрес принтера"
+    },
+    "ct.connections.tcp_port": {
+      "en": "TCP port",
+      "uk": "TCP-порт",
+      "ru": "TCP-порт"
+    },
+    "ct.connections.save": {
+      "en": "Save settings",
+      "uk": "Зберегти налаштування",
+      "ru": "Сохранить настройки"
+    },
+    "ct.connections.back": {
+      "en": "Back",
+      "uk": "Назад",
+      "ru": "Назад"
+    },
+    "ct.connections.saved_title": {
+      "en": "Settings saved",
+      "uk": "Налаштування збережено",
+      "ru": "Настройки сохранены"
+    },
+    "ct.connections.saved_heading": {
+      "en": "Connection settings saved",
+      "uk": "Налаштування підключень збережено",
+      "ru": "Настройки подключений сохранены"
+    },
+    "ct.connections.restart_note": {
+      "en": "The new UART RX/TX pins and baud rate will be applied after the controller restarts.",
+      "uk": "Нові контакти UART RX/TX і швидкість буде застосовано після перезапуску контролера.",
+      "ru": "Новые параметры UART RX/TX и скорость будут применены после перезапуска контроллера."
+    },
+    "ct.connections.return": {
+      "en": "Return to connections",
+      "uk": "Повернутися до підключень",
+      "ru": "Вернуться к подключениям"
+    },
+    "ct.connections.maintenance": {
+      "en": "Open maintenance and restart the controller",
+      "uk": "Перейти до обслуговування та перезапустити контролер",
+      "ru": "Перейти к обслуживанию и перезапустить контроллер"
     }
   }
 }
