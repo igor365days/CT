@@ -3981,7 +3981,7 @@ void htmlHeaderStream(HtmlStreamWriter& html, const char* titleKey)
     if (commonAppHeaderInfo.length() > 0)
     {
         html += "<span class='app-info'>";
-        html += uiLanguage == "uk" ? "Застосунок: " : (uiLanguage == "ru" ? "Приложение: " : "Application: ");
+        html += commonLocalizationTranslate("ct.header.application", uiLanguage.c_str());
         html.writeEscaped(commonAppHeaderInfo);
         html += "</span>";
     }
@@ -4157,7 +4157,7 @@ void handleLanguageSave()
     {
         uiLanguage = previousLanguage;
         server.send(500, "text/plain; charset=UTF-8",
-                    "Не удалось сохранить язык интерфейса. Предыдущий язык восстановлен.");
+                    commonLocalizationTranslate("ct.language.save_error", uiLanguage.c_str()));
         return;
     }
 
@@ -4168,7 +4168,7 @@ void handleLanguageSave()
     }
 
     server.sendHeader("Location", target, true);
-    server.send(303, "text/plain; charset=UTF-8", "Language saved.");
+    server.send(303, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.language.saved", uiLanguage.c_str()));
 }
 
 
@@ -4201,29 +4201,28 @@ void handleRoot()
 
     html += "<div class='info home-info'><div class='home-info-grid'>";
     html += "<div class='home-info-col'>";
-    html += uiLanguage == "en" ? "Board: " : (uiLanguage == "uk" ? "Плата: " : "Плата: " );
+    html += commonLocalizationTranslate("ct.home.board", uiLanguage.c_str());
     html.writeEscaped(ESP.getChipModel());
-    html += uiLanguage == "en" ? "<br>Mode: " : (uiLanguage == "uk" ? "<br>Режим: " : "<br>Режим: " );
+    html += "<br>"; html += commonLocalizationTranslate("ct.status.mode", uiLanguage.c_str());
     html.writeEscaped(currentMode);
-    html += uiLanguage == "en" ? "<br>Controller ID: " : (uiLanguage == "uk" ? "<br>ID контролера: " : "<br>ID контроллера: " );
+    html += "<br>"; html += commonLocalizationTranslate("ct.status.device_id", uiLanguage.c_str());
     html.writeEscaped(deviceId);
     html += "</div><div class='home-info-col'>";
 
     if (WiFi.status() == WL_CONNECTED)
     {
         html += "<span class='status-good'>";
-        html += uiLanguage == "en" ? "Wi-Fi connected" : (uiLanguage == "uk" ? "Wi-Fi підключено" : "Wi-Fi подключён" );
-        html += "</span><br>SSID: ";
+        html += commonLocalizationTranslate("ct.network.status.wifi_connected", uiLanguage.c_str());
+        html += "</span><br>"; html += commonLocalizationTranslate("ct.network.status.ssid", uiLanguage.c_str());
         html.writeEscaped(WiFi.SSID());
-        html += "<br>IP: ";
+        html += "<br>"; html += commonLocalizationTranslate("ct.network.status.ip_address", uiLanguage.c_str());
         html += WiFi.localIP();
     }
     else
     {
-        html += uiLanguage == "en" ? "<b>Wi-Fi:</b> not connected<br>Access point: " :
-                (uiLanguage == "uk" ? "<b>Wi-Fi:</b> не підключено<br>Точка доступу: " : "<b>Wi-Fi:</b> не подключён<br>Точка доступа: " );
+        html += "<b>Wi-Fi:</b> "; html += commonLocalizationTranslate("ct.network.status.wifi_not_connected", uiLanguage.c_str()); html += "<br>"; html += commonLocalizationTranslate("ct.network.access_point", uiLanguage.c_str()); html += ": ";
         html.writeEscaped(deviceId);
-        html += uiLanguage == "en" ? "<br>Access point IP: " : (uiLanguage == "uk" ? "<br>IP точки доступу: " : "<br>IP точки доступа: " );
+        html += "<br>"; html += commonLocalizationTranslate("ct.status.ap_ip", uiLanguage.c_str());
         html += WiFi.softAPIP();
     }
     html += "</div></div></div>";
@@ -4369,13 +4368,13 @@ void handleCommonStatus()
     html += "<div><b>"; html += commonLocalizationTranslate("ct.status.controller_type", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(controllerType); html += "</div>";
     html += "<div><b>"; html += commonLocalizationTranslate("ct.status.microcontroller_model", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(ESP.getChipModel()); html += "</div>";
     html += "<div><b>"; html += commonLocalizationTranslate("ct.status.chip_revision", uiLanguage.c_str()); html += "</b> "; html += (int)ESP.getChipRevision(); html += "</div>";
-    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.flash_size", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(ESP.getFlashChipSize() / (1024UL * 1024UL)); html += " МБ</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.flash_size", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(ESP.getFlashChipSize() / (1024UL * 1024UL)); html += commonLocalizationTranslate("ct.units.megabytes_short", uiLanguage.c_str()); html += "</div>";
     unsigned long uptimeSeconds = millis() / 1000UL;
     html += "<div><b>"; html += commonLocalizationTranslate("ct.status.uptime", uiLanguage.c_str()); html += "</b> ";
     html += uptimeSeconds / 86400UL; html += commonLocalizationTranslate("ct.status.days_short", uiLanguage.c_str());
     html += (uptimeSeconds % 86400UL) / 3600UL; html += commonLocalizationTranslate("ct.status.hours_short", uiLanguage.c_str());
     html += (uptimeSeconds % 3600UL) / 60UL; html += commonLocalizationTranslate("ct.status.minutes_short", uiLanguage.c_str()); html += "</div>";
-    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.free_ram", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(ESP.getFreeHeap() / 1024UL); html += " КБ</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.free_ram", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(ESP.getFreeHeap() / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
     html += "</div></div>";
 
     // Compile-time bounds keep generated metadata small and deterministic.
@@ -4415,7 +4414,7 @@ void handleCommonStatus()
             html += "<div><b>"; html += commonLocalizationTranslate("ct.status.pull_request", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_APP_BUILD_PR); html += "</div>";
         }
         if (CT_APP_BUILD_RUN[0] != '\0') {
-            html += "<div><b>CI Build:</b> "; html.writeEscaped(CT_APP_BUILD_RUN); html += "</div>";
+            html += "<div><b>"; html += commonLocalizationTranslate("ct.status.ci_build", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_APP_BUILD_RUN); html += "</div>";
         }
         html += "<div><b>"; html += commonLocalizationTranslate("ct.status.build_type_app", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_APP_BUILD_TYPE); html += "</div>";
     }
@@ -4423,15 +4422,15 @@ void handleCommonStatus()
 
     html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.memory_snapshot", uiLanguage.c_str()); html += "</b>";
     html += "<div class='status-info-grid'>";
-    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.total_heap", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapTotal / 1024UL); html += " КБ</div>";
-    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.used_heap", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapUsed / 1024UL); html += " КБ</div>";
-    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.free_now", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapFree / 1024UL); html += " КБ</div>";
-    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.minimum_free_since_boot", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapMinFree / 1024UL); html += " КБ</div>";
-    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.largest_contiguous_block", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapLargestBlock / 1024UL); html += " КБ</div>";
-    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.heap_fragmentation_estimate", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapFragmented / 1024UL); html += " КБ</div>";
-    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.loop_stack_minimum", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)loopStackHighWater; html += " слов</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.total_heap", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapTotal / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.used_heap", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapUsed / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.free_now", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapFree / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.minimum_free_since_boot", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapMinFree / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.largest_contiguous_block", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapLargestBlock / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.heap_fragmentation_estimate", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapFragmented / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.loop_stack_minimum", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)loopStackHighWater; html += commonLocalizationTranslate("ct.units.words_short", uiLanguage.c_str()); html += "</div>";
     html += "<div><b>"; html += commonLocalizationTranslate("ct.status.application_stack_minimum", uiLanguage.c_str()); html += "</b> ";
-    if (applicationTaskHandle != nullptr) { html += (unsigned long)applicationStackHighWater; html += " слов"; }
+    if (applicationTaskHandle != nullptr) { html += (unsigned long)applicationStackHighWater; html += commonLocalizationTranslate("ct.units.words_short", uiLanguage.c_str()); }
     else html += commonLocalizationTranslate("ct.status.task_not_created", uiLanguage.c_str());
     html += "</div>";
     html += "<div><b>"; html += commonLocalizationTranslate("ct.status.queue_overflows", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)applicationLifecycleQueueOverflowCount; html += "</div>";
@@ -4440,8 +4439,8 @@ void handleCommonStatus()
     html += "</div>";
 
     html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.flash_ota", uiLanguage.c_str()); html += "</b><div class='status-info-grid'>";
-    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.current_firmware_size", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(sketchSize / 1024UL); html += " КБ</div>";
-    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.ota_available", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(otaFreeSpace / 1024UL); html += " КБ</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.current_firmware_size", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(sketchSize / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.ota_available", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(otaFreeSpace / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
     html += "<div><b>"; html += commonLocalizationTranslate("ct.status.physical_flash", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(ESP.getFlashChipSize() / (1024UL * 1024UL)); html += " МБ</div>";
     html += "</div><p class='page-intro'>"; html += commonLocalizationTranslate("ct.status.flash_ota_note", uiLanguage.c_str()); html += "</p></div>";
 
@@ -4449,11 +4448,11 @@ void handleCommonStatus()
     if (WiFi.status() == WL_CONNECTED)
     {
         html += "<div><b>"; html += commonLocalizationTranslate("ct.status.state", uiLanguage.c_str()); html += "</b> "; html += commonLocalizationTranslate("ct.status.connected", uiLanguage.c_str()); html += "</div>";
-        html += "<div><b>SSID:</b> "; html.writeEscaped(WiFi.SSID()); html += "</div>";
-        html += "<div><b>IP:</b> "; html += WiFi.localIP(); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.network.status.ssid", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(WiFi.SSID()); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.network.status.ip_address", uiLanguage.c_str()); html += "</b> "; html += WiFi.localIP(); html += "</div>";
         html += "<div><b>"; html += commonLocalizationTranslate("ct.network.status.subnet_mask", uiLanguage.c_str()); html += "</b> "; html += WiFi.subnetMask(); html += "</div>";
-        html += "<div><b>Шлюз:</b> "; html += WiFi.gatewayIP(); html += "</div>";
-        html += "<div><b>DNS:</b> "; html += WiFi.dnsIP(); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.network.status.gateway", uiLanguage.c_str()); html += "</b> "; html += WiFi.gatewayIP(); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.network.status.dns", uiLanguage.c_str()); html += "</b> "; html += WiFi.dnsIP(); html += "</div>";
         html += "<div><b>"; html += commonLocalizationTranslate("ct.status.rssi", uiLanguage.c_str()); html += "</b> "; html += (int)WiFi.RSSI(); html += " dBm</div>";
     }
     else
@@ -5918,7 +5917,7 @@ void handleSecuritySave()
             htmlHeaderStream(errorHtml, "ct.page.title.save_error");
             errorHtml += "<h1>"; htmlWriteLocalized(errorHtml, "ct.security.error.admin_save_title"); errorHtml += "</h1>";
             errorHtml += "<p>"; htmlWriteLocalized(errorHtml, "ct.security.error.previous_password_preserved"); errorHtml += "</p>";
-            errorHtml += "<p><a href='/security'>Вернуться</a></p>";
+            errorHtml += "<p><a href='/security'>"; htmlWriteLocalized(errorHtml, "ct.security.return"); errorHtml += "</a></p>";
             htmlFooterStream(errorHtml);
             errorHtml.finish();
             return;
