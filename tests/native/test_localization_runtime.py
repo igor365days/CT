@@ -515,7 +515,7 @@ def check_security_maintenance_connections_and_ota_use_stable_keys() -> None:
         "ct.connections.title", "ct.connections.intro", "ct.connections.scale_uart",
         "ct.connections.baud", "ct.connections.printer", "ct.connections.printer_ip",
         "ct.connections.tcp_port", "ct.connections.save", "ct.connections.back",
-        "ct.connections.saved_title", "ct.connections.saved_heading",
+        "ct.page.title.saved", "ct.connections.saved_heading",
         "ct.connections.restart_note", "ct.connections.return", "ct.connections.maintenance",
         "ct.connections.error.missing", "ct.connections.error.format",
         "ct.connections.error.values", "ct.connections.error.ipv4", "ct.connections.error.save",
