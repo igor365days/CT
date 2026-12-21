@@ -70,7 +70,7 @@ function tr(s){return window.commonTranslate(s);}
   const now=Date.now();
   if(now-lastPingAt<60000)return;
   lastPingAt=now;
-  fetch('/session-activity',{method:'POST',credentials:'same-origin',cache:'no-store'})
+  fetch('/session-activity',{method:'POST',credentials:'same-origin',cache:'no-store',keepalive:true})
    .then(function(response){
     if(response.status===401&&!redirecting){
      redirecting=true;
@@ -3748,13 +3748,26 @@ void logAuthEvent(
 
 
 
+static bool isWebSessionBackgroundRequest()
+{
+    const String path = server.uri();
+    return path == "/common/heap" ||
+           path == "/application/action-status" ||
+           server.hasArg("_restart") ||
+           server.hasArg("_ota");
+}
+
+
 bool requireWebAuth()
 {
-    // Validation is deliberately side-effect free. Only the explicit,
-    // event-driven browser activity endpoint refreshes the idle deadline;
-    // no route polling or other background request can keep a session alive.
     if (isWebSessionAuthenticated())
     {
+        // Protected interactive requests also count as user activity. Known
+        // diagnostics and lifecycle/recovery probes are explicitly excluded.
+        if (!isWebSessionBackgroundRequest())
+        {
+            webSessionLastActivityAtMs = millis();
+        }
         return true;
     }
 
