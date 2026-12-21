@@ -329,3 +329,19 @@ The small variation between the page header and detailed memory panel reflects s
 - Package: CT `1.1.0-dev`, build `3b34db26`; contains standalone ESP32-C3 and Classic ESP32 OTA application images, source archive, manifest, verification report and checksums. It is not a stable release and the BINs are not full-flash images.
 - Physical OTA, locale switching and device UI verification remain outstanding. Do not merge either PR or publish a stable release without explicit user approval.
 - Remaining CT localization work: older login/authentication, device identity, and Wi-Fi profile/network result/error strings. The 447-message catalog is not a claim of complete CT-wide migration.
+
+
+## Localization — login, device identity and Wi-Fi profile responses verified (2026-12-21)
+
+- PR #38 `feat/localization-auth-device-wifi-results` is open Draft and unmerged. Tested code head `debe215cfed784520a733b9e5a889cd270da7d94`; CI merge candidate/source `c9fa7612e02529e5f04658f0f1ef271226e0a291`.
+- Catalog: 471 messages (146 compatibility aliases + 325 stable keys), locales `en`, `uk`, `ru`.
+- Exact-head PASS: localization [50777393956], standalone CT/native/delivery [50777393954], CT + ScalePrinter integration [50777393935], main baseline resource audit [50777393916], release dry-run [50777393946]. Stable release publication skipped.
+- Build profile Arduino ESP32 core 3.3.12, `min_spiffs`.
+  | Target | Main Flash | Candidate Flash | Increase | Static RAM |
+  |---|---:|---:|---:|---:|
+  | ESP32-C3 | 1,217,989 B | 1,334,711 B | +116,722 B (+9.58%) | 40,368 B unchanged |
+  | Classic ESP32 | 1,132,084 B | 1,246,080 B | +113,996 B (+10.07%) | 49,952 B unchanged |
+- Resource figures are compile-time only; no runtime heap/stack/CPU values. Flash growth is material and should be observed during physical validation.
+- Verified package artifact [17428340186](https://github.com/igor365days/CT/actions/runs/50777393954/artifacts/17428340186), SHA-256 `1c0aa87abcfd2853281868b64ba9d10ebb3e5e871bb573872d47d9a590f3b30a`. Downloaded ZIP and all five checksum entries independently verified; firmware hashes match manifest.
+- Package: CT `1.1.0-dev`, build/source `c9fa7612`; standalone ESP32-C3 and Classic ESP32 OTA application images, source archive, manifest, verification report and SHA256SUMS. Not a stable release.
+- Physical OTA and UI tests remain outstanding. PR #39 is the next separate candidate for network save and profile replacement UI; it must pass CI before use. Do not merge without explicit approval.
