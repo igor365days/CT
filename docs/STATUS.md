@@ -191,3 +191,13 @@ The small variation between the page header and detailed memory panel reflects s
   - Release CI [run #17](https://github.com/igor365days/CT/actions/runs/50071212883): passed native tests, both standalone target builds, and package assembly/verification. The release publication job was skipped as expected for a PR validation run; this was not a release publication.
   - CT + ScalePrinter Integration CI [run #97](https://github.com/igor365days/CT/actions/runs/50071213034): passed integration compilation for ESP32-C3 and Classic ESP32.
 - These CI results establish the recorded test and compilation outcomes for the PR head only. They do not establish physical operation or runtime resource margins for CT v1.1.0. Physical validation is recorded separately above based on user confirmation; no per-board measurements for v1.1.0 are available in this record.
+
+
+## APPLICATION localization standard — documentation PR
+
+- Added `docs/APPLICATION_LOCALIZATION.md` as the normative developer contract for all APPLICATION repositories.
+- The guide covers catalog ownership/schema, namespace and stable-key rules, C++/browser APIs, dynamic placeholders and output escaping, build-time catalog composition, locale fallback, CI checks, physical acceptance boundaries, and a repeatable migration sequence.
+- Linked the standard from `docs/APPLICATION_BUILD_INTEGRATION.md`.
+- CT main remains standalone and APPLICATION-independent. This documentation change does not add application catalog files or alter firmware/runtime behavior.
+- Dependency note: the localization runtime/generator are in CT PR #45 (implementation) and PR #46 (validation-only), not in CT v1.1.0 main. The guide explicitly requires an exact approved CT commit containing the complete localization contract before an APPLICATION uses it.
+- Documentation branch: `docs/application-localization-standard`. PR and CI status will be recorded after review creation.
