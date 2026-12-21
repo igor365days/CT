@@ -325,11 +325,12 @@ def check_wifi_setup_and_profile_forms_use_stable_keys() -> None:
         "ct.wifi.setup.access_point_notice",
         "ct.wifi.setup.available_networks",
         "ct.wifi.setup.refresh",
+        "ct.wifi.setup.scanning", "ct.wifi.setup.scanning_networks",
         "ct.wifi.setup.choose_network",
         "ct.wifi.setup.select_placeholder",
         "ct.wifi.setup.hidden_network",
         "ct.wifi.setup.scan_not_updated",
-        "ct.wifi.setup.selected_security",
+        "ct.wifi.setup.selected_security", "ct.wifi.setup.security_unknown",
         "ct.wifi.setup.password",
         "ct.wifi.setup.show_password",
         "ct.wifi.setup.manual_ssid",
@@ -381,6 +382,11 @@ def check_wifi_setup_and_profile_forms_use_stable_keys() -> None:
         raise SystemExit("Wi-Fi setup/profile forms missing stable localization keys: " + ", ".join(missing))
     if "htmlWriteLocalized(HtmlStreamWriter& html, const char* key)" not in ino:
         raise SystemExit("Escaped HTML localization writer helper is missing")
+    legacy_browser_phrases = [
+        "Сканирование...", "Идёт сканирование Wi-Fi сетей...", "Не определена"
+    ]
+    if any("commonTranslate('" + phrase + "')" in ino for phrase in legacy_browser_phrases):
+        raise SystemExit("Browser UI must use stable localization keys instead of phrase aliases")
 
 
 def check_network_status_and_profile_list_use_stable_keys() -> None:
