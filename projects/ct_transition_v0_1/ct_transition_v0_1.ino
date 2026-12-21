@@ -213,8 +213,8 @@ function updateCommonHeap(){
  const a=document.getElementById('commonHeap');if(!a)return;
  fetch('/common/heap',{cache:'no-store',credentials:'same-origin'})
   .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-  .then(v=>{a.textContent='Heap '+Math.round(v.free/1024)+' KB | Min '+Math.round(v.min/1024)+' KB | Block '+Math.round(v.block/1024)+' KB | App stack '+v.appStack+' | Q overflow '+v.queueOverflow;})
-  .catch(()=>{a.textContent='Heap: —';});
+  .then(v=>{const t=window.commonTranslateKey;a.textContent=t('ct.status.heap_short')+' '+Math.round(v.free/1024)+' '+t('ct.units.kilobytes_short')+' | '+t('ct.status.minimum_short')+' '+Math.round(v.min/1024)+' '+t('ct.units.kilobytes_short')+' | '+t('ct.status.block_short')+' '+Math.round(v.block/1024)+' '+t('ct.units.kilobytes_short')+' | '+t('ct.status.app_stack_short')+' '+v.appStack+' | '+t('ct.status.queue_overflow_short')+' '+v.queueOverflow;})
+  .catch(()=>{a.textContent=window.commonTranslateKey('ct.status.heap_short')+': —';});
 }
 if(document.getElementById('commonHeap')){
  updateCommonHeap();
@@ -4033,7 +4033,7 @@ void htmlHeaderStream(HtmlStreamWriter& html, const char* titleKey)
     html.writeEscaped(server.uri());
     html += "'></form>";
     html += "</div>";
-    html += "<div id='commonHeap' class='common-heap'>Heap: …</div>";
+    html += "<div id='commonHeap' class='common-heap'>"; htmlWriteLocalized(html, "ct.status.heap_short"); html += " …</div>";
     html += "</div>";
 
 }
