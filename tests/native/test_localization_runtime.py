@@ -528,10 +528,10 @@ def check_security_maintenance_connections_and_ota_use_stable_keys() -> None:
             raise SystemExit("Missing en/uk/ru translation: " + key)
 
     ranges = [
-        ("void handleSecurity()", "void handleCommonConnections()"),
-        ("void handleCommonConnections()", "void handleCommonConnectionsSave()"),
-        ("void handleMaintenance()", "// ============================================================\n// COMMON — OTA UPDATE PAGE"),
-        ("void handleOTA()", "// ============================================================\n// COMMON — OTA UPLOAD HANDLER"),
+        ("\\nvoid handleSecurity()\\n{", "\\nvoid handleCommonConnections()\\n{"),
+        ("\\nvoid handleCommonConnections()\\n{", "\\nvoid handleCommonConnectionsSave()\\n{"),
+        ("\\nvoid handleMaintenance()\\n{", "// ============================================================\n// COMMON — OTA UPDATE PAGE"),
+        ("\\nvoid handleOTA()\\n{", "// ============================================================\n// COMMON — OTA UPLOAD HANDLER"),
     ]
     for start, end in ranges:
         a = ino.find(start)
