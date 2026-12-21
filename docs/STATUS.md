@@ -1,6 +1,6 @@
 # CT — current status
 
-Last updated: 2026-12-17. GitHub is the source of truth.
+Last updated: 2026-12-21. GitHub is the source of truth.
 
 ## Repository and product
 
@@ -199,5 +199,14 @@ The small variation between the page header and detailed memory panel reflects s
 - The guide covers catalog ownership/schema, namespace and stable-key rules, C++/browser APIs, dynamic placeholders and output escaping, build-time catalog composition, locale fallback, CI checks, physical acceptance boundaries, and a repeatable migration sequence.
 - Linked the standard from `docs/APPLICATION_BUILD_INTEGRATION.md`.
 - CT main remains standalone and APPLICATION-independent. This documentation change does not add application catalog files or alter firmware/runtime behavior.
-- Dependency note: the localization runtime/generator are in CT PR #43 (implementation) and PR #44 (validation-only), not in CT v1.1.0 main. The guide explicitly requires an exact approved CT commit containing the complete localization contract before an APPLICATION uses it.
-- Documentation branch: `docs/application-localization-standard`, PR [#47](https://github.com/igor365days/CT/pull/47), head `453a8e81452e25da6662d15ec91fb3bcf7a85402`, Draft/open, unmerged. No workflow runs were associated with the documentation head when checked.
+- Dependency note: the localization runtime/generator are being consolidated in `feat/localization-platform-completion`; they are not yet in CT main. The guide requires an exact approved CT commit containing the complete localization contract before an APPLICATION uses it.
+- Documentation PR [#47](https://github.com/igor365days/CT/pull/47) was merged into main as `3aa42f5c2bd458ff2005b03a567119c84bda846f`.
+
+## Localization platform completion — current checkpoint (2026-12-21)
+
+- CT main baseline: `3aa42f5c2bd458ff2005b03a567119c84bda846f`. The implementation is being consolidated separately; main remains unchanged until review and explicit merge approval.
+- Candidate source includes the existing CT locale selector and NVS persistence, C++/browser localization API, 509-message catalog (363 stable keys + 146 legacy browser aliases), deterministic generator, generated resources, and standalone/integration build wiring.
+- Candidate exact head `9afac11d81dfc1d99a1f32fffd60fcbbf708ca67` passed localization validation #159, platform/native/delivery #266 for ESP32-C3 and Classic ESP32, CT + ScalePrinter integration #259 for both targets, baseline resource audit #114 for both targets, and release dry-run #180 (stable publication skipped).
+- Clean consolidation branch `feat/localization-platform-completion` is based on the current main and adds application-catalog composition coverage plus catalog validation to the regular platform and release native-test suites. Fresh CI on its exact PR head is required.
+- Physical acceptance remains outstanding on both boards: OTA installation, switching `en/uk/ru`, persistence after restart/power-cycle, and recovery after session expiry during `/language-save` POST.
+- Do not update ScalePrinter's production CT pin until the implementation is merged and the exact resulting CT main SHA is approved. Do not merge the validation-only PR #44 or publish a stable release as part of this work.
