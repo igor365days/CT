@@ -792,8 +792,15 @@ def check_web_session_idle_timeout_contract() -> None:
         raise SystemExit("Web session activity state is missing")
     if "(uint32_t)(millis() - webSessionLastActivityAtMs) >= WEB_SESSION_IDLE_TIMEOUT_MS" not in ino:
         raise SystemExit("Web session expiration must use wrap-safe elapsed-time comparison")
-    if 'path == "/common/heap"' not in ino or 'path == "/application/action-status"' not in ino:
-        raise SystemExit("Background monitoring routes must not extend the web session")
+    auth_start = ino.find("\nbool requireWebAuth()\n{")
+    auth_end = ino.find("\n\nbool requireServiceAuth()", auth_start)
+    if auth_start < 0 or auth_end < 0:
+        raise SystemExit("Could not locate web authentication guard")
+    auth_guard = ino[auth_start:auth_end]
+    if "webSessionLastActivityAtMs =" in auth_guard:
+        raise SystemExit("Protected route validation must not refresh idle session activity")
+    if ino.count("webSessionLastActivityAtMs = millis();") != 2:
+        raise SystemExit("Only login and explicit browser activity may refresh the idle deadline")
     if 'server.on(\n        "/session-activity",\n        HTTP_POST,\n        handleWebSessionActivity' not in ino:
         raise SystemExit("Explicit user activity endpoint is not registered")
     if "webSessionLastActivityAtMs = millis();\n            webSessionHasActivity = true;" not in ino:
