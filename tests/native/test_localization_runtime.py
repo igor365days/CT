@@ -536,8 +536,8 @@ def check_security_maintenance_connections_and_ota_use_stable_keys() -> None:
     ranges = [
         ("\nvoid handleSecurity()\n{", "\nvoid handleCommonConnections()\n{"),
         ("\nvoid handleCommonConnections()\n{", "\nvoid handleCommonConnectionsSave()\n{"),
-        ("\nvoid handleMaintenance()\n{", "// ============================================================\n// COMMON — OTA UPDATE PAGE"),
-        ("\nvoid handleOTA()\n{", "// ============================================================\n// COMMON — OTA UPLOAD HANDLER"),
+        ("\nvoid handleMaintenance()\n{", "\nvoid handleOTA()\n{"),
+        ("\nvoid handleOTA()\n{", "\nvoid handleOTAUploadData()\n{"),
     ]
     for start, end in ranges:
         a = ino.find(start)
