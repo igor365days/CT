@@ -235,3 +235,19 @@ PR #35 is validation-only and must not be merged. PRs #31, #33 and #34 remain se
 - Follow-up: OTA upload authentication, invalid file, update begin/write/abort/finalization errors, success/failure and restart response use `ct.ota.*` keys.
 - Catalog size is now 410 messages in `en`, `uk`, and `ru`. Generated firmware and browser resources were regenerated after the additions.
 - Security password-change outcomes and Reset/Factory Reset/Restart result pages remain outstanding.
+
+
+### Security, maintenance, OTA outcomes and remaining Wi-Fi browser strings — 2026-12-21
+
+- Added 34 stable messages for Security password-change validation/results, Reset and Factory Reset failures/results, Restart feedback, and browser-side OTA status/confirmation messages.
+- Migrated the Security save handler, Reset/Factory Reset/Restart handlers and COMMON browser UI away from hardcoded language-specific output. Existing operation ordering, NVS behavior, response status codes and restart scheduling were preserved.
+- Migrated the final three phrase-based browser UI groups to stable keys: Wi-Fi scan state, scan progress and unknown network security label.
+- Current catalog: **447 messages** in `en`, `uk`, `ru`; 146 legacy compatibility aliases and 301 stable-key entries. English remains the required default/fallback.
+- Regenerated both committed generated resources from the catalog. An initial exact-head validation caught a formatting-only mismatch in the locale array of the generated browser resource; the generated JS and embedded C++ resource were corrected to match the Python generator's exact output.
+- Native localization/runtime checks passed on the earlier 444-message validation attempt. Full revalidation of the current 447-message exact candidate is running through validation-only PR [#37](https://github.com/igor365days/CT/pull/37); do not treat the earlier failed generated-resource parity run as a pass.
+- The baseline resource audit workflow now includes validation PR #37 as well as PRs #31, #35 and #36.
+- No physical OTA, locale-switching or UI verification is claimed for this candidate.
+
+#### Remaining CT localization backlog
+
+A source audit still finds older CT-owned UI strings outside the just-completed Security/Maintenance/OTA group, including login/authentication pages, the device identity page, and older Wi-Fi profile/network error and result responses. These remain migration work; the 447-message catalog does not mean all CT-owned UI text is already on stable keys. Keep the legacy browser compatibility API until all remaining callers have been migrated.
