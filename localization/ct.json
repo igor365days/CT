@@ -2470,6 +2470,21 @@
       "uk": "Показати пароль",
       "ru": "Показать пароль",
       "source": null
+    },
+    "ct.wifi.setup.scanning": {
+      "en": "Scanning...",
+      "uk": "Сканування...",
+      "ru": "Сканирование..."
+    },
+    "ct.wifi.setup.scanning_networks": {
+      "en": "Scanning for Wi-Fi networks...",
+      "uk": "Виконується пошук мереж Wi-Fi...",
+      "ru": "Идёт сканирование Wi-Fi сетей..."
+    },
+    "ct.wifi.setup.security_unknown": {
+      "en": "Not determined",
+      "uk": "Не визначено",
+      "ru": "Не определена"
     }
   }
 }
