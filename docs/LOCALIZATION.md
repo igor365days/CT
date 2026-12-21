@@ -314,3 +314,14 @@ PR #35 is validation-only and must not be merged. PRs #31, #33 and #34 remain se
 A protected POST request cannot safely be used as the post-login redirect target: browsers follow the login redirect with GET, while the original route may accept POST only. CT therefore preserves the original return target only for protected GET requests. If a protected non-GET request has no authenticated session, successful login returns the browser to the controller settings page (`/`); the user can then repeat the intended action. This avoids a misleading 404 without weakening authentication or replaying state-changing requests as GET.
 
 Regression coverage is included in `tests/native/test_localization_runtime.py`.
+
+
+## Localization foundation — implementation checkpoint
+
+The CT localization foundation and the currently migrated COMMON web interface are implemented in the candidate stack represented by PRs #36–#43. The catalog contains 509 entries: 146 retained compatibility aliases and 363 stable-key messages, with complete English (`en`), Ukrainian (`uk`) and Russian (`ru`) translations. English is the mandatory default/fallback.
+
+Firmware catalog generation is part of the build workflow. The `localization_locales` input defaults to `en,uk,ru`; reduced builds may select `en` or `en,uk`. Only selected locales are compiled into the firmware. Generated C++ and browser-JavaScript catalogs are checked against the source catalog by localization validation.
+
+Exact candidate commit `ef6a211db682dfa9d0b61961cea861279f370471` passed localization validation #157, standalone/native/delivery #264 (ESP32-C3 and Classic ESP32), CT + APPLICATION integration #257 (both targets), release dry-run #178, and main-baseline resource audit #112 (both targets). The complete delivery and per-board OTA artifacts are retained in workflow run #50806965563 until 2027-01-04.
+
+This checkpoint records CI/build validation, not physical device validation. OTA installation, language switching/persistence and authentication recovery still require hardware tests. PRs remain unmerged; this is intentional pending explicit merge approval.
