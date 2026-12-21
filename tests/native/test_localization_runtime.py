@@ -720,7 +720,7 @@ def check_heap_monitor_uses_stable_keys() -> None:
         raise SystemExit("Could not locate shared browser UI script")
     script = ino[start:end]
     for key in required:
-        if "commonTranslateKey('" + key + "')" not in script:
+        if "commonTranslateKey('" + key + "')" not in script and "t('" + key + "')" not in script:
             raise SystemExit("Heap monitor browser script does not use stable key: " + key)
     for literal in ["'Heap '", "' KB | Min '", "' KB | Block '", "' KB | App stack '", "' | Q overflow '", "'Heap: —'"]:
         if literal in script:
