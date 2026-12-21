@@ -626,6 +626,29 @@ def check_login_device_and_wifi_profile_responses_use_stable_keys() -> None:
         if literal in ino:
             raise SystemExit("Hardcoded login/device UI string remains: " + literal)
 
+
+def check_network_save_result_ui_uses_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    catalog = json.loads((ROOT / "localization/ct.json").read_text(encoding="utf-8"))
+    required = ['ct.network.error.profile_selection_title','ct.network.error.profile_selection_changed','ct.network.error.return_to_connect','ct.network.error.ssid_required','ct.network.error.external_address','ct.network.profiles.full_title','ct.network.profiles.full_description','ct.network.profiles.replace_warning','ct.network.profiles.replace_action','ct.network.label.current_network','ct.network.label.external_access','ct.network.label.external_ip','ct.network.label.external_port','ct.network.label.channel','ct.network.label.wifi_status','ct.network.label.bssid','ct.network.value.port_forwarding','ct.network.save.open_controller_at','ct.network.access_point_password']
+    missing_source = [key for key in required if key not in ino]
+    missing_catalog = [key for key in required if key not in catalog["messages"]]
+    if missing_source or missing_catalog:
+        raise SystemExit("Network result localization incomplete; source="
+                         + ", ".join(missing_source) + "; catalog=" + ", ".join(missing_catalog))
+    for key in required:
+        values = catalog["messages"][key]
+        if not all(isinstance(values.get(locale), str) and values[locale]
+                   for locale in ("en", "uk", "ru")):
+            raise SystemExit("Missing en/uk/ru translation: " + key)
+    for literal in [
+        "Список профилей заполнен", "Сохранено пять профилей.",
+        "Выбранный профиль будет заменён только после успешного подключения",
+        "Для внешнего доступа укажите корректный IP и порт."
+    ]:
+        if literal in ino:
+            raise SystemExit("Hardcoded network result UI string remains: " + literal)
+
 def main() -> None:
     run_cpp_runtime_test()
     run_generated_browser_api_test()
@@ -639,6 +662,7 @@ def main() -> None:
     check_security_maintenance_connections_and_ota_use_stable_keys()
     check_security_outcomes_and_maintenance_responses_use_stable_keys()
     check_login_device_and_wifi_profile_responses_use_stable_keys()
+    check_network_save_result_ui_uses_stable_keys()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
 
