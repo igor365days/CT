@@ -219,3 +219,13 @@ PR #35 is validation-only and must not be merged. PRs #31, #33 and #34 remain se
 - Current platform complete-delivery artifact: [17215739130](https://github.com/igor365days/CT/actions/runs/50274095559/artifacts/17215739130). Individual firmware artifacts: [ESP32-C3 17215069465](https://github.com/igor365days/CT/actions/runs/50274095559/artifacts/17215069465) and [Classic ESP32 17216383796](https://github.com/igor365days/CT/actions/runs/50274095559/artifacts/17216383796). Release dry-run package: [17216666701](https://github.com/igor365days/CT/actions/runs/50274095655/artifacts/17216666701).
 - All metrics above are build-time metrics. Physical OTA, locale switching and UI behavior on both controllers are still untested for this candidate.
 - PR #35 remains validation-only and unmerged. PRs #31, #33 and #34 remain open and unmerged.
+
+
+## Stable-key migration: Security, Maintenance, peripheral connections and OTA — 2026-12-21
+
+- Added 49 stable keys under `ct.security.*`, `ct.maintenance.*`, `ct.connections.*` and `ct.ota.*`.
+- Migrated server-rendered Security, Maintenance, peripheral-connections and OTA forms to `htmlWriteLocalized()`, which uses the public C++ localization API and HTML escaping.
+- The OTA file control now uses a CT-owned localized label and filename text instead of relying on the browser-native file input caption.
+- The catalog now contains 394 messages in `en`, `uk`, and `ru`. Generated C++ PROGMEM and browser JS resources were regenerated from the catalog.
+- New native regression coverage checks stable-key use and complete translations for all three configured locales.
+- The remaining hardcoded dynamic OTA upload messages and Security/connections save-result and validation responses are explicitly outstanding; do not treat this migration as complete coverage of every CT-owned message.
