@@ -224,8 +224,8 @@ if(document.getElementById('commonHeap')){
 function startWifiScan(){
  const b=document.getElementById('networkScanButton');
  const s=document.getElementById('wifiScanStatus');
- if(b){b.disabled=true;b.innerText=window.commonTranslate('Сканирование...');}
- if(s){s.innerText=window.commonTranslate('Идёт сканирование Wi-Fi сетей...');}
+ if(b){b.disabled=true;b.innerText=window.commonTranslateKey('ct.wifi.setup.scanning');}
+ if(s){s.innerText=window.commonTranslateKey('ct.wifi.setup.scanning_networks');}
 }
 
 // Enable saving a Wi-Fi profile only when its settings have changed.
@@ -307,9 +307,9 @@ function startWifiScan(){
   if(!selectedSecurityDisplay)return;
   if(wifiSelect&&wifiSelect.selectedIndex>0){
    const option=wifiSelect.options[wifiSelect.selectedIndex];
-   selectedSecurityDisplay.value=option.dataset.security||window.commonTranslate('Не определена');
+   selectedSecurityDisplay.value=option.dataset.security||window.commonTranslateKey('ct.wifi.setup.security_unknown');
   }else{
-   selectedSecurityDisplay.value=window.commonTranslate('Не определена');
+   selectedSecurityDisplay.value=window.commonTranslateKey('ct.wifi.setup.security_unknown');
   }
  }
  function selectNetwork(value){
@@ -329,7 +329,7 @@ function startWifiScan(){
  manualSsid.addEventListener('input',function(){
   if(manualSsid.value!==savedSsid){
    selectedDisplay.value='';
-   if(selectedSecurityDisplay)selectedSecurityDisplay.value=window.commonTranslate('Не определена');
+   if(selectedSecurityDisplay)selectedSecurityDisplay.value=window.commonTranslateKey('ct.wifi.setup.security_unknown');
    password.value='';dhcpField.value='1';
    ipField.value='';maskField.value='';gatewayField.value='';dnsField.value='';
    portForwardField.checked=false;externalIpField.value='';externalPortField.value='';
