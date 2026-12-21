@@ -649,6 +649,50 @@ def check_network_save_result_ui_uses_stable_keys() -> None:
         if literal in ino:
             raise SystemExit("Hardcoded network result UI string remains: " + literal)
 
+
+def check_home_status_language_feedback_uses_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    catalog = json.loads((ROOT / "localization/ct.json").read_text(encoding="utf-8"))
+    required = [
+        "ct.header.application", "ct.language.save_error", "ct.language.saved",
+        "ct.home.board", "ct.status.mode", "ct.status.device_id",
+        "ct.network.status.wifi_connected", "ct.network.status.wifi_not_connected",
+        "ct.network.status.ssid", "ct.network.status.ip_address",
+        "ct.network.status.gateway", "ct.network.status.dns",
+        "ct.network.access_point", "ct.status.ap_ip", "ct.status.ci_build",
+        "ct.units.megabytes_short", "ct.units.kilobytes_short", "ct.units.words_short",
+        "ct.security.return",
+    ]
+    missing_source = [key for key in required if key not in ino]
+    missing_catalog = [key for key in required if key not in catalog["messages"]]
+    if missing_source or missing_catalog:
+        raise SystemExit("Home/status localization incomplete; source="
+                         + ", ".join(missing_source) + "; catalog="
+                         + ", ".join(missing_catalog))
+    for key in required:
+        values = catalog["messages"][key]
+        if not all(isinstance(values.get(locale), str) and values[locale]
+                   for locale in ("en", "uk", "ru")):
+            raise SystemExit("Missing en/uk/ru translation: " + key)
+
+    hardcoded = [
+        "Застосунок: ", "Приложение: ", "Не удалось сохранить язык интерфейса.",
+        "Плата: ", "Wi-Fi підключено", "Wi-Fi подключён",
+        "не підключено<br>Точка доступу:", "не подключён<br>Точка доступа:",
+        " МБ</div>", " КБ</div>", " слов</div>", "Шлюз:</b>",
+        ">Вернуться</a>",
+    ]
+    for literal in hardcoded:
+        if literal in ino:
+            raise SystemExit("Hardcoded home/status/language feedback remains: " + literal)
+
+    if 'commonLocalizationTranslate("ct.language.save_error", uiLanguage.c_str())' not in ino:
+        raise SystemExit("Language-save failure must use the restored language locale")
+    if 'commonLocalizationTranslate("ct.language.saved", uiLanguage.c_str())' not in ino:
+        raise SystemExit("Language-save success must use the selected locale")
+
+
+
 def main() -> None:
     run_cpp_runtime_test()
     run_generated_browser_api_test()
@@ -663,6 +707,7 @@ def main() -> None:
     check_security_outcomes_and_maintenance_responses_use_stable_keys()
     check_login_device_and_wifi_profile_responses_use_stable_keys()
     check_network_save_result_ui_uses_stable_keys()
+    check_home_status_language_feedback_uses_stable_keys()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
 
