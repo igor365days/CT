@@ -6236,7 +6236,7 @@ void handleOTAUploadData()
         if (!requireWebAuth())
         {
             otaUploadError = true;
-            otaErrorMessage = "Требуется авторизация Web.";
+            otaErrorMessage = commonLocalizationTranslate("ct.ota.error.auth", uiLanguage.c_str());
             return;
         }
 
@@ -6271,8 +6271,7 @@ void handleOTAUploadData()
         if (!isBinFile)
         {
             otaUploadError = true;
-            otaErrorMessage =
-                "Неверный файл. Требуется файл .bin.";
+            otaErrorMessage = commonLocalizationTranslate("ct.ota.error.invalid_file", uiLanguage.c_str());
 
             Serial.println(otaErrorMessage);
             return;
@@ -6292,7 +6291,7 @@ void handleOTAUploadData()
         if (!Update.begin(updateSize, U_FLASH))
         {
             otaUploadError = true;
-            otaErrorMessage = "Не удалось начать OTA: ";
+            otaErrorMessage = commonLocalizationTranslate("ct.ota.error.begin", uiLanguage.c_str());
             otaErrorMessage += Update.errorString();
 
             Serial.println(otaErrorMessage);
@@ -6318,7 +6317,7 @@ void handleOTAUploadData()
         if (written != upload.currentSize)
         {
             otaUploadError = true;
-            otaErrorMessage = "Ошибка записи OTA: ";
+            otaErrorMessage = commonLocalizationTranslate("ct.ota.error.write", uiLanguage.c_str());
             otaErrorMessage += Update.errorString();
 
             Serial.println(otaErrorMessage);
@@ -6328,8 +6327,7 @@ void handleOTAUploadData()
     else if (upload.status == UPLOAD_FILE_ABORTED)
     {
         otaUploadError = true;
-        otaErrorMessage =
-            "Загрузка OTA прервана.";
+        otaErrorMessage = commonLocalizationTranslate("ct.ota.error.aborted", uiLanguage.c_str());
 
         Serial.println(otaErrorMessage);
 
@@ -6356,7 +6354,7 @@ void handleOTAUploadData()
         else
         {
             otaUploadError = true;
-            otaErrorMessage = "OTA verification/finalization failed: ";
+            otaErrorMessage = commonLocalizationTranslate("ct.ota.error.finalize", uiLanguage.c_str());
             otaErrorMessage += Update.errorString();
 
             Serial.println(otaErrorMessage);
@@ -6380,8 +6378,12 @@ void handleOTAUpload()
         beginHtmlStreamResponse();
 
         HtmlStreamWriter html;
-        html += "<h2>OTA обновление успешно завершено.</h2>";
-        html += "<p>Контроллер перезапускается.</p>";
+        html += "<h2>";
+        htmlWriteLocalized(html, "ct.ota.success");
+        html += "</h2>";
+        html += "<p>";
+        htmlWriteLocalized(html, "ct.ota.restarting");
+        html += "</p>";
         html.finish();
 
         // Перезапуск выполняется после завершения текущего HTTP-обработчика.
@@ -6394,12 +6396,16 @@ void handleOTAUpload()
     beginHtmlStreamResponse(500);
 
     HtmlStreamWriter html;
-    html += "<h2>Ошибка OTA</h2><p>";
+    html += "<h2>";
+    htmlWriteLocalized(html, "ct.ota.error.title");
+    html += "</h2><p>";
     if (otaErrorMessage.length() > 0)
         html.writeEscaped(otaErrorMessage);
     else
-        html += "OTA обновление не выполнено.";
-    html += "</p><p><a href='/ota'>Вернуться к обновлению</a></p>";
+        htmlWriteLocalized(html, "ct.ota.error.failed");
+    html += "</p><p><a href='/ota'>";
+    htmlWriteLocalized(html, "ct.ota.return");
+    html += "</a></p>";
     html.finish();
 }
 
