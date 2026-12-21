@@ -4441,7 +4441,7 @@ void handleCommonStatus()
     html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.flash_ota", uiLanguage.c_str()); html += "</b><div class='status-info-grid'>";
     html += "<div><b>"; html += commonLocalizationTranslate("ct.status.current_firmware_size", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(sketchSize / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
     html += "<div><b>"; html += commonLocalizationTranslate("ct.status.ota_available", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(otaFreeSpace / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
-    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.physical_flash", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(ESP.getFlashChipSize() / (1024UL * 1024UL)); html += " МБ</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.physical_flash", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(ESP.getFlashChipSize() / (1024UL * 1024UL)); html += commonLocalizationTranslate("ct.units.megabytes_short", uiLanguage.c_str()); html += "</div>";
     html += "</div><p class='page-intro'>"; html += commonLocalizationTranslate("ct.status.flash_ota_note", uiLanguage.c_str()); html += "</p></div>";
 
     html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.network", uiLanguage.c_str()); html += "</b><div class='status-info-grid'>";
@@ -5990,7 +5990,7 @@ void handleSecuritySave()
             htmlHeaderStream(errorHtml, "ct.page.title.save_error");
             errorHtml += "<h1>"; htmlWriteLocalized(errorHtml, "ct.security.error.service_save_title"); errorHtml += "</h1>";
             errorHtml += "<p>"; htmlWriteLocalized(errorHtml, "ct.security.error.previous_password_preserved"); errorHtml += "</p>";
-            errorHtml += "<p><a href='/security'>Вернуться</a></p>";
+            errorHtml += "<p><a href='/security'>"; htmlWriteLocalized(errorHtml, "ct.security.return"); errorHtml += "</a></p>";
             htmlFooterStream(errorHtml);
             errorHtml.finish();
             return;
