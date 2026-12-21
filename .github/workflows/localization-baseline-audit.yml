@@ -1,0 +1,80 @@
+name: CT localization baseline resource audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "localization/**"
+      - "tools/localization/**"
+      - "projects/ct_transition_v0_1/**"
+      - ".github/workflows/localization-baseline-audit.yml"
+
+permissions:
+  contents: read
+
+# PR #35 through PR #39 validate the incremental localization stack.
+jobs:
+  baseline:
+    if: github.event.pull_request.number == 31 || github.event.pull_request.number == 35 || github.event.pull_request.number == 36 || github.event.pull_request.number == 37 || github.event.pull_request.number == 38 || github.event.pull_request.number == 39
+    name: Main baseline ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: esp32c3
+            fqbn: esp32:esp32:esp32c3:PartitionScheme=min_spiffs
+          - target: classic-esp32
+            fqbn: esp32:esp32:esp32:PartitionScheme=min_spiffs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install Espressif Arduino core
+        run: |
+          set -euo pipefail
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.3.12
+      - name: Stage main baseline with matching build identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE="projects/ct_transition_v0_1"
+          DEST="build-src/ct_transition_v0_1"
+          mkdir -p "$DEST"
+          cp "$SOURCE/ct_transition_v0_1.ino" "$DEST/"
+          cp "$SOURCE"/*.h "$DEST/"
+          cat > "$DEST/ct_build_info.h" <<EOF
+          #pragma once
+          #define CT_BUILD_COMMIT "$GITHUB_SHA"
+          #define CT_BUILD_BRANCH "$GITHUB_HEAD_REF"
+          #define CT_BUILD_RUN "#000"
+          #define CT_BUILD_STAGE "ct-standalone"
+          #define CT_APP_BUILD_NAME ""
+          #define CT_APP_BUILD_VERSION ""
+          #define CT_APP_BUILD_COMMIT ""
+          #define CT_APP_BUILD_BRANCH ""
+          #define CT_APP_BUILD_PR ""
+          #define CT_APP_BUILD_RUN ""
+          #define CT_APP_BUILD_TYPE "standalone"
+          #define CT_ENABLE_BLE 0
+          EOF
+      - name: Compile exact main baseline
+        env:
+          TARGET: ${{ matrix.target }}
+          FQBN: ${{ matrix.fqbn }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "build/out/$TARGET"
+          arduino-cli compile --fqbn "$FQBN" --warnings all --output-dir "build/out/$TARGET" build-src/ct_transition_v0_1 2>&1 | tee "build/out/$TARGET/compile.log"
+          grep -E "Sketch uses|Global variables use|Maximum is" "build/out/$TARGET/compile.log" > "build/out/$TARGET/resource-profile.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ct-localization-main-baseline-${{ matrix.target }}-${{ github.sha }}
+          path: build/out/${{ matrix.target }}/
+          if-no-files-found: error
+          retention-days: 14
