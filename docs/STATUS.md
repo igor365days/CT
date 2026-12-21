@@ -199,5 +199,5 @@ The small variation between the page header and detailed memory panel reflects s
 - The guide covers catalog ownership/schema, namespace and stable-key rules, C++/browser APIs, dynamic placeholders and output escaping, build-time catalog composition, locale fallback, CI checks, physical acceptance boundaries, and a repeatable migration sequence.
 - Linked the standard from `docs/APPLICATION_BUILD_INTEGRATION.md`.
 - CT main remains standalone and APPLICATION-independent. This documentation change does not add application catalog files or alter firmware/runtime behavior.
-- Dependency note: the localization runtime/generator are in CT PR #45 (implementation) and PR #46 (validation-only), not in CT v1.1.0 main. The guide explicitly requires an exact approved CT commit containing the complete localization contract before an APPLICATION uses it.
+- Dependency note: the localization runtime/generator are in CT PR #43 (implementation) and PR #44 (validation-only), not in CT v1.1.0 main. The guide explicitly requires an exact approved CT commit containing the complete localization contract before an APPLICATION uses it.
 - Documentation branch: `docs/application-localization-standard`. PR and CI status will be recorded after review creation.
