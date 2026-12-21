@@ -783,6 +783,34 @@ def check_auth_redirect_returns_to_safe_get_after_protected_post() -> None:
         raise SystemExit("Web authentication redirect must retain a valid GET landing page")
 
 
+
+def check_web_session_idle_timeout_contract() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    if "WEB_SESSION_IDLE_TIMEOUT_MS = 30UL * 60UL * 1000UL" not in ino:
+        raise SystemExit("Web session idle timeout must default to 30 minutes")
+    if "webSessionHasActivity" not in ino or "webSessionLastActivityAtMs" not in ino:
+        raise SystemExit("Web session activity state is missing")
+    if "(uint32_t)(millis() - webSessionLastActivityAtMs) >= WEB_SESSION_IDLE_TIMEOUT_MS" not in ino:
+        raise SystemExit("Web session expiration must use wrap-safe elapsed-time comparison")
+    if 'path == "/common/heap"' not in ino or 'path == "/application/action-status"' not in ino:
+        raise SystemExit("Background monitoring routes must not extend the web session")
+    if 'server.on(\n        "/session-activity",\n        HTTP_POST,\n        handleWebSessionActivity' not in ino:
+        raise SystemExit("Explicit user activity endpoint is not registered")
+    if "webSessionLastActivityAtMs = millis();\n            webSessionHasActivity = true;" not in ino:
+        raise SystemExit("Successful login must initialize the idle deadline")
+    script_start = ino.find("static const char COMMON_UI_JS[] PROGMEM")
+    script_end = ino.find(")COMMONUI", script_start)
+    if script_start < 0 or script_end < 0:
+        raise SystemExit("Could not locate shared browser UI script")
+    script = ino[script_start:script_end]
+    for event in ("pointerdown", "keydown", "touchstart", "input", "change", "submit", "scroll"):
+        if "'" + event + "'" not in script:
+            raise SystemExit("Browser activity tracking is missing event: " + event)
+    if "now-lastPingAt<60000" not in script or "fetch('/session-activity'" not in script:
+        raise SystemExit("Browser activity reports must be throttled and event-driven")
+    if "response.status===401" not in script or "'/login?next='" not in script:
+        raise SystemExit("Expired sessions must navigate to the login page")
+
 def main() -> None:
     check_auth_redirect_returns_to_safe_get_after_protected_post()
     run_cpp_runtime_test()
@@ -801,6 +829,7 @@ def main() -> None:
     check_home_status_language_feedback_uses_stable_keys()
     check_heap_monitor_uses_stable_keys()
     check_plain_http_feedback_uses_stable_keys()
+    check_web_session_idle_timeout_contract()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
 
