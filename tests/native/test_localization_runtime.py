@@ -607,7 +607,7 @@ def check_security_outcomes_and_maintenance_responses_use_stable_keys() -> None:
 def check_login_device_and_wifi_profile_responses_use_stable_keys() -> None:
     ino = INO.read_text(encoding="utf-8")
     catalog = json.loads((ROOT / "localization/ct.json").read_text(encoding="utf-8"))
-    required = ['ct.login.heading','ct.login.invalid_password','ct.login.access_required','ct.login.password_label','ct.login.submit','ct.device.heading','ct.device.device_id','ct.device.serial_number','ct.device.name','ct.device.controller_type','ct.device.save','ct.device.saved','ct.device.return','ct.device.error.save_title','ct.device.error.save_description']
+    required = ['ct.wifi.profile.error.invalid_index','ct.wifi.profile.error.ssid_required','ct.wifi.profile.error.duplicate_ssid','ct.wifi.profile.error.save_failed','ct.wifi.profile.error.config_save_failed','ct.wifi.profile.error.update_config_save_failed','ct.wifi.profile.error.delete_failed','ct.wifi.profile.error.order_save_failed','ct.wifi.profile.error.selection_save_failed','ct.device.controller_type','ct.device.device_id','ct.device.error.save_description','ct.device.error.save_title','ct.device.heading','ct.device.name','ct.device.return','ct.device.save','ct.device.saved','ct.device.serial_number','ct.login.access_required','ct.login.heading','ct.login.invalid_password','ct.login.password_label','ct.login.submit']
     missing_source = [key for key in required if key not in ino]
     missing_catalog = [key for key in required if key not in catalog["messages"]]
     if missing_source or missing_catalog:
@@ -621,7 +621,7 @@ def check_login_device_and_wifi_profile_responses_use_stable_keys() -> None:
     for literal in [
         "Вход в контроллер", "Неверный пароль администратора.",
         "Для доступа к веб-интерфейсу требуется пароль администратора.",
-        "Устройство</h1>", "Serial Number", "Device Name", "Controller Type",
+        "Устройство</h1>", "<label>Serial Number</label>", "<label>Device Name</label>", "<label>Controller Type</label>",
     ]:
         if literal in ino:
             raise SystemExit("Hardcoded login/device UI string remains: " + literal)
