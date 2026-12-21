@@ -307,3 +307,10 @@ PR #35 is validation-only and must not be merged. PRs #31, #33 and #34 remain se
 - Main → candidate Flash: C3 1,217,989 → 1,346,209 B (+128,220 B / +10.53%); Classic ESP32 1,132,068 → 1,257,560 B (+125,492 B / +11.09%). Static RAM unchanged at 40,368 B (C3) and 49,952 B (Classic). Compile-time metrics only.
 - Complete OTA artifact [17436260040](https://github.com/igor365days/CT/actions/runs/50795548445/artifacts/17436260040), ZIP SHA-256 4be68f0ebae857ebcaecd3e30a09620b7296fc09bb0c106024decb2d8b44964a; all five checksum entries independently verified. Build 1.1.0-dev / c75be665; C3 firmware SHA-256 a0aaf0088cb977e0b8e58c822c7f8bc44752c9e77dfc8aff52064f4fa318a08f; Classic 9a8aec8b23ca9e8305592ad9a937cf000fbb4a23a28f003db57ceda920416086.
 - OTA images are not full-flash images. Physical OTA and UI locale checks remain outstanding; CI does not establish physical hardware operation.
+
+
+## Protected POST authentication recovery
+
+A protected POST request cannot safely be used as the post-login redirect target: browsers follow the login redirect with GET, while the original route may accept POST only. CT therefore preserves the original return target only for protected GET requests. If a protected non-GET request has no authenticated session, successful login returns the browser to the controller settings page (`/`); the user can then repeat the intended action. This avoids a misleading 404 without weakening authentication or replaying state-changing requests as GET.
+
+Regression coverage is included in `tests/native/test_localization_runtime.py`.
