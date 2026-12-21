@@ -311,3 +311,15 @@ The small variation between the page header and detailed memory panel reflects s
 - Follow-up implementation (2026-12-21): migrated OTA upload authentication, invalid-file, begin/write/abort/finalization errors and success/failure/restart response text to stable localization keys. Added eleven localized OTA outcome keys.
 - Current catalog size: 410 messages; locales `en`, `uk`, `ru`. Generated resources were regenerated from the catalog after these additions.
 - The remaining known untranslated CT-owned responses include Security password-change outcomes and Reset/Factory Reset/Restart result pages. These are not included in this PR scope and remain an explicit next migration group.
+
+
+## Localization — Security, Maintenance and OTA outcome migration (2026-12-21)
+
+- Working PR: [#36](https://github.com/igor365days/CT/pull/36), branch `fix/security-maintenance-ota-localization`; validation-only PR: [#37](https://github.com/igor365days/CT/pull/37). Neither PR is merged.
+- Added 34 stable messages for Security password-change outcomes, Reset/Factory Reset errors and success pages, Restart feedback, and browser OTA/service-action feedback.
+- Migrated the final three phrase-based Wi-Fi browser messages (scan status, scan progress, unknown security label) to stable keys.
+- Catalog total: **447 messages** (146 compatibility aliases + 301 stable keys), locales `en`, `uk`, `ru`.
+- Generated C++/PROGMEM and browser JS resources were regenerated. The first 444-message validation attempt passed native tests but failed generated-resource parity because the locale-array formatting differed from the generator. The generated files were corrected; exact-head validation for the 447-message candidate is pending on PR #37.
+- The baseline resource audit condition was expanded to include validation PR #37. No current candidate resource baseline or firmware PASS is recorded until its exact-head workflows finish.
+- No physical OTA or browser locale-switching tests have been performed on this candidate.
+- Remaining known CT UI migration areas include login/authentication, device identity, and older Wi-Fi profile/network result and error responses. Do not claim CT-wide localization completion yet.
