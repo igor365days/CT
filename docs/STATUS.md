@@ -418,3 +418,11 @@ The small variation between the page header and detailed memory panel reflects s
 - Verified OTA package artifact [17436260040](https://github.com/igor365days/CT/actions/runs/50795548445/artifacts/17436260040), ZIP SHA-256 4be68f0ebae857ebcaecd3e30a09620b7296fc09bb0c106024decb2d8b44964a, expires 2027-01-04. Downloaded and independently extracted; all five SHA256SUMS entries match.
 - Package CT 1.1.0-dev, build c75be665. Firmware SHA-256: ESP32-C3 a0aaf0088cb977e0b8e58c822c7f8bc44752c9e77dfc8aff52064f4fa318a08f; Classic ESP32 9a8aec8b23ca9e8305592ad9a937cf000fbb4a23a28f003db57ceda920416086. Images are OTA application binaries, not full-flash images.
 - Physical OTA and locale/UI checks remain not_tested. No stable release published; PR #42 and preceding localization PRs remain unmerged without explicit approval.
+
+
+## Authentication redirect after protected POST — PR #43
+
+- Root cause: an unauthenticated POST to `/language-save` was redirected to login with `/language-save` as its return target. After successful login the browser followed the target using GET, but the route accepts POST only; the request therefore fell through to 404 and the locale remained unchanged.
+- Fix in PR [#43](https://github.com/igor365days/CT/pull/43), branch `fix/auth-redirect-after-language-post`: protected GET requests retain their safe return URL; protected non-GET requests return to the controller settings page (`/`) after login.
+- Added a native source-regression check to `tests/native/test_localization_runtime.py`. Password/session validation, cookie semantics, locale persistence and the CT/APPLICATION boundary are unchanged.
+- Exact-head CI and physical hardware verification are pending. PR #43 is Draft and targets the preceding localization branch; do not merge without explicit approval.
