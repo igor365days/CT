@@ -1578,13 +1578,13 @@ void handleWiFiProfileEdit()
     if (!requireServiceAuth()) return;
     if (!wifiProfilesStorageReady)
     {
-        server.send(503, "text/plain; charset=UTF-8", "Хранилище Wi-Fi-профилей временно недоступно.");
+        server.send(503, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profiles.storage_unavailable", uiLanguage.c_str()));
         return;
     }
     int index = server.hasArg("index") ? server.arg("index").toInt() : -1;
     if (index < 0 || index >= savedWiFiProfileCount)
     {
-        server.send(400, "text/plain; charset=UTF-8", "Invalid Wi-Fi profile index.");
+        server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.invalid_index", uiLanguage.c_str()));
         return;
     }
     SavedWiFiProfile& p = savedWiFiProfiles[index];
@@ -1599,13 +1599,13 @@ void handleWiFiProfileDelete()
     if (!requireServiceAuth()) return;
     if (!wifiProfilesStorageReady)
     {
-        server.send(503, "text/plain; charset=UTF-8", "Хранилище Wi-Fi-профилей временно недоступно. Удаление отменено.");
+        server.send(503, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profiles.storage_unavailable", uiLanguage.c_str()));
         return;
     }
     int index = server.hasArg("index") ? server.arg("index").toInt() : -1;
     if (index < 0 || index >= savedWiFiProfileCount)
     {
-        server.send(400, "text/plain; charset=UTF-8", "Invalid Wi-Fi profile index.");
+        server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.invalid_index", uiLanguage.c_str()));
         return;
     }
 
@@ -1635,7 +1635,7 @@ void handleWiFiProfileDelete()
         savedWiFiProfileCount = previousCount;
         if (!saveWiFiProfiles())
             Serial.println("ERROR: could not restore Wi-Fi profiles after delete failure.");
-        server.send(500, "text/plain; charset=UTF-8", "Не удалось удалить Wi-Fi-профиль из NVS.");
+        server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.delete_failed", uiLanguage.c_str()));
         return;
     }
 
@@ -1679,7 +1679,7 @@ void handleWiFiProfileDelete()
             if (!saveCommonConfig())
                 Serial.println("ERROR: could not restore COMMON config after profile delete failure.");
 
-            server.send(500, "text/plain; charset=UTF-8", "Не удалось сохранить обновлённую сетевую конфигурацию. Удаление отменено.");
+            server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.config_save_failed", uiLanguage.c_str()));
             return;
         }
     }
@@ -3778,11 +3778,11 @@ bool requireServiceAuth()
 
     HtmlStreamWriter html;
     htmlHeaderStream(html, "ct.page.title.service_authorization");
-    html += "<h1>Требуется сервисный пароль</h1>";
+    html += "<h1>"; htmlWriteLocalized(html, "ct.maintenance.service_required"); html += "</h1>";
     html += "<div class='warning'>";
-    html += "Для выполнения этой операции требуется сервисный пароль.";
+    htmlWriteLocalized(html, "ct.maintenance.service_required_description");
     html += "</div>";
-    html += "<p><a href='/'>Вернуться</a></p>";
+    html += "<p><a href='/'>"; htmlWriteLocalized(html, "ct.navigation.device_settings"); html += "</a></p>";
     htmlFooterStream(html);
     html.finish();
 
@@ -3878,15 +3878,15 @@ void handleLogin()
         beginHtmlStreamResponse(401);
         HtmlStreamWriter html(384);
         htmlHeaderStream(html, "ct.page.title.login");
-        html += "<h1>Вход в контроллер</h1>";
-        html += "<div class='warning'>Неверный пароль администратора.</div>";
+        html += "<h1>"; htmlWriteLocalized(html, "ct.login.heading"); html += "</h1>";
+        html += "<div class='warning'>"; htmlWriteLocalized(html, "ct.login.invalid_password"); html += "</div>";
         html += "<form method='POST' action='/login'>";
         html += "<input type='hidden' name='next' value='";
         html.writeEscaped(target);
         html += "'>";
-        html += "<label>Пароль администратора</label>";
+        html += "<label>"; htmlWriteLocalized(html, "ct.login.password_label"); html += "</label>";
         html += "<input type='password' name='password' autofocus required>";
-        html += "<button type='submit'>Войти</button>";
+        html += "<button type='submit'>"; htmlWriteLocalized(html, "ct.login.submit"); html += "</button>";
         html += "</form>";
         htmlFooterStream(html);
         html.finish();
@@ -3900,15 +3900,15 @@ void handleLogin()
     server.send(200, "text/html; charset=UTF-8", "");
     HtmlStreamWriter html(384);
     htmlHeaderStream(html, "ct.page.title.login");
-    html += "<h1>Вход в контроллер</h1>";
-    html += "<div class='info'>Для доступа к веб-интерфейсу требуется пароль администратора.</div>";
+    html += "<h1>"; htmlWriteLocalized(html, "ct.login.heading"); html += "</h1>";
+    html += "<div class='info'>"; htmlWriteLocalized(html, "ct.login.access_required"); html += "</div>";
     html += "<form method='POST' action='/login'>";
     html += "<input type='hidden' name='next' value='";
     html.writeEscaped(target);
     html += "'>";
-    html += "<label>Пароль администратора</label>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.login.password_label"); html += "</label>";
     html += "<input type='password' name='password' autofocus required>";
-    html += "<button type='submit'>Войти</button>";
+    html += "<button type='submit'>"; htmlWriteLocalized(html, "ct.login.submit"); html += "</button>";
     html += "</form>";
     htmlFooterStream(html);
     html.finish();
@@ -4588,11 +4588,11 @@ void handleWiFiProfileEditPage()
     if (!requireWebAuth()) return;
     if (!wifiProfilesStorageReady)
     {
-        server.send(503, "text/plain; charset=UTF-8", "Хранилище Wi-Fi-профилей временно недоступно. Повторите попытку позже.");
+        server.send(503, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profiles.storage_unavailable", uiLanguage.c_str()));
         return;
     }
     int index = server.hasArg("index") ? server.arg("index").toInt() : -1;
-    if (index < 0 || index >= savedWiFiProfileCount) { server.send(400, "text/plain; charset=UTF-8", "Invalid profile index"); return; }
+    if (index < 0 || index >= savedWiFiProfileCount) { server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.invalid_index", uiLanguage.c_str())); return; }
     SavedWiFiProfile& p = savedWiFiProfiles[index];
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
@@ -4635,15 +4635,15 @@ void handleWiFiProfileUpdate()
     if (!requireServiceAuth()) return;
     if (!wifiProfilesStorageReady)
     {
-        server.send(503, "text/plain; charset=UTF-8", "Хранилище Wi-Fi-профилей временно недоступно. Изменения не сохранены.");
+        server.send(503, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profiles.storage_unavailable", uiLanguage.c_str()));
         return;
     }
     int index = server.hasArg("index") ? server.arg("index").toInt() : -1;
-    if (index < 0 || index >= savedWiFiProfileCount) { server.send(400, "text/plain; charset=UTF-8", "Invalid profile index"); return; }
+    if (index < 0 || index >= savedWiFiProfileCount) { server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.invalid_index", uiLanguage.c_str())); return; }
     String newSsid = server.arg("ssid");
-    if (!newSsid.length()) { server.send(400, "text/plain; charset=UTF-8", "SSID is required"); return; }
+    if (!newSsid.length()) { server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.ssid_required", uiLanguage.c_str())); return; }
     int duplicate = findWiFiProfile(newSsid);
-    if (duplicate >= 0 && duplicate != index) { server.send(409, "text/plain; charset=UTF-8", "A profile with this SSID already exists"); return; }
+    if (duplicate >= 0 && duplicate != index) { server.send(409, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.duplicate_ssid", uiLanguage.c_str())); return; }
 
     SavedWiFiProfile previousProfiles[MAX_SAVED_WIFI_PROFILES];
     for (uint8_t i = 0; i < MAX_SAVED_WIFI_PROFILES; ++i)
@@ -4680,7 +4680,7 @@ void handleWiFiProfileUpdate()
         savedWiFiProfileCount = previousCount;
         if (!saveWiFiProfiles())
             Serial.println("ERROR: could not restore Wi-Fi profiles after profile update failure.");
-        server.send(500, "text/plain; charset=UTF-8", "Не удалось сохранить Wi-Fi-профиль в NVS.");
+        server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.save_failed", uiLanguage.c_str()));
         return;
     }
 
@@ -4714,7 +4714,7 @@ void handleWiFiProfileUpdate()
             if (!saveCommonConfig())
                 Serial.println("ERROR: could not restore COMMON config after profile update failure.");
 
-            server.send(500, "text/plain; charset=UTF-8", "Не удалось сохранить текущую конфигурацию в NVS. Предыдущие значения восстановлены в памяти; восстановление NVS проверено по журналу.");
+            server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.update_config_save_failed", uiLanguage.c_str()));
             return;
         }
     }
@@ -4728,7 +4728,7 @@ void handleWiFiProfileSelectPage()
     if (!requireWebAuth()) return;
     if (!wifiProfilesStorageReady)
     {
-        server.send(503, "text/plain; charset=UTF-8", "Хранилище Wi-Fi-профилей временно недоступно. Повторите попытку позже.");
+        server.send(503, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profiles.storage_unavailable", uiLanguage.c_str()));
         return;
     }
     beginHtmlStreamResponse();
@@ -4764,11 +4764,11 @@ void handleWiFiProfileConnect()
     if (!requireServiceAuth()) return;
     if (!wifiProfilesStorageReady)
     {
-        server.send(503, "text/plain; charset=UTF-8", "Хранилище Wi-Fi-профилей временно недоступно. Подключение по сохранённому профилю невозможно.");
+        server.send(503, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profiles.storage_unavailable", uiLanguage.c_str()));
         return;
     }
     int index = server.hasArg("index") ? server.arg("index").toInt() : -1;
-    if (index < 0 || index >= savedWiFiProfileCount) { server.send(400, "text/plain; charset=UTF-8", "Invalid profile index"); return; }
+    if (index < 0 || index >= savedWiFiProfileCount) { server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.invalid_index", uiLanguage.c_str())); return; }
 
     SavedWiFiProfile previousProfiles[MAX_SAVED_WIFI_PROFILES];
     for (uint8_t i = 0; i < MAX_SAVED_WIFI_PROFILES; ++i)
@@ -4793,7 +4793,7 @@ void handleWiFiProfileConnect()
         savedWiFiProfileCount = previousCount;
         if (!saveWiFiProfiles())
             Serial.println("ERROR: could not restore Wi-Fi profiles after profile selection failure.");
-        server.send(500, "text/plain; charset=UTF-8", "Не удалось сохранить порядок Wi-Fi-профилей в NVS. Подключение не запущено.");
+        server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.order_save_failed", uiLanguage.c_str()));
         return;
     }
 
@@ -4826,7 +4826,7 @@ void handleWiFiProfileConnect()
         if (!saveCommonConfig())
             Serial.println("ERROR: could not restore COMMON config after profile selection failure.");
 
-        server.send(500, "text/plain; charset=UTF-8", "Не удалось сохранить выбранную конфигурацию в NVS. Подключение не запущено.");
+        server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.selection_save_failed", uiLanguage.c_str()));
         return;
     }
 
@@ -5649,30 +5649,30 @@ void handleDevice()
     HtmlStreamWriter html;
     htmlHeaderStream(html, "ct.page.title.device");
 
-    html += "<h1>Устройство</h1>";
+    html += "<h1>"; htmlWriteLocalized(html, "ct.device.heading"); html += "</h1>";
     html += "<form action='/device-save' method='POST'>";
 
-    html += "<label>Device ID</label>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.device.device_id"); html += "</label>";
     html += "<input type='text' value='";
     html.writeEscaped(deviceId);
     html += "' disabled>";
 
-    html += "<label>Serial Number</label>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.device.serial_number"); html += "</label>";
     html += "<input type='text' name='serial' value='";
     html.writeEscaped(serialNumber);
     html += "'>";
 
-    html += "<label>Device Name</label>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.device.name"); html += "</label>";
     html += "<input type='text' name='deviceName' value='";
     html.writeEscaped(deviceName);
     html += "'>";
 
-    html += "<label>Controller Type</label>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.device.controller_type"); html += "</label>";
     html += "<input type='text' name='controllerType' value='";
     html.writeEscaped(controllerType);
     html += "'>";
 
-    html += "<button type='submit'>Сохранить</button>";
+    html += "<button type='submit'>"; htmlWriteLocalized(html, "ct.device.save"); html += "</button>";
     html += "</form>";
 
     htmlFooterStream(html);
@@ -5733,9 +5733,9 @@ void handleDeviceSave()
         beginHtmlStreamResponse(500);
         HtmlStreamWriter errorHtml;
         htmlHeaderStream(errorHtml, "ct.page.title.save_error");
-        errorHtml += "<h1>Не удалось сохранить настройки</h1>";
-        errorHtml += "<p>Хранилище настроек недоступно или запись завершилась ошибкой. Изменения не применены.</p>";
-        errorHtml += "<p><a href='/device'>Вернуться</a></p>";
+        errorHtml += "<h1>"; htmlWriteLocalized(errorHtml, "ct.device.error.save_title"); errorHtml += "</h1>";
+        errorHtml += "<p>"; htmlWriteLocalized(errorHtml, "ct.device.error.save_description"); errorHtml += "</p>";
+        errorHtml += "<p><a href='/device'>"; htmlWriteLocalized(errorHtml, "ct.device.return"); errorHtml += "</a></p>";
         htmlFooterStream(errorHtml);
         errorHtml.finish();
         return;
@@ -5745,8 +5745,8 @@ void handleDeviceSave()
 
     HtmlStreamWriter html;
     htmlHeaderStream(html, "ct.page.title.saved");
-    html += "<h1>Сохранено</h1>";
-    html += "<p><a href='/device'>Вернуться</a></p>";
+    html += "<h1>"; htmlWriteLocalized(html, "ct.device.saved"); html += "</h1>";
+    html += "<p><a href='/device'>"; htmlWriteLocalized(html, "ct.device.return"); html += "</a></p>";
     htmlFooterStream(html);
         html.finish();
 }
