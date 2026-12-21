@@ -603,6 +603,29 @@ def check_security_outcomes_and_maintenance_responses_use_stable_keys() -> None:
         if literal in common_ui:
             raise SystemExit("Hardcoded browser UI string remains: " + literal)
 
+
+def check_login_device_and_wifi_profile_responses_use_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    catalog = json.loads((ROOT / "localization/ct.json").read_text(encoding="utf-8"))
+    required = ['ct.login.heading','ct.login.invalid_password','ct.login.access_required','ct.login.password_label','ct.login.submit','ct.device.heading','ct.device.device_id','ct.device.serial_number','ct.device.name','ct.device.controller_type','ct.device.save','ct.device.saved','ct.device.return','ct.device.error.save_title','ct.device.error.save_description']
+    missing_source = [key for key in required if key not in ino]
+    missing_catalog = [key for key in required if key not in catalog["messages"]]
+    if missing_source or missing_catalog:
+        raise SystemExit("Login/device localization incomplete; source="
+                         + ", ".join(missing_source) + "; catalog=" + ", ".join(missing_catalog))
+    for key in required:
+        values = catalog["messages"][key]
+        if not all(isinstance(values.get(locale), str) and values[locale]
+                   for locale in ("en", "uk", "ru")):
+            raise SystemExit("Missing en/uk/ru translation: " + key)
+    for literal in [
+        "Вход в контроллер", "Неверный пароль администратора.",
+        "Для доступа к веб-интерфейсу требуется пароль администратора.",
+        "Устройство</h1>", "Serial Number", "Device Name", "Controller Type",
+    ]:
+        if literal in ino:
+            raise SystemExit("Hardcoded login/device UI string remains: " + literal)
+
 def main() -> None:
     run_cpp_runtime_test()
     run_generated_browser_api_test()
@@ -615,6 +638,7 @@ def main() -> None:
     check_status_page_uses_stable_localization_keys()
     check_security_maintenance_connections_and_ota_use_stable_keys()
     check_security_outcomes_and_maintenance_responses_use_stable_keys()
+    check_login_device_and_wifi_profile_responses_use_stable_keys()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
 
