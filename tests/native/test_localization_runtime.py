@@ -756,7 +756,35 @@ def check_plain_http_feedback_uses_stable_keys() -> None:
 
 
 
+def check_auth_redirect_returns_to_safe_get_after_protected_post() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    start = ino.find("\nbool requireWebAuth()\n{")
+    end = ino.find("\n\nbool requireServiceAuth()", start)
+    if start < 0 or end < 0:
+        raise SystemExit("Could not locate web authentication guard")
+    auth = ino[start:end]
+
+    expected = """    String target = "/";
+
+    if (server.method() == HTTP_GET)
+    {
+        target = safeLoginTarget(server.uri());
+
+        if (server.hasArg("next"))
+        {
+            target = safeLoginTarget(server.arg("next"));
+        }
+    }"""
+    if expected not in auth:
+        raise SystemExit(
+            "Unauthenticated POST requests must return to a safe GET page after login"
+        )
+    if "server.uri()" not in auth or '"/"' not in auth:
+        raise SystemExit("Web authentication redirect must retain a valid GET landing page")
+
+
 def main() -> None:
+    check_auth_redirect_returns_to_safe_get_after_protected_post()
     run_cpp_runtime_test()
     run_generated_browser_api_test()
     check_dashboard_stable_keys()
