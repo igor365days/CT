@@ -325,3 +325,11 @@ Firmware catalog generation is part of the build workflow. The `localization_loc
 Exact candidate commit `ef6a211db682dfa9d0b61961cea861279f370471` passed localization validation #157, standalone/native/delivery #264 (ESP32-C3 and Classic ESP32), CT + APPLICATION integration #257 (both targets), release dry-run #178, and main-baseline resource audit #112 (both targets). The complete delivery and per-board OTA artifacts are retained in workflow run #50806965563 until 2027-01-04.
 
 This checkpoint records CI/build validation, not physical device validation. OTA installation, language switching/persistence and authentication recovery still require hardware tests. PRs remain unmerged; this is intentional pending explicit merge approval.
+
+## Web-admin session policy
+
+The web-admin session expires after 30 minutes without user activity. Successful login starts the inactivity window. Actual user interaction in the browser is reported to CT using a throttled event-driven endpoint; authenticated interactive CT requests also refresh the deadline. Background diagnostics and lifecycle/recovery polling are excluded so they cannot keep an unattended session alive. The browser performs no periodic keepalive polling.
+
+When the session expires, the activity endpoint returns HTTP 401 and the browser opens the login page, preserving the current safe GET location. Protected non-GET requests continue to return to the settings page after successful login rather than replaying a state-changing operation as GET. A controller reboot continues to invalidate all previous sessions because the session token is regenerated at boot.
+
+The initial 30-minute timeout is a CT compile-time policy constant. User-configurable timeout settings are not part of this change.
