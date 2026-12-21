@@ -2220,6 +2220,31 @@
       "en": "Open maintenance and restart the controller",
       "uk": "Перейти до обслуговування та перезапустити контролер",
       "ru": "Перейти к обслуживанию и перезапустить контроллер"
+    },
+    "ct.connections.error.missing": {
+      "en": "Not all connection parameters were provided.",
+      "uk": "Не всі параметри підключення вказано.",
+      "ru": "Указаны не все параметры подключения."
+    },
+    "ct.connections.error.format": {
+      "en": "Invalid parameter format.",
+      "uk": "Неправильний формат параметрів.",
+      "ru": "Неверный формат параметров."
+    },
+    "ct.connections.error.values": {
+      "en": "Check UART speed, GPIO RX/TX (0–21, different pins) and TCP port.",
+      "uk": "Перевірте швидкість UART, GPIO RX/TX (0–21, різні контакти) і TCP-порт.",
+      "ru": "Проверьте скорость UART, GPIO RX/TX (0–21, разные выводы) и TCP-порт."
+    },
+    "ct.connections.error.ipv4": {
+      "en": "Invalid printer IPv4 address.",
+      "uk": "Неправильна IPv4-адреса принтера.",
+      "ru": "Некорректный IPv4-адрес принтера."
+    },
+    "ct.connections.error.save": {
+      "en": "Could not save settings. Previous settings were preserved.",
+      "uk": "Не вдалося зберегти налаштування. Попередні налаштування збережено.",
+      "ru": "Не удалось сохранить настройки. Предыдущие настройки сохранены."
     }
   }
 }
