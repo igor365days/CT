@@ -12,10 +12,10 @@ on:
 permissions:
   contents: read
 
-# PR #35, PR #36 and PR #37 validate the incremental localization stack.
+# PR #35 through PR #38 validate the incremental localization stack.
 jobs:
   baseline:
-    if: github.event.pull_request.number == 31 || github.event.pull_request.number == 35 || github.event.pull_request.number == 36 || github.event.pull_request.number == 37
+    if: github.event.pull_request.number == 31 || github.event.pull_request.number == 35 || github.event.pull_request.number == 36 || github.event.pull_request.number == 37 || github.event.pull_request.number == 38
     name: Main baseline ${{ matrix.target }}
     runs-on: ubuntu-latest
     strategy:
