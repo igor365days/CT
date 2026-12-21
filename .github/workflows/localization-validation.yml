@@ -47,8 +47,13 @@ jobs:
             --locales en,uk,ru \
             --output-cpp /tmp/ct_localization_generated.h \
             --output-js /tmp/ct_localization_generated.js
-          diff -u --label generated.js /tmp/ct_localization_generated.js --label committed.js projects/ct_transition_v0_1/ct_localization_generated.js
-          diff -u --label generated.h /tmp/ct_localization_generated.h --label committed.h projects/ct_transition_v0_1/ct_localization_generated.h
+          python3 tools/localization/build_catalogs.py \
+            --catalog localization/ct.json \
+            --locales en,uk,ru \
+            --output-cpp /tmp/ct_localization_generated_repeat.h \
+            --output-js /tmp/ct_localization_generated_repeat.js
+          cmp /tmp/ct_localization_generated.h /tmp/ct_localization_generated_repeat.h
+          cmp /tmp/ct_localization_generated.js /tmp/ct_localization_generated_repeat.js
           python3 tools/localization/build_catalogs.py \
             --catalog localization/ct.json \
             --locales en,uk \

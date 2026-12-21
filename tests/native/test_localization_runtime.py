@@ -2,7 +2,7 @@
 """Exercise production CT localization functions and generated browser API.
 
 C++ function bodies are extracted verbatim from the firmware translation unit
-and compiled against the committed generated catalog with host PROGMEM shims.
+and compiled against catalog resources generated in a temporary directory.
 No production code is copied or linked into firmware by this test.
 """
 from __future__ import annotations
@@ -18,8 +18,25 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SKETCH = ROOT / "projects/ct_transition_v0_1"
 INO = SKETCH / "ct_transition_v0_1.ino"
-HEADER = SKETCH / "ct_localization_generated.h"
+TOOL = ROOT / "tools/localization/build_catalogs.py"
 PUBLIC_HEADER = SKETCH / "ct_localization.h"
+
+
+def generate_resources(output_dir: Path) -> Path:
+    generated_header = output_dir / "ct_localization_generated.h"
+    generated_js = output_dir / "ct_localization_generated.js"
+    subprocess.run(
+        ["python3", str(TOOL), "--catalog", str(ROOT / "localization/ct.json"),
+         "--locales", "en,uk,ru", "--output-cpp", str(generated_header),
+         "--output-js", str(generated_js)],
+        check=True,
+    )
+    return generated_header
+
+
+def generate_header_text() -> str:
+    with tempfile.TemporaryDirectory(prefix="ct-localization-browser-") as temp:
+        return generate_resources(Path(temp)).read_text(encoding="utf-8")
 
 
 def run_cpp_runtime_test() -> None:
@@ -124,6 +141,7 @@ bool applicationApiProbe() {
 
     with tempfile.TemporaryDirectory(prefix="ct-localization-runtime-") as temp:
         temp_path = Path(temp)
+        generate_resources(temp_path)
         (temp_path / "pgmspace.h").write_text(
             "#pragma once\n#ifndef PROGMEM\n#define PROGMEM\n#endif\n#ifndef pgm_read_ptr\n#define pgm_read_ptr(address) (*(address))\n#endif\n",
             encoding="utf-8",
@@ -146,7 +164,7 @@ bool applicationApiProbe() {
 
 
 def run_generated_browser_api_test() -> None:
-    header = HEADER.read_text(encoding="utf-8")
+    header = generate_header_text()
     match = re.search(
         r"static const char CT_LOCALIZATION_JS\[\] PROGMEM = ("
         r'"(?:\\.|[^"\\])*");',
