@@ -396,3 +396,25 @@ The small variation between the page header and detailed memory panel reflects s
 - Verified OTA package artifact [17435666224](https://github.com/igor365days/CT/actions/runs/50794270279/artifacts/17435666224), ZIP SHA-256 c1644b755a348dc42de306760ab2ca49f3a88f57d79df3f99300f0911ccad96c, expires 2027-01-04. Downloaded and independently extracted; all five SHA256SUMS entries match.
 - Package CT 1.1.0-dev, build 8568305c. Firmware SHA-256: ESP32-C3 c1185c2c836d7d2f35fe76ac6c23004548281cb62fd6178dab6c7ea3c507eddc; Classic ESP32 75e9df44250b541396ea5826c1f3aa76a9142e90152e50fc6fef08bca26c55c. Images are OTA application binaries, not full-flash images.
 - Physical OTA and live header/UI locale checks remain not_tested. No stable release published; PR #41 and preceding localization PRs remain unmerged without explicit approval.
+
+
+## Localization: remaining plain-text HTTP feedback — PR #42 validated (2026-12-21)
+
+- PR [#42](https://github.com/igor365days/CT/pull/42), branch feat/localization-plain-http-feedback, remains Draft and unmerged. Exact CI-tested branch head: ae480246eef5e04cbe4a1191915fb5d714aaf1a0; delivery manifest source merge commit: c75be665f204a89982696f56aa8a626039e52e4c.
+- Migrated the remaining human-readable plain-text responses: network-save cancellation, invalid Security request and unavailable common connection settings. HTTP status codes, content types, redirects, validation and API payload contracts remain unchanged. Machine-readable JSON error values intentionally remain stable.
+- Added 3 stable keys. Catalog: **509 messages = 146 compatibility aliases + 363 stable-key entries**, complete in en/uk/ru. Generated C++/PROGMEM and browser JS resources regenerated; native regression coverage verifies all translations and removal of targeted hardcoded response strings.
+- Exact-head CI — all PASS:
+  - Localization validation #154: [50795548353](https://github.com/igor365days/CT/actions/runs/50795548353).
+  - Standalone CT/native/delivery #261: [50795548445](https://github.com/igor365days/CT/actions/runs/50795548445).
+  - CT + ScalePrinter integration #254, both targets: [50795547636](https://github.com/igor365days/CT/actions/runs/50795547636).
+  - Main baseline resource audit #109, both targets: [50795547235](https://github.com/igor365days/CT/actions/runs/50795547235).
+  - Release dry-run #175: [50795547241](https://github.com/igor365days/CT/actions/runs/50795547241); stable publication skipped.
+- Build profile: Arduino CLI 1.6.1, ESP32 Arduino core 3.3.12, min_spiffs. Exact main baseline → candidate compile-time Flash:
+  | Target | Main Flash | Candidate Flash | Increase | Static RAM |
+  |---|---:|---:|---:|---:|
+  | ESP32-C3 | 1,217,989 B | 1,346,209 B | +128,220 B (+10.53%) | 40,368 B, unchanged |
+  | Classic ESP32 | 1,132,068 B | 1,257,560 B | +125,492 B (+11.09%) | 49,952 B, unchanged |
+- Both targets fit the configured application partition. Compile-time Flash/static-RAM only; no runtime heap, stack or CPU measurements.
+- Verified OTA package artifact [17436260040](https://github.com/igor365days/CT/actions/runs/50795548445/artifacts/17436260040), ZIP SHA-256 4be68f0ebae857ebcaecd3e30a09620b7296fc09bb0c106024decb2d8b44964a, expires 2027-01-04. Downloaded and independently extracted; all five SHA256SUMS entries match.
+- Package CT 1.1.0-dev, build c75be665. Firmware SHA-256: ESP32-C3 a0aaf0088cb977e0b8e58c822c7f8bc44752c9e77dfc8aff52064f4fa318a08f; Classic ESP32 9a8aec8b23ca9e8305592ad9a937cf000fbb4a23a28f003db57ceda920416086. Images are OTA application binaries, not full-flash images.
+- Physical OTA and locale/UI checks remain not_tested. No stable release published; PR #42 and preceding localization PRs remain unmerged without explicit approval.
