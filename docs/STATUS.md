@@ -329,3 +329,25 @@ The small variation between the page header and detailed memory panel reflects s
 - Package: CT `1.1.0-dev`, build `3b34db26`; contains standalone ESP32-C3 and Classic ESP32 OTA application images, source archive, manifest, verification report and checksums. It is not a stable release and the BINs are not full-flash images.
 - Physical OTA, locale switching and device UI verification remain outstanding. Do not merge either PR or publish a stable release without explicit user approval.
 - Remaining CT localization work: older login/authentication, device identity, and Wi-Fi profile/network result/error strings. The 447-message catalog is not a claim of complete CT-wide migration.
+
+
+## Localization: network save results and profile replacement — exact-head CI passed (2026-12-21)
+
+- Implementation PR #39: [CT localization: network save results and profile replacement](https://github.com/igor365days/CT/pull/39), branch `feat/localization-network-save-results`, remains open Draft and unmerged. The PR head tested by the five workflows was `ef8a7bd0570e846f1f9314c2516ec08a70a14d93`; the GitHub-generated PR merge candidate recorded in the delivery manifest is `da8b736f2446ff8d80d5d5a943903b4a6aa17e59`.
+- Catalog: **490 messages** (146 compatibility aliases + 344 stable-key entries), locales `en`, `uk`, `ru`; English remains the default/fallback.
+- Added 19 stable keys for network save validation, profile replacement, external IP/port feedback, connection-result details, AP password, BSSID/channel/status and access/forwarding. Migrated the corresponding network save/profile replacement and connection-result UI strings. Native regression coverage and generated-resource parity passed.
+- All exact-head CI workflows passed:
+  - Localization validation #142: [50778488252](https://github.com/igor365days/CT/actions/runs/50778488252).
+  - Standalone CT/native validation and delivery #249: [50778488267](https://github.com/igor365days/CT/actions/runs/50778488267).
+  - CT + ScalePrinter integration #242, both targets: [50778488588](https://github.com/igor365days/CT/actions/runs/50778488588).
+  - Main baseline resource audit #97, both targets: [50778488268](https://github.com/igor365days/CT/actions/runs/50778488268).
+  - Release dry-run #163: [50778488247](https://github.com/igor365days/CT/actions/runs/50778488247); immutable stable publication was skipped.
+- Matched profile: Arduino ESP32 core 3.3.12, `min_spiffs`. Compile-time Flash comparison against exact `main` baseline:
+  | Target | Main Flash | Candidate Flash | Increase | Static RAM |
+  |---|---:|---:|---:|---:|
+  | ESP32-C3 | 1,217,989 B | 1,341,875 B | +123,886 B (+10.17%) | 40,368 B, unchanged |
+  | Classic ESP32 | 1,132,068 B | 1,253,272 B | +121,204 B (+10.71%) | 49,952 B, unchanged |
+- Both builds fit the configured application partition. Flash growth is material. These are compile-time Flash/static-RAM figures only; no runtime heap, stack or CPU measurements were made.
+- Verified complete standalone OTA delivery artifact: [17428840689](https://github.com/igor365days/CT/actions/runs/50778488267/artifacts/17428840689), ZIP SHA-256 `1da1d71ba66f559ca285b499abfb83d1ef91c505511ce77ce6d042d7ac363ca2`, expires 2027-01-04. Downloaded and independently extracted; all five SHA256SUMS entries match.
+- Package identity: CT `1.1.0-dev`, build `da8b736f`, source merge commit `da8b736f2446ff8d80d5d5a943903b4a6aa17e59`. Firmware SHA-256: ESP32-C3 `64f9afe7c1dd5de99c4bce12281ec581bcade60161d3b19a2d1f870b730fe326`; Classic ESP32 `73000512231022f837f88147510313feb79cc792d43986ac5849322edd6dc706`. Images are OTA application binaries, not full-flash images.
+- Physical OTA and on-device locale/UI behavior remain `not_tested`. CI does not establish physical operation. No stable release was published; PR #39 and preceding localization PRs remain unmerged without explicit approval.
