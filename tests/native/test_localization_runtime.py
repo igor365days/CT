@@ -488,6 +488,63 @@ def check_status_page_uses_stable_localization_keys() -> None:
     if "ESP.getFreeHeap()" not in ino or "uxTaskGetStackHighWaterMark" not in ino:
         raise SystemExit("Status page runtime memory diagnostics were unexpectedly removed")
 
+
+def check_security_maintenance_connections_and_ota_use_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    catalog = json.loads((ROOT / "localization/ct.json").read_text(encoding="utf-8"))
+    required = [
+        "ct.security.back", "ct.security.title", "ct.security.intro",
+        "ct.security.admin_new", "ct.security.admin_confirm", "ct.security.admin_change",
+        "ct.security.service_current", "ct.security.service_new",
+        "ct.security.service_confirm", "ct.security.service_change",
+        "ct.maintenance.title", "ct.maintenance.connections_title",
+        "ct.maintenance.connections_description", "ct.maintenance.connections_configure",
+        "ct.maintenance.restart_title", "ct.maintenance.restart_now",
+        "ct.maintenance.reset_title", "ct.maintenance.reset_description",
+        "ct.maintenance.reset_confirm", "ct.maintenance.factory_title",
+        "ct.maintenance.factory_description", "ct.maintenance.factory_confirm",
+        "ct.maintenance.service_required", "ct.maintenance.service_required_description",
+        "ct.maintenance.service_password", "ct.maintenance.confirm", "ct.maintenance.cancel",
+        "ct.ota.title", "ct.ota.current_version", "ct.ota.no_connection",
+        "ct.ota.upload_instructions", "ct.ota.choose_file", "ct.ota.no_file",
+        "ct.ota.upload", "ct.ota.preparing",
+        "ct.connections.title", "ct.connections.intro", "ct.connections.scale_uart",
+        "ct.connections.baud", "ct.connections.printer", "ct.connections.printer_ip",
+        "ct.connections.tcp_port", "ct.connections.save", "ct.connections.back",
+        "ct.connections.saved_title", "ct.connections.saved_heading",
+        "ct.connections.restart_note", "ct.connections.return", "ct.connections.maintenance",
+    ]
+    missing_source = [key for key in required if key not in ino]
+    missing_catalog = [key for key in required if key not in catalog["messages"]]
+    if missing_source or missing_catalog:
+        raise SystemExit(
+            "Security/maintenance/connections/OTA localization incomplete; source="
+            + ", ".join(missing_source) + "; catalog=" + ", ".join(missing_catalog)
+        )
+    for key in required:
+        values = catalog["messages"][key]
+        if not all(isinstance(values.get(locale), str) and values[locale]
+                   for locale in ("en", "uk", "ru")):
+            raise SystemExit("Missing en/uk/ru translation: " + key)
+
+    ranges = [
+        ("void handleSecurity()", "void handleCommonConnections()"),
+        ("void handleCommonConnections()", "void handleCommonConnectionsSave()"),
+        ("void handleMaintenance()", "// ============================================================\\n// COMMON — OTA UPDATE PAGE"),
+        ("void handleOTA()", "// ============================================================\\n// COMMON — OTA UPLOAD HANDLER"),
+    ]
+    for start, end in ranges:
+        a = ino.find(start)
+        b = ino.find(end, a + len(start))
+        if a < 0 or b < 0:
+            raise SystemExit("Could not locate migrated page handler: " + start)
+        body = ino[a:b]
+        if "commonLocalizationTranslate(" not in body and "htmlWriteLocalized(" not in body:
+            raise SystemExit("Page handler does not use the localization API: " + start)
+
+    if "id='otaFileName'" not in ino or "ct.ota.no_file" not in ino:
+        raise SystemExit("OTA file picker must display a localized selected/empty filename")
+
 def main() -> None:
     run_cpp_runtime_test()
     run_generated_browser_api_test()
@@ -498,6 +555,7 @@ def main() -> None:
     check_network_status_and_profile_list_use_stable_keys()
     check_network_save_outcomes_use_stable_keys()
     check_status_page_uses_stable_localization_keys()
+    check_security_maintenance_connections_and_ota_use_stable_keys()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
 
