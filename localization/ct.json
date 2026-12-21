@@ -2245,6 +2245,61 @@
       "en": "Could not save settings. Previous settings were preserved.",
       "uk": "Не вдалося зберегти налаштування. Попередні налаштування збережено.",
       "ru": "Не удалось сохранить настройки. Предыдущие настройки сохранены."
+    },
+    "ct.ota.error.auth": {
+      "en": "Web authentication is required.",
+      "uk": "Потрібна Web-авторизація.",
+      "ru": "Требуется авторизация Web."
+    },
+    "ct.ota.error.invalid_file": {
+      "en": "Invalid file. A .bin file is required.",
+      "uk": "Неправильний файл. Потрібен файл .bin.",
+      "ru": "Неверный файл. Требуется файл .bin."
+    },
+    "ct.ota.error.begin": {
+      "en": "Could not start OTA: ",
+      "uk": "Не вдалося розпочати OTA: ",
+      "ru": "Не удалось начать OTA: "
+    },
+    "ct.ota.error.write": {
+      "en": "OTA write error: ",
+      "uk": "Помилка запису OTA: ",
+      "ru": "Ошибка записи OTA: "
+    },
+    "ct.ota.error.aborted": {
+      "en": "OTA upload was aborted.",
+      "uk": "Завантаження OTA перервано.",
+      "ru": "Загрузка OTA прервана."
+    },
+    "ct.ota.error.finalize": {
+      "en": "OTA verification/finalization failed: ",
+      "uk": "Не вдалося перевірити або завершити OTA: ",
+      "ru": "Не удалось проверить или завершить OTA: "
+    },
+    "ct.ota.success": {
+      "en": "OTA update completed successfully.",
+      "uk": "Оновлення OTA успішно завершено.",
+      "ru": "OTA обновление успешно завершено."
+    },
+    "ct.ota.restarting": {
+      "en": "The controller is restarting.",
+      "uk": "Контролер перезапускається.",
+      "ru": "Контроллер перезапускается."
+    },
+    "ct.ota.error.title": {
+      "en": "OTA error",
+      "uk": "Помилка OTA",
+      "ru": "Ошибка OTA"
+    },
+    "ct.ota.error.failed": {
+      "en": "OTA update was not completed.",
+      "uk": "Оновлення OTA не виконано.",
+      "ru": "OTA обновление не выполнено."
+    },
+    "ct.ota.return": {
+      "en": "Return to firmware update",
+      "uk": "Повернутися до оновлення прошивки",
+      "ru": "Вернуться к обновлению прошивки."
     }
   }
 }
