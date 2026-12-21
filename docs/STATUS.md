@@ -305,3 +305,9 @@ The small variation between the page header and detailed memory panel reflects s
 - Added native regression assertions for the new keys, all three translations, page-handler API usage and the localized OTA filename control.
 - Native tests, generated-resource parity, ESP32-C3/Classic firmware builds and full CI have not yet run on this branch. No firmware artifact is approved for physical OTA testing.
 - Remaining audit: localized dynamic OTA progress/success/error messages, Security save-result responses, and validation/error responses on the peripheral-connections save handler still require review/migration. This change addresses the hardcoded strings visible in the supplied screenshots and the associated page forms, but is not yet a claim that every CT-owned string has been migrated.
+
+
+- Follow-up implementation (2026-12-21): migrated the peripheral-connections save success page and all parameter-validation/save-error responses to stable localization keys. Added five localized validation/error keys.
+- Follow-up implementation (2026-12-21): migrated OTA upload authentication, invalid-file, begin/write/abort/finalization errors and success/failure/restart response text to stable localization keys. Added eleven localized OTA outcome keys.
+- Current catalog size: 410 messages; locales `en`, `uk`, `ru`. Generated resources were regenerated from the catalog after these additions.
+- The remaining known untranslated CT-owned responses include Security password-change outcomes and Reset/Factory Reset/Restart result pages. These are not included in this PR scope and remain an explicit next migration group.
