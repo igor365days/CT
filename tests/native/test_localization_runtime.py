@@ -214,7 +214,7 @@ assert.equal(
 def check_dashboard_stable_keys() -> None:
     ino = INO.read_text(encoding="utf-8")
     start = ino.find("void handleRoot()")
-    end = ino.find("// COMMON — STATUS AND DIAGNOSTICS", start)
+    end = ino.find("\\nvoid handleCommonStatus()", start)
     if start < 0 or end < 0:
         raise SystemExit("Could not locate CT dashboard handler")
     dashboard = ino[start:end]
