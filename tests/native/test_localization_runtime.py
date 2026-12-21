@@ -551,6 +551,52 @@ def check_security_maintenance_connections_and_ota_use_stable_keys() -> None:
     if "id='otaFileName'" not in ino or "ct.ota.no_file" not in ino:
         raise SystemExit("OTA file picker must display a localized selected/empty filename")
 
+
+def check_security_outcomes_and_maintenance_responses_use_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    catalog = json.loads((ROOT / "localization/ct.json").read_text(encoding="utf-8"))
+    required = ['ct.security.error.title','ct.security.error.password_too_short','ct.security.error.password_mismatch','ct.security.error.invalid_service_password','ct.security.error.admin_save_title','ct.security.error.service_save_title','ct.security.error.previous_password_preserved','ct.security.success.admin_password_changed','ct.security.success.service_password_changed','ct.security.success.password_effective_next_auth','ct.security.return','ct.maintenance.reset.error.common_nvs','ct.maintenance.reset.error.application_storage','ct.maintenance.factory.error.wifi_profiles','ct.maintenance.factory.error.application_nvs_open','ct.maintenance.factory.error.application_nvs_clear','ct.maintenance.factory.error.application_reset','ct.maintenance.factory.error.common_nvs','ct.maintenance.reset.success_title','ct.maintenance.factory.success_title','ct.maintenance.reset.restarting','ct.maintenance.reset.connect_wifi','ct.maintenance.reset.connection_unavailable','ct.maintenance.restart.title','ct.maintenance.restart.message','ct.maintenance.restart.wait','ct.maintenance.confirm_operation','ct.wifi.profiles.delete_confirm','ct.maintenance.service_password_prompt','ct.ota.error.invalid_extension','ct.ota.uploading','ct.ota.progress_prefix','ct.ota.error.http_status','ct.ota.error.connection_lost']
+    missing_source = [key for key in required if key not in ino]
+    missing_catalog = [key for key in required if key not in catalog["messages"]]
+    if missing_source or missing_catalog:
+        raise SystemExit(
+            "Security/maintenance response localization incomplete; source="
+            + ", ".join(missing_source) + "; catalog=" + ", ".join(missing_catalog)
+        )
+    for key in required:
+        values = catalog["messages"][key]
+        if not all(isinstance(values.get(locale), str) and values[locale]
+                   for locale in ("en", "uk", "ru")):
+            raise SystemExit("Missing en/uk/ru response translation: " + key)
+
+    security_start = ino.find("\\nvoid handleSecuritySave()\\n{")
+    security_end = ino.find("\\nvoid handleSecurity()\\n{", security_start)
+    if security_start < 0 or security_end < 0:
+        raise SystemExit("Could not locate security save handler")
+    security = ino[security_start:security_end]
+    if "htmlWriteLocalized(" not in security or "commonLocalizationTranslate(" not in security:
+        raise SystemExit("Security save outcomes must use the localization API")
+
+    for start, end in [
+        ("void handleResetSettings()\\n{", "// COMMON — FACTORY RESET"),
+        ("void handleFactoryReset()\\n{", "// COMMON — RESTART"),
+        ("void handleRestart()\\n{", "// COMMON — WIFI EVENTS"),
+    ]:
+        a = ino.find(start)
+        b = ino.find(end, a + len(start))
+        if a < 0 or b < 0:
+            raise SystemExit("Could not locate maintenance handler: " + start)
+        body = ino[a:b]
+        if "commonLocalizationTranslate(" not in body and "htmlWriteLocalized(" not in body:
+            raise SystemExit("Maintenance handler must use the localization API: " + start)
+
+    common_ui_start = ino.find("static const char COMMON_UI_JS[] PROGMEM")
+    common_ui_end = ino.find(")COMMONUI", common_ui_start)
+    common_ui = ino[common_ui_start:common_ui_end]
+    for literal in ["Ошибка: выберите файл .bin", "Загрузка прошивки...", "Подтвердить операцию?", "Удалить профиль?", "Сервисный пароль"]:
+        if literal in common_ui:
+            raise SystemExit("Hardcoded browser UI string remains: " + literal)
+
 def main() -> None:
     run_cpp_runtime_test()
     run_generated_browser_api_test()
@@ -562,6 +608,7 @@ def main() -> None:
     check_network_save_outcomes_use_stable_keys()
     check_status_page_uses_stable_localization_keys()
     check_security_maintenance_connections_and_ota_use_stable_keys()
+    check_security_outcomes_and_maintenance_responses_use_stable_keys()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
 
