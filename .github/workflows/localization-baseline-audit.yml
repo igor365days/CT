@@ -15,7 +15,7 @@ permissions:
 # PR #35 through PR #39 validate the incremental localization stack.
 jobs:
   baseline:
-    if: github.event.pull_request.number == 31 || github.event.pull_request.number == 35 || github.event.pull_request.number == 36 || github.event.pull_request.number == 37 || github.event.pull_request.number == 38 || github.event.pull_request.number == 39 || github.event.pull_request.number == 40 || github.event.pull_request.number == 41 || github.event.pull_request.number == 42 || github.event.pull_request.number == 44
+    if: github.event.pull_request.number == 31 || github.event.pull_request.number == 35 || github.event.pull_request.number == 36 || github.event.pull_request.number == 37 || github.event.pull_request.number == 38 || github.event.pull_request.number == 39 || github.event.pull_request.number == 40 || github.event.pull_request.number == 41 || github.event.pull_request.number == 42 || github.event.pull_request.number == 44 || github.event.pull_request.number == 46
     name: Main baseline ${{ matrix.target }}
     runs-on: ubuntu-latest
     strategy:
