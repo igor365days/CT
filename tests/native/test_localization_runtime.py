@@ -213,8 +213,8 @@ assert.equal(
 
 def check_dashboard_stable_keys() -> None:
     ino = INO.read_text(encoding="utf-8")
-    start = ino.find("\\nvoid handleRoot()\\n{")
-    end = ino.find("\\nvoid handleCommonStatus()\\n{", start)
+    start = ino.find("\nvoid handleRoot()\n{")
+    end = ino.find("\nvoid handleCommonStatus()\n{", start)
     if start < 0 or end < 0:
         raise SystemExit("Could not locate CT dashboard handler")
     dashboard = ino[start:end]
@@ -530,8 +530,8 @@ def check_security_maintenance_connections_and_ota_use_stable_keys() -> None:
     ranges = [
         ("void handleSecurity()", "void handleCommonConnections()"),
         ("void handleCommonConnections()", "void handleCommonConnectionsSave()"),
-        ("void handleMaintenance()", "// ============================================================\\n// COMMON — OTA UPDATE PAGE"),
-        ("void handleOTA()", "// ============================================================\\n// COMMON — OTA UPLOAD HANDLER"),
+        ("void handleMaintenance()", "// ============================================================\n// COMMON — OTA UPDATE PAGE"),
+        ("void handleOTA()", "// ============================================================\n// COMMON — OTA UPLOAD HANDLER"),
     ]
     for start, end in ranges:
         a = ino.find(start)
