@@ -50,218 +50,15 @@
 #include "ct_app_web_action_contract.h"
 #include "ct_app_file_upload_contract.h"
 #include "ct_app_web_routes.h"
+#include "ct_localization.h"
+#include "ct_localization_generated.h"
 // Large, immutable UI translation engine is stored in flash and streamed to clients.
 // Shared interface stylesheet stored in flash.
-static const char COMMON_UI_CSS[] PROGMEM = R"COMMONCSS(body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:0 12px 12px;}.container{max-width:700px;margin:0 auto;background:white;padding:14px;border-radius:8px;}h1{margin-top:0;margin-bottom:12px;font-size:1.35em;}.topbar{position:sticky;top:0;z-index:1000;display:flex;flex-direction:column;gap:7px;margin:0 -14px 12px -14px;padding:8px 14px;background:white;border-radius:8px 8px 0 0;box-sizing:border-box;}.header-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;font-size:.95em;line-height:1.3;color:#172033;font-weight:600;}.header-title .app-info{font-weight:normal;color:#5b6472;}.common-heap{font:11px Arial,sans-serif;color:#64748b;line-height:1.2;}.header-controls{display:flex;align-items:center;gap:6px;width:100%;min-width:0;}nav{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;margin:0;}nav a{display:block;flex:0 1 auto;text-align:center;text-decoration:none;font-weight:500;font-size:.88em;line-height:1.2;padding:6px 9px;border:1px solid #d7dde5;border-radius:6px;background:#f8fafc;color:#263244;margin:0;white-space:nowrap;}nav a.active{background:#e8edf5;border-color:#cbd5e1;color:#172033;}.dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;}.dashcard{display:block;min-height:58px;padding:10px;border:1px solid #d8dee8;border-radius:7px;text-decoration:none;color:#172033;background:#fff;box-sizing:border-box;}.dashcard strong{display:block;margin-bottom:4px;font-size:.95em;}.dashcard span{display:block;color:#5b6472;font-size:.86em;line-height:1.3;}.home-info{padding:7px 9px;font-size:13px;line-height:1.25;}.home-info-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px;}.home-info-col{min-width:0;}.home-info-col .status-good{font-size:inherit;}.language-form{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin:0 0 0 auto;flex:0 0 auto;}.language-form label{display:block;margin:0;white-space:nowrap;font-size:.82em;color:#5b6472;}.language-form select{width:auto;max-width:120px;min-width:0;margin:0;padding:5px 6px;font-size:.85em;}@media(max-width:560px){body{padding:0 8px 8px}.container{padding:10px}.dashboard{grid-template-columns:1fr}.home-info-grid{grid-template-columns:1fr;gap:4px}.topbar{margin:0 -10px 10px -10px;padding:7px 10px}.header-controls{flex-wrap:wrap}.language-form{margin-left:auto}.language-form label{display:none}nav{gap:5px}nav a{padding:6px 7px;font-size:.82em;white-space:normal}.header-title{font-size:.9em}}label{display:block;margin-top:12px;}input,select{width:100%;box-sizing:border-box;padding:7px;margin-top:5px;}button{padding:8px 14px;margin-top:12px;}.info{background:#eee;padding:9px;margin:7px 0;border-radius:5px;}.button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:7px 11px;border:1px solid #d7dde5;border-radius:6px;background:#f8fafc;color:#263244;text-decoration:none;font:inherit;font-size:.88em;font-weight:500;line-height:1.25;text-align:center;cursor:pointer;min-height:34px;}.button:hover{background:#e8edf5;border-color:#cbd5e1;}button{box-sizing:border-box;padding:7px 11px;margin-top:8px;border:1px solid #d7dde5;border-radius:6px;background:#f8fafc;color:#263244;font:inherit;font-size:.88em;font-weight:500;line-height:1.25;min-height:34px;cursor:pointer;}button:hover:not(:disabled){background:#e8edf5;border-color:#cbd5e1;}button:disabled{opacity:.55;cursor:default;}.profile-card{background:#f8fafc;border:1px solid #d8dee8;border-radius:7px;padding:10px;margin:9px 0;}.profile-title{font-size:1.02em;font-weight:600;line-height:1.3;color:#172033;margin-bottom:4px;}.profile-meta{font-size:.86em;line-height:1.4;color:#5b6472;margin:2px 0;}.profile-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;align-items:center;}.form-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;}.form-actions button{margin-top:0;}.form-actions .button{min-width:82px;}.network-page-title{font-size:1.16em;line-height:1.25;margin-bottom:8px;font-weight:600;}.maintenance-page>.network-page-title{margin:2px 0 12px;}.maintenance-section{margin:0 0 12px;padding:10px;background:#f8fafc;border:1px solid #d8dee8;border-radius:7px;}.maintenance-section h2{font-size:1.02em;line-height:1.3;margin:0 0 7px;color:#172033;}.maintenance-section p{font-size:.9em;line-height:1.4;color:#475569;margin:0 0 8px;}.maintenance-section button{margin-top:2px;}.status-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;}.status-info-grid>div{min-width:0;font-size:13px;line-height:1.3;overflow-wrap:anywhere;}.status-info-grid b{color:#263244;}@media(max-width:560px){.status-info-grid{grid-template-columns:1fr;gap:4px;}}.page-intro{font-size:.84em;color:#5b6472;margin:0 0 8px;}.profile-title{font-size:.96em;font-weight:600;line-height:1.25;color:#172033;margin-bottom:3px;}form label{font-size:.86em;color:#263244;margin-top:8px;}form input,form select{font-size:.88em;border:1px solid #cbd5e1;border-radius:5px;background:#fff;}form input:focus,form select:focus{outline:2px solid #dbeafe;border-color:#94a3b8;}.network-info{padding:7px 9px;font-size:13px;line-height:1.25;margin:7px 0;}.network-info h2{font-size:1em;line-height:1.25;margin:0 0 5px;font-weight:600;}.network-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 18px;}.network-info small{font-size:inherit;color:#5b6472;}.network-info p{margin:5px 0 0;}.network-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;}.network-form-grid .field{min-width:0;}.show-password,.inline-checkbox{display:flex;align-items:center;justify-content:flex-start;gap:6px;font-size:.86em;margin-top:5px!important;line-height:1.25;}.show-password input,.inline-checkbox input{flex:0 0 auto;width:auto;margin:0;padding:0;}.profile-actions .button,.profile-actions button{min-height:34px;margin:0;vertical-align:middle;}.profile-actions form{display:flex;align-items:center;margin:0;}.network-subheading{font-size:1.05em;line-height:1.25;margin:14px 0 5px;font-weight:600;color:#172033;}.network-form-grid .field label{margin-top:6px;}.network-form-grid .field input,.network-form-grid .field select{margin-top:3px;}.network-form-grid label{display:block;margin-top:8px;}.network-form-grid input,.network-form-grid select{width:100%;}@media(max-width:560px){.network-form-grid{grid-template-columns:1fr;gap:0;}}@media(max-width:560px){.network-info-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;}}.network-profile-link{margin:7px 0;}.profile-active{color:#187a35;font-weight:bold;}.profile-delete-form{margin:0;}.network-actions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px;}.network-actions-grid .button{display:block;width:100%;}.warning{background:#fff0c2;padding:9px;margin:7px 0;border-radius:5px;}.scan{background:#eef5ff;padding:9px;margin:7px 0;border-radius:5px;}.wifi-scan-status{margin-top:8px;font-weight:bold;}.wifi-replace-card{display:flex;align-items:flex-start;gap:10px;margin:8px 0;padding:10px;border:1px solid #d4dce8;border-radius:6px;}.wifi-replace-radio{width:auto;margin-top:4px;} .network-replace-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}.checkbox-inline-control{width:auto;margin:0 6px 0 0;} .port-forward-warning{margin-top:6px;padding:7px;font-size:.86em;}.service-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;}.service-modal-panel{background:white;padding:20px;border-radius:8px;max-width:420px;width:90%;}.service-modal-actions{margin-top:15px;}.security-service-form{margin-top:20px;}.ota-status{display:none;}.ota-progress{display:none;width:100%;height:24px;})COMMONCSS";
+static const char COMMON_UI_CSS[] PROGMEM = R"COMMONCSS(body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:0 12px 12px;}.container{max-width:700px;margin:0 auto;background:white;padding:14px;border-radius:8px;}h1{margin-top:0;margin-bottom:12px;font-size:1.35em;}.topbar{position:sticky;top:0;z-index:1000;display:flex;flex-direction:column;gap:7px;margin:0 -14px 12px -14px;padding:8px 14px;background:white;border-radius:8px 8px 0 0;box-sizing:border-box;}.header-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;font-size:.95em;line-height:1.3;color:#172033;font-weight:600;}.header-title .app-info{font-weight:normal;color:#5b6472;}.common-heap{font:11px Arial,sans-serif;color:#64748b;line-height:1.2;}.header-controls{display:flex;align-items:center;gap:6px;width:100%;min-width:0;}nav{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;margin:0;}nav a{display:block;flex:0 1 auto;text-align:center;text-decoration:none;font-weight:500;font-size:.88em;line-height:1.2;padding:6px 9px;border:1px solid #d7dde5;border-radius:6px;background:#f8fafc;color:#263244;margin:0;white-space:nowrap;}nav a.active{background:#e8edf5;border-color:#cbd5e1;color:#172033;}.dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;}.dashcard{display:block;min-height:58px;padding:10px;border:1px solid #d8dee8;border-radius:7px;text-decoration:none;color:#172033;background:#fff;box-sizing:border-box;}.dashcard strong{display:block;margin-bottom:4px;font-size:.95em;}.dashcard span{display:block;color:#5b6472;font-size:.86em;line-height:1.3;}.home-info{padding:7px 9px;font-size:13px;line-height:1.25;}.home-info-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px;}.home-info-col{min-width:0;}.home-info-col .status-good{font-size:inherit;}.language-form{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin:0 0 0 auto;flex:0 0 auto;}.language-form label{display:block;margin:0;white-space:nowrap;font-size:.82em;color:#5b6472;}.language-form select{width:auto;max-width:120px;min-width:0;margin:0;padding:5px 6px;font-size:.85em;}@media(max-width:560px){body{padding:0 8px 8px}.container{padding:10px}.dashboard{grid-template-columns:1fr}.home-info-grid{grid-template-columns:1fr;gap:4px}.topbar{margin:0 -10px 10px -10px;padding:7px 10px}.header-controls{flex-wrap:wrap}.language-form{margin-left:auto}.language-form label{display:none}nav{gap:5px}nav a{padding:6px 7px;font-size:.82em;white-space:normal}.header-title{font-size:.9em}}label{display:block;margin-top:12px;}input,select{width:100%;box-sizing:border-box;padding:7px;margin-top:5px;}button{padding:8px 14px;margin-top:12px;}.info{background:#eee;padding:9px;margin:7px 0;border-radius:5px;}.button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:7px 11px;border:1px solid #d7dde5;border-radius:6px;background:#f8fafc;color:#263244;text-decoration:none;font:inherit;font-size:.88em;font-weight:500;line-height:1.25;text-align:center;cursor:pointer;min-height:34px;}.button:hover{background:#e8edf5;border-color:#cbd5e1;}button{box-sizing:border-box;padding:7px 11px;margin-top:8px;border:1px solid #d7dde5;border-radius:6px;background:#f8fafc;color:#263244;font:inherit;font-size:.88em;font-weight:500;line-height:1.25;min-height:34px;cursor:pointer;}button:hover:not(:disabled){background:#e8edf5;border-color:#cbd5e1;}button:disabled{opacity:.55;cursor:default;}.profile-card{background:#f8fafc;border:1px solid #d8dee8;border-radius:7px;padding:10px;margin:9px 0;}.profile-title{font-size:1.02em;font-weight:600;line-height:1.3;color:#172033;margin-bottom:4px;}.profile-meta{font-size:.86em;line-height:1.4;color:#5b6472;margin:2px 0;}.profile-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;align-items:center;}.form-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;}.form-actions button{margin-top:0;}.form-actions .button{min-width:82px;}.network-page-title{font-size:1.16em;line-height:1.25;margin-bottom:8px;font-weight:600;}.maintenance-page>.network-page-title{margin:2px 0 12px;}.maintenance-section{margin:0 0 12px;padding:10px;background:#f8fafc;border:1px solid #d8dee8;border-radius:7px;}.maintenance-section h2{font-size:1.02em;line-height:1.3;margin:0 0 7px;color:#172033;}.maintenance-section p{font-size:.9em;line-height:1.4;color:#475569;margin:0 0 8px;}.maintenance-section button{margin-top:2px;}.status-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;}.status-info-grid>div{min-width:0;font-size:13px;line-height:1.3;overflow-wrap:anywhere;}.status-info-grid b{color:#263244;}@media(max-width:560px){.status-info-grid{grid-template-columns:1fr;gap:4px;}}.page-intro{font-size:.84em;color:#5b6472;margin:0 0 8px;}.profile-title{font-size:.96em;font-weight:600;line-height:1.25;color:#172033;margin-bottom:3px;}form label{font-size:.86em;color:#263244;margin-top:8px;}form input,form select{font-size:.88em;border:1px solid #cbd5e1;border-radius:5px;background:#fff;}form input:focus,form select:focus{outline:2px solid #dbeafe;border-color:#94a3b8;}.network-info{padding:7px 9px;font-size:13px;line-height:1.25;margin:7px 0;}.network-info h2{font-size:1em;line-height:1.25;margin:0 0 5px;font-weight:600;}.network-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 18px;}.network-info small{font-size:inherit;color:#5b6472;}.network-info p{margin:5px 0 0;}.network-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;}.network-form-grid .field{min-width:0;}.show-password,.inline-checkbox{display:flex;align-items:center;justify-content:flex-start;gap:6px;font-size:.86em;margin-top:5px!important;line-height:1.25;}.show-password input,.inline-checkbox input{flex:0 0 auto;width:auto;margin:0;padding:0;}.profile-actions .button,.profile-actions button{min-height:34px;margin:0;vertical-align:middle;}.profile-actions form{display:flex;align-items:center;margin:0;}.network-subheading{font-size:1.05em;line-height:1.25;margin:14px 0 5px;font-weight:600;color:#172033;}.network-form-grid .field label{margin-top:6px;}.network-form-grid .field input,.network-form-grid .field select{margin-top:3px;}.network-form-grid label{display:block;margin-top:8px;}.network-form-grid input,.network-form-grid select{width:100%;}@media(max-width:560px){.network-form-grid{grid-template-columns:1fr;gap:0;}}@media(max-width:560px){.network-info-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;}}.network-profile-link{margin:7px 0;}.profile-active{color:#187a35;font-weight:bold;}.profile-delete-form{margin:0;}.network-actions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px;}.network-actions-grid .button{display:block;width:100%;}.warning{background:#fff0c2;padding:9px;margin:7px 0;border-radius:5px;}.scan{background:#eef5ff;padding:9px;margin:7px 0;border-radius:5px;}.wifi-scan-status{margin-top:8px;font-weight:bold;}.wifi-replace-card{display:flex;align-items:flex-start;gap:10px;margin:8px 0;padding:10px;border:1px solid #d4dce8;border-radius:6px;}.wifi-replace-radio{width:auto;margin-top:4px;} .network-replace-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}.checkbox-inline-control{width:auto;margin:0 6px 0 0;} .port-forward-warning{margin-top:6px;padding:7px;font-size:.86em;}.service-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;}.service-modal-panel{background:white;padding:20px;border-radius:8px;max-width:420px;width:90%;}.service-modal-actions{margin-top:15px;}.security-service-form{margin-top:20px;}.ota-file-picker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}.ota-file-native{position:absolute;width:1px;height:1px;opacity:.01;}.ota-status{display:none;}.ota-progress{display:none;width:100%;height:24px;})COMMONCSS";
 
 static const char COMMON_UI_JS[] PROGMEM = R"COMMONUI(
-const D={
-'Системные настройки и обслуживание контроллера.':['System settings and controller maintenance.','Системні налаштування та обслуговування контролера.','Системные настройки и обслуживание контроллера.'],
-'Wi-Fi подключён':['Wi-Fi connected','Wi-Fi підключено','Wi-Fi подключён'],
-'не подключён':['not connected','не підключено','не подключён'],
-'не подключен':['not connected','не підключено','не подключен'],
-'Точка доступа:':['Access point:','Точка доступу:','Точка доступа:'],
-'IP точки доступа:':['Access point IP:','IP точки доступу:','IP точки доступа:'],
-'Wi-Fi, DHCP, IP-адрес, шлюз и DNS':['Wi-Fi, DHCP, IP address, gateway and DNS','Wi-Fi, DHCP, IP-адреса, шлюз і DNS','Wi-Fi, DHCP, IP-адрес, шлюз и DNS'],
-'Идентификация':['Identity','Ідентифікація','Идентификация'],
-'Имя, серийный номер и тип контроллера':['Name, serial number and controller type','Ім’я, серійний номер і тип контролера','Имя, серийный номер и тип контроллера'],
-'Пароль администратора и сервисный пароль':['Administrator and service passwords','Пароль адміністратора та сервісний пароль','Пароль администратора и сервисный пароль'],
-'Состояние':['Status','Стан','Состояние'],
-'Сетевая информация и диагностика контроллера':['Network information and controller diagnostics','Мережева інформація та діагностика контролера','Сетевая информация и диагностика контроллера'],
-'Обновление':['Updates','Оновлення','Обновление'],
-'Обновление прошивки через OTA':['Firmware update via OTA','Оновлення прошивки через OTA','Обновление прошивки через OTA'],
-'Перезагрузка и сброс настроек':['Restart and reset settings','Перезапуск і скидання налаштувань','Перезагрузка и сброс настроек'],
-'Состояние контроллера':['Controller status','Стан контролера','Состояние контроллера'],
-'← Вернуться в COMMON':['← Back to COMMON','← Повернутися до COMMON','← Вернуться в COMMON'],
-'Версия CT:':['CT version:','Версія CT:','Версия CT:'],
-'Режим:':['Mode:','Режим:','Режим:'],
-'Настройка COMMON:':['COMMON setup:','Налаштування COMMON:','Настройка COMMON:'],
-'завершена':['complete','завершено','завершена'],
-'не завершена':['incomplete','не завершено','не завершена'],
-'Device ID:':['Device ID:','Device ID:','Device ID:'],
-'Serial Number:':['Serial Number:','Серійний номер:','Серийный номер:'],
-'не задан':['not set','не задано','не задан'],
-'Имя:':['Name:','Ім’я:','Имя:'],
-'Тип контроллера:':['Controller type:','Тип контролера:','Тип контроллера:'],
-'Сеть':['Network','Мережа','Сеть'],
-'Состояние: подключён':['Status: connected','Стан: підключено','Состояние: подключён'],
-'Состояние: подключен':['Status: connected','Стан: підключено','Состояние: подключен'],
-'Маска:':['Subnet mask:','Маска підмережі:','Маска:'],
-'Шлюз:':['Gateway:','Шлюз:','Шлюз:'],
-'DNS:':['DNS:','DNS:','DNS:'],
-'Состояние: нет подключения к Wi-Fi':['Status: not connected to Wi-Fi','Стан: немає підключення до Wi-Fi','Состояние: нет подключения к Wi-Fi'],
-'Открыть настройки сети':['Open network settings','Відкрити налаштування мережі','Открыть настройки сети'],
-'Контроллер работает через точку доступа настройки.':['Controller is using the setup access point.','Контролер працює через точку доступу налаштування.','Контроллер работает через точку доступа настройки.'],
-'Пароль:':['Password:','Пароль:','Пароль:'],
-'Доступные Wi-Fi сети':['Available Wi-Fi networks','Доступні мережі Wi-Fi','Доступные Wi-Fi сети'],
-'Обновить список':['Refresh list','Оновити список','Обновить список'],
-'Сканирование...':['Scanning...','Сканування...','Сканирование...'],
-'Идёт сканирование Wi-Fi сетей...':['Scanning for Wi-Fi networks...','Виконується пошук мереж Wi-Fi...','Идёт сканирование Wi-Fi сетей...'],
-'Выберите сеть':['Select a network','Виберіть мережу','Выберите сеть'],
-'-- выбрать сеть --':['-- select a network --','-- виберіть мережу --','-- выбрать сеть --'],
-'(скрытая сеть)':['(hidden network)','(прихована мережа)','(скрытая сеть)'],
-'Список ещё не обновлялся.':['The list has not been refreshed yet.','Список ще не оновлювався.','Список ещё не обновлялся.'],
-'Выбранный Wi-Fi SSID':['Selected Wi-Fi SSID','Вибраний SSID Wi-Fi','Выбранный Wi-Fi SSID'],
-'Выберите сеть выше':['Select a network above','Виберіть мережу вище','Выберите сеть выше'],
-'Безопасность выбранной сети':['Selected network security','Захист вибраної мережі','Безопасность выбранной сети'],
-'Не определена':['Not determined','Не визначено','Не определена'],
-'SSID вручную':['Manual SSID','SSID вручну','SSID вручную'],
-'Для скрытой сети':['For a hidden network','Для прихованої мережі','Для скрытой сети'],
-'Wi-Fi password':['Wi-Fi password','Пароль Wi-Fi','Пароль Wi-Fi'],
-'Показать пароль':['Show password','Показати пароль','Показать пароль'],
-'Получение IP':['IP assignment','Отримання IP','Получение IP'],
-'Статический IP':['Static IP','Статична IP-адреса','Статический IP'],
-'Маска':['Subnet mask','Маска підмережі','Маска'],
-'Внешний доступ':['External access','Зовнішній доступ','Внешний доступ'],
-'Доступ через проброс порта':['Access via port forwarding','Доступ через перенаправлення порту','Доступ через проброс порта'],
-'Внешний IP':['External IP','Зовнішня IP-адреса','Внешний IP'],
-'например, 172.17.12.110':['e.g. 172.17.12.110','наприклад, 172.17.12.110','например, 172.17.12.110'],
-'Внешний порт':['External port','Зовнішній порт','Внешний порт'],
-'например, 9080':['e.g. 9080','наприклад, 9080','например, 9080'],
-'Внимание: контроллер будет доступен через проброс порта.':['Warning: the controller will be accessible through port forwarding.','Увага: контролер буде доступний через перенаправлення порту.','Внимание: контроллер будет доступен через проброс порта.'],
-'Сохранить и Подключиться':['Save and connect','Зберегти та підключитися','Сохранить и подключиться'],
-'Текущее состояние:':['Current status:','Поточний стан:','Текущее состояние:'],
-'Wi-Fi не подключен':['Wi-Fi not connected','Wi-Fi не підключено','Wi-Fi не подключен'],
-'Ошибка':['Error','Помилка','Ошибка'],
-'Для внешнего доступа укажите корректный IP и порт.':['Enter a valid IP and port for external access.','Для зовнішнього доступу вкажіть правильні IP і порт.','Для внешнего доступа укажите корректный IP и порт.'],
-'Вернуться к настройкам сети':['Return to network settings','Повернутися до налаштувань мережі','Вернуться к настройкам сети'],
-'Wi-Fi подключен':['Wi-Fi connected','Wi-Fi підключено','Wi-Fi подключен'],
-'Wi-Fi не подключён':['Wi-Fi not connected','Wi-Fi не підключено','Wi-Fi не подключён'],
-'Новая конфигурация сохранена. Контроллер будет перезапущен через 3 секунды.':['New configuration saved. The controller will restart in 3 seconds.','Нову конфігурацію збережено. Контролер перезапуститься за 3 секунди.','Новая конфигурация сохранена. Контроллер будет перезапущен через 3 секунды.'],
-'После перезапуска:':['After restart:','Після перезапуску:','После перезапуска:'],
-'Старый адрес 192.168.4.1 после смены сети использоваться не будет.':['The old address 192.168.4.1 will no longer be used after changing the network.','Стара адреса 192.168.4.1 після зміни мережі більше не використовуватиметься.','Старый адрес 192.168.4.1 после смены сети использоваться не будет.'],
-'Ошибка подключения':['Connection error','Помилка підключення','Ошибка подключения'],
-'Новая конфигурация не сохраняли. Предыдущая рабочая конфигурация сохранена.':['The new configuration was not saved. The previous working configuration has been preserved.','Нову конфігурацію не збережено. Попередню робочу конфігурацію збережено.','Новую конфигурацию не сохраняли. Предыдущая рабочая конфигурация сохранена.'],
-'Сеть сохранена':['Network saved','Мережу збережено','Сеть сохранена'],
-'Настройки сохранены':['Settings saved','Налаштування збережено','Настройки сохранены'],
-'Контроллер будет перезапущен для подключения к новой сети.':['The controller will restart to connect to the new network.','Контролер перезапуститься для підключення до нової мережі.','Контроллер будет перезапущен для подключения к новой сети.'],
-'После подключения IP-адрес и параметры соединения будут выведены в Serial Monitor.':['After connection, the IP address and connection details will be shown in Serial Monitor.','Після підключення IP-адресу та параметри з’єднання буде показано в Serial Monitor.','После подключения IP-адрес и параметры соединения будут выведены в Serial Monitor.'],
-'Устройство':['Device','Пристрій','Устройство'],
-'Сохранить':['Save','Зберегти','Сохранить'],
-'Сохранено':['Saved','Збережено','Сохранено'],
-'Вернуться':['Back','Назад','Вернуться'],
-'Пароль должен содержать не менее 4 символов.':['The password must contain at least 4 characters.','Пароль має містити щонайменше 4 символи.','Пароль должен содержать не менее 4 символов.'],
-'Пароли не совпадают.':['Passwords do not match.','Паролі не збігаються.','Пароли не совпадают.'],
-'Пароль изменён':['Password changed','Пароль змінено','Пароль изменён'],
-'Пароль администратора изменён':['Administrator password changed','Пароль адміністратора змінено','Пароль администратора изменён'],
-'Новый пароль будет использоваться при следующем запросе авторизации.':['The new password will be used at the next authentication request.','Новий пароль буде використано під час наступного запиту авторизації.','Новый пароль будет использоваться при следующем запросе авторизации.'],
-'Вернуться в раздел Безопасность':['Back to Service','Повернутися до сервісу','Вернуться в раздел Безопасность'],
-'Неверный сервисный пароль.':['Incorrect service password.','Неправильний сервісний пароль.','Неверный сервисный пароль.'],
-'Сервисный пароль изменён':['Service password changed','Сервісний пароль змінено','Сервисный пароль изменён'],
-'Сервис':['Service','Сервіс','Сервис'],
-'Обновление прошивки':['Firmware update','Оновлення прошивки','Обновление прошивки'],
-'Загрузка новой прошивки через текущий веб-интерфейс.':['Upload new firmware through the current web interface.','Завантаження нової прошивки через поточний вебінтерфейс.','Загрузка новой прошивки через текущий веб-интерфейс.'],
-'Требуется файл .bin, экспортированный Arduino IDE.':['A .bin file exported by Arduino IDE is required.','Потрібен файл .bin, експортований з Arduino IDE.','Требуется файл .bin, экспортированный Arduino IDE.'],
-'Обслуживание':['Maintenance','Обслуговування','Обслуживание'],
-'Перезапуск':['Restart','Перезапуск','Перезапуск'],
-'Перезапустить':['Restart now','Перезапустити','Перезапустить'],
-'Сброс настроек?':['Reset settings?','Скинути налаштування?','Сбросить настройки?'],
-'Выполнить Factory Reset?':['Perform factory reset?','Виконати скидання до заводських налаштувань?','Выполнить Factory Reset?'],
-'Безопасность':['Security','Безпека','Безопасность'],
-'Web-пароль используется для входа в Web-интерфейс.':['The web password is used to sign in to the web interface.','Вебпароль використовується для входу до вебінтерфейсу.','Web-пароль используется для входа в Web-интерфейс.'],
-'Сервисный пароль требуется для смены Wi-Fi и операций сброса.':['The service password is required to change Wi-Fi settings and reset options.','Сервісний пароль потрібен для зміни Wi-Fi та скидання налаштувань.','Сервисный пароль требуется для смены Wi-Fi и операций сброса.'],
-'Новый пароль администратора':['New administrator password','Новий пароль адміністратора','Новый пароль администратора'],
-'Повторите пароль администратора':['Confirm administrator password','Повторіть пароль адміністратора','Повторите пароль администратора'],
-'Изменить пароль администратора':['Change administrator password','Змінити пароль адміністратора','Изменить пароль администратора'],
-'Текущий сервисный пароль':['Current service password','Поточний сервісний пароль','Текущий сервисный пароль'],
-'Новый сервисный пароль':['New service password','Новий сервісний пароль','Новый сервисный пароль'],
-'Повторите сервисный пароль':['Confirm service password','Повторіть сервісний пароль','Повторите сервисный пароль'],
-'Изменить сервисный пароль':['Change service password','Змінити сервісний пароль','Изменить сервисный пароль'],
-'Подтвердить':['Confirm','Підтвердити','Подтвердить'],
-'Отмена':['Cancel','Скасувати','Отмена'],
-'Настройки сброшены':['Settings reset','Налаштування скинуто','Настройки сброшены'],
-'Контроллер будет перезапущен и перейдет в режим первоначальной настройки.':['The controller will restart and enter initial setup mode.','Контролер перезапуститься та перейде в режим початкового налаштування.','Контроллер будет перезапущен и перейдет в режим первоначальной настройки.'],
-'После перезапуска подключитесь к Wi-Fi сети контроллера и откройте:':['After restart, connect to the controller Wi-Fi network and open:','Після перезапуску підключіться до Wi-Fi мережі контролера та відкрийте:','После перезапуска подключитесь к Wi-Fi сети контроллера и откройте:'],
-'Страница текущего подключения после сброса недоступна, поскольку сетевые настройки удаляются.':['The current connection page will be unavailable after reset because network settings are deleted.','Сторінка поточного підключення буде недоступна після скидання, оскільки мережеві налаштування видаляються.','Страница текущего подключения после сброса недоступна, поскольку сетевые настройки удаляются.'],
-'Factory Reset выполнен':['Factory reset completed','Скидання до заводських налаштувань виконано','Factory Reset выполнен'],
-'Контроллер перезапускается.':['Controller is restarting.','Контролер перезапускається.','Контроллер перезапускается.'],
-'Страница автоматически обновится после восстановления контроллера.':['The page will refresh automatically when the controller is back online.','Сторінка автоматично оновиться після відновлення роботи контролера.','Страница автоматически обновится после восстановления контроллера.'],
-'Прикладные функции конкретного контроллера.':['Functions specific to this controller.','Функції, специфічні для цього контролера.','Прикладные функции конкретного контроллера.'],
-'Прикладной модуль пока не установлен.':['The application module is not installed yet.','Модуль застосунку ще не встановлено.','Прикладной модуль пока не установлен.'],
-'Вход в контроллер':['Controller login','Вхід до контролера','Вход в контроллер'],
-'Неверный пароль администратора.':['Incorrect administrator password.','Неправильний пароль адміністратора.','Неверный пароль администратора.'],
-'Для доступа к веб-интерфейсу требуется пароль администратора.':['The administrator password is required to access the web interface.','Для доступу до вебінтерфейсу потрібен пароль адміністратора.','Для доступа к веб-интерфейсу требуется пароль администратора.'],
-'Войти':['Sign in','Увійти','Войти'],
-'Пароль администратора':['Administrator password','Пароль адміністратора','Пароль администратора'],
-'Требуется сервисный пароль':['Service password required','Потрібен сервісний пароль','Требуется сервисный пароль'],
-'Для выполнения этой операции требуется сервисный пароль.':['The service password is required for this operation.','Для виконання цієї операції потрібен сервісний пароль.','Для выполнения этой операции требуется сервисный пароль.']
-,'Сервисная авторизация':['Service authentication','Сервісна авторизація','Сервисная авторизация']
-,'Для выполнения этой операции требуется сервисный пароль.':['The service password is required for this operation.','Для виконання цієї операції потрібен сервісний пароль.','Для выполнения этой операции требуется сервисный пароль.']
-,'Сканирование...':['Scanning...','Сканування...','Сканирование...']
-,'selectedSecurityDisplay.value=option.dataset.security||\'Не определена\';':['selectedSecurityDisplay.value=option.dataset.security||\'Not determined\';','selectedSecurityDisplay.value=option.dataset.security||\'Не визначено\';','selectedSecurityDisplay.value=option.dataset.security||\'Не определена\';']
-,'Показать пароль':['Show password','Показати пароль','Показать пароль']
-,'Обновить список':['Refresh list','Оновити список','Обновить список']
-,'Требуется файл .bin, экспортированный Arduino IDE.':['A .bin file exported by Arduino IDE is required.','Потрібен файл .bin, експортований з Arduino IDE.','Требуется файл .bin, экспортированный Arduino IDE.']
-,'Текущая версия:':['Current version:','Поточна версія:','Текущая версия:']
-,'нет подключения':['not connected','немає підключення','нет подключения']
-,'Здесь загружается бинарный файл прошивки (.bin), созданный Arduino IDE.':['Upload the firmware binary (.bin) created by Arduino IDE here.','Тут завантажується бінарний файл прошивки (.bin), створений Arduino IDE.','Здесь загружается бинарный файл прошивки (.bin), созданный Arduino IDE.']
-,'Не отключайте питание во время обновления.':['Do not disconnect power during the update.','Не вимикайте живлення під час оновлення.','Не отключайте питание во время обновления.']
-,'Обновить прошивку':['Update firmware','Оновити прошивку','Обновить прошивку']
-,'Подготовка...':['Preparing...','Підготовка...','Подготовка...']
-,'Неверный файл. Требуется файл .bin.':['Invalid file. A .bin file is required.','Неправильний файл. Потрібен файл .bin.','Неверный файл. Требуется файл .bin.']
-,'Загрузка OTA прервана.':['OTA upload interrupted.','Завантаження OTA перервано.','Загрузка OTA прервана.']
-,'OTA обновление успешно завершено.':['OTA update completed successfully.','Оновлення OTA успішно завершено.','OTA обновление успешно завершено.']
-,'Контроллер перезапускается...':['Controller is restarting...','Контролер перезапускається...','Контроллер перезапускается...']
-,'Соединение с контроллером прервано. Проверьте состояние контроллера.':['Connection to the controller was interrupted. Check the controller status.','З’єднання з контролером перервано. Перевірте стан контролера.','Соединение с контроллером прервано. Проверьте состояние контроллера.']
-,'Требуется авторизация Web.':['Web authentication is required.','Потрібна веб-авторизація.','Требуется авторизация Web.']
-,'Ошибка записи OTA:':['OTA write error:','Помилка запису OTA:','Ошибка записи OTA:']
-,'Загрузка OTA прервана.':['OTA upload interrupted.','Завантаження OTA перервано.','Загрузка OTA прервана.']
-,'OTA обновление не выполнено.':['OTA update failed.','Оновлення OTA не виконано.','OTA обновление не выполнено.']
-,'Вернуться к обновлению':['Return to firmware update','Повернутися до оновлення','Вернуться к обновлению']
-,'Контроллер перезапускается.':['Controller is restarting.','Контролер перезапускається.','Контроллер перезапускается.']
-,'Device Name':['Device Name','Назва пристрою','Имя устройства']
-,'Controller Type':['Controller Type','Тип контролера','Тип контроллера']
-,'Serial Number':['Serial Number','Серійний номер','Серийный номер']
-,'Device ID':['Device ID','Ідентифікатор пристрою','Идентификатор устройства']
-,'DHCP':['DHCP','DHCP','DHCP']
-,'Open':['Open','Відкрита','Открытая']
-,'SSID':['SSID','SSID','SSID']
-,'IP':['IP','IP','IP']
-,'dBm':['dBm','dBm','dBm']
-,'Сохранить и Подключиться':['Save and connect','Зберегти та підключитися','Сохранить и подключиться']
-,'Статический IP':['Static IP','Статична IP-адреса','Статический IP']
-,'Сервисный пароль':['Service password','Сервісний пароль','Сервисный пароль']
-,'Пароль изменён':['Password changed','Пароль змінено','Пароль изменён']
-,'Сброс настроек':['Reset settings','Скинути налаштування','Сброс настроек']
-,'Factory Reset выполнен':['Factory reset completed','Скидання до заводських налаштувань виконано','Factory Reset выполнен']
+function tr(s){return window.commonTranslate(s);}
 
-,'Ошибка: выберите файл .bin':['Error: select a .bin file','Помилка: виберіть файл .bin','Ошибка: выберите файл .bin']
-,'Загрузка прошивки...':['Uploading firmware...','Завантаження прошивки...','Загрузка прошивки...']
-,'Загрузка прошивки: ':['Firmware upload: ','Завантаження прошивки: ','Загрузка прошивки: '],
-
-// English source strings used directly by some COMMON pages
-'COMMON':['COMMON','COMMON','COMMON'],
-'APPLICATION':['APPLICATION','APPLICATION','APPLICATION'],
-'Service':['Service','Сервіс','Сервис'],
-'Firmware update':['Firmware update','Оновлення прошивки','Обновление прошивки'],
-'Maintenance':['Maintenance','Обслуговування','Обслуживание'],
-'Restart':['Restart','Перезапуск','Перезагрузка'],
-'Restart now':['Restart now','Перезапустити зараз','Перезапустить сейчас'],
-'Reset Settings':['Reset Settings','Скинути налаштування','Сброс настроек'],
-'Factory Reset':['Factory Reset','Скидання до заводських налаштувань','Сброс к заводским настройкам'],
-'Language':['Language','Мова','Язык'],
-'Firmware:':['Firmware:','Прошивка:','Прошивка:'],
-'Mode:':['Mode:','Режим:','Режим:'],
-'Firmware update via OTA':['Firmware update via OTA','Оновлення прошивки через OTA','Обновление прошивки через OTA'],
-'Upload new firmware through the current web interface. A .bin file exported by Arduino IDE is required.':['Upload new firmware through the current web interface. A .bin file exported by Arduino IDE is required.','Завантаження нової прошивки через поточний вебінтерфейс. Потрібен файл .bin, експортований з Arduino IDE.','Загрузка новой прошивки через текущий веб-интерфейс. Требуется файл .bin, экспортированный Arduino IDE.'],
-'Сбрасывает COMMON и APPLICATION настройки. Device ID и Serial Number сохраняются.':['Resets COMMON and APPLICATION settings. Device ID and Serial Number are preserved.','Скидає налаштування COMMON та APPLICATION. Device ID і Serial Number зберігаються.','Сбрасывает настройки COMMON и APPLICATION. Device ID и Serial Number сохраняются.'],
-'Здесь загружается бинарный файл прошивки (.bin), созданный Arduino IDE. Не отключайте питание во время обновления.':['Upload the firmware binary (.bin) created by Arduino IDE here. Do not disconnect power during the update.','Тут завантажується бінарний файл прошивки (.bin), створений Arduino IDE. Не вимикайте живлення під час оновлення.','Здесь загружается бинарный файл прошивки (.bin), созданный Arduino IDE. Не отключайте питание во время обновления.'],
-'Сбрасывает настройки COMMON и APPLICATION. Пользовательские данные APPLICATION будут удаляться APPLICATION-модулем.':['Resets COMMON and APPLICATION settings. APPLICATION user data will be deleted by the APPLICATION module.','Скидає налаштування COMMON та APPLICATION. Користувацькі дані APPLICATION буде видалено модулем APPLICATION.','Сбрасывает настройки COMMON и APPLICATION. Пользовательские данные APPLICATION будут удаляться APPLICATION-модулем.']
-};
-function tr(s){
- const index=lang==='uk'?1:lang==='ru'?2:0;
- if(Object.prototype.hasOwnProperty.call(D,s))return D[s][index];
- // Translate known phrases inside complete text nodes, not only exact matches.
- let out=s;
- const keys=Object.keys(D).sort((a,b)=>b.length-a.length);
- for(const key of keys){
-  if(!key || !out.includes(key))continue;
-  const value=D[key][index];
-  if(value!==key)out=out.split(key).join(value);
- }
- return out;
-}
-window.commonTranslate=tr;
 // Service page section navigation and protected reset confirmation.
 (function(){
  const sections={
@@ -300,6 +97,8 @@ window.commonTranslate=tr;
 (function(){
  const form=document.getElementById('otaForm');
  const file=document.getElementById('otaFile');
+ const fileName=document.getElementById('otaFileName');
+ if(file&&fileName){file.addEventListener('change',function(){fileName.textContent=file.files.length?file.files[0].name:window.commonTranslateKey('ct.ota.no_file');});}
  const button=document.getElementById('otaButton');
  const status=document.getElementById('otaStatus');
  const progress=document.getElementById('otaProgress');
@@ -310,22 +109,22 @@ window.commonTranslate=tr;
   const f=file.files[0];
   if(!f.name.toLowerCase().endsWith('.bin')){
    status.style.display='block';
-   status.innerHTML=window.commonTranslate('Ошибка: выберите файл .bin');
+   status.innerHTML=window.commonTranslateKey('ct.ota.error.invalid_extension');
    return;
   }
   button.disabled=true;file.disabled=true;
-  status.style.display='block';status.innerHTML=window.commonTranslate('Загрузка прошивки...');
+  status.style.display='block';status.innerHTML=window.commonTranslateKey('ct.ota.uploading');
   progress.style.display='block';progress.value=0;
   const xhr=new XMLHttpRequest();
   xhr.open('POST','/ota-upload?size='+encodeURIComponent(f.size),true);
   xhr.upload.addEventListener('progress',function(ev){
-   if(ev.lengthComputable){const p=Math.round(ev.loaded/ev.total*100);progress.value=p;status.innerHTML=window.commonTranslate('Загрузка прошивки: ')+p+'%';}
+   if(ev.lengthComputable){const p=Math.round(ev.loaded/ev.total*100);progress.value=p;status.innerHTML=window.commonTranslateKey('ct.ota.progress_prefix')+p+'%';}
   });
   xhr.onreadystatechange=function(){
    if(xhr.readyState!==4)return;
    if(xhr.status===200){
     form.style.display='none';progress.style.display='none';status.style.display='block';
-    status.innerHTML='<h2>OTA обновление успешно завершено.</h2><p id="otaRestartMessage">Контроллер перезапускается...</p>';
+    status.innerHTML='<h2>'+window.commonTranslateKey('ct.ota.success')+'</h2><p id="otaRestartMessage">'+window.commonTranslateKey('ct.ota.restarting')+'</p>';
     setTimeout(function(){
      function waitForController(){
       fetch('/?_ota='+Date.now(),{cache:'no-store'}).then(function(response){
@@ -334,9 +133,9 @@ window.commonTranslate=tr;
      }
      waitForController();
     },2500);
-   }else{status.innerHTML='Ошибка OTA: HTTP '+xhr.status+'<br>'+xhr.responseText;button.disabled=false;file.disabled=false;}
+   }else{status.innerHTML=window.commonTranslateKey('ct.ota.error.http_status')+xhr.status+'<br>'+xhr.responseText;button.disabled=false;file.disabled=false;}
   };
-  xhr.onerror=function(){status.innerHTML='Соединение с контроллером прервано. Проверьте состояние контроллера.';};
+  xhr.onerror=function(){status.innerHTML=window.commonTranslateKey('ct.ota.error.connection_lost');};
   const data=new FormData();data.append('firmware',f,f.name);xhr.send(data);
  });
 })();
@@ -349,7 +148,7 @@ window.requestServiceAction=function(action,message){
  const password=document.getElementById('serviceActionPassword');
  if(!modal||!form||!text||!password)return;
  form.action=action;
- text.innerText=window.commonTranslate('Для выполнения этой операции требуется сервисный пароль.');
+ text.innerText=window.commonTranslateKey('ct.maintenance.service_required_description');
  password.value='';
  modal.style.display='flex';
  password.focus();
@@ -360,7 +159,7 @@ document.addEventListener('click',function(e){
  const nav=e.target.closest('[data-common-nav]');
  if(nav){window.location.href=nav.dataset.commonNav;return;}
  const action=e.target.closest('[data-service-action]');
- if(action){window.requestServiceAction(action.dataset.serviceAction,action.dataset.serviceMessage||'Подтвердить операцию?');return;}
+ if(action){window.requestServiceAction(action.dataset.serviceAction,action.dataset.serviceMessage||window.commonTranslateKey('ct.maintenance.confirm_operation'));return;}
  const close=e.target.closest('[data-close-modal]');
  if(close){const modal=document.getElementById(close.dataset.closeModal);if(modal)modal.style.display='none';}
 });
@@ -374,8 +173,8 @@ document.addEventListener('submit',function(e){
  const form=e.target.closest('form[data-profile-delete]');
  if(!form)return;
  e.preventDefault();
- if(!confirm('Удалить профиль?'))return;
- const password=prompt('Сервисный пароль');
+ if(!confirm(window.commonTranslateKey('ct.wifi.profiles.delete_confirm')))return;
+ const password=prompt(window.commonTranslateKey('ct.maintenance.service_password_prompt'));
  if(!password)return;
  const hidden=document.createElement('input');
  hidden.type='hidden';hidden.name='servicePassword';hidden.value=password;
@@ -414,8 +213,8 @@ function updateCommonHeap(){
  const a=document.getElementById('commonHeap');if(!a)return;
  fetch('/common/heap',{cache:'no-store',credentials:'same-origin'})
   .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-  .then(v=>{a.textContent='Heap '+Math.round(v.free/1024)+' KB | Min '+Math.round(v.min/1024)+' KB | Block '+Math.round(v.block/1024)+' KB | App stack '+v.appStack+' | Q overflow '+v.queueOverflow;})
-  .catch(()=>{a.textContent='Heap: —';});
+  .then(v=>{const t=window.commonTranslateKey;a.textContent=t('ct.status.heap_short')+' '+Math.round(v.free/1024)+' '+t('ct.units.kilobytes_short')+' | '+t('ct.status.minimum_short')+' '+Math.round(v.min/1024)+' '+t('ct.units.kilobytes_short')+' | '+t('ct.status.block_short')+' '+Math.round(v.block/1024)+' '+t('ct.units.kilobytes_short')+' | '+t('ct.status.app_stack_short')+' '+v.appStack+' | '+t('ct.status.queue_overflow_short')+' '+v.queueOverflow;})
+  .catch(()=>{a.textContent=window.commonTranslateKey('ct.status.heap_short')+': —';});
 }
 if(document.getElementById('commonHeap')){
  updateCommonHeap();
@@ -425,8 +224,8 @@ if(document.getElementById('commonHeap')){
 function startWifiScan(){
  const b=document.getElementById('networkScanButton');
  const s=document.getElementById('wifiScanStatus');
- if(b){b.disabled=true;b.innerText=window.commonTranslate('Сканирование...');}
- if(s){s.innerText=window.commonTranslate('Идёт сканирование Wi-Fi сетей...');}
+ if(b){b.disabled=true;b.innerText=window.commonTranslateKey('ct.wifi.setup.scanning');}
+ if(s){s.innerText=window.commonTranslateKey('ct.wifi.setup.scanning_networks');}
 }
 
 // Enable saving a Wi-Fi profile only when its settings have changed.
@@ -508,9 +307,9 @@ function startWifiScan(){
   if(!selectedSecurityDisplay)return;
   if(wifiSelect&&wifiSelect.selectedIndex>0){
    const option=wifiSelect.options[wifiSelect.selectedIndex];
-   selectedSecurityDisplay.value=option.dataset.security||window.commonTranslate('Не определена');
+   selectedSecurityDisplay.value=option.dataset.security||window.commonTranslateKey('ct.wifi.setup.security_unknown');
   }else{
-   selectedSecurityDisplay.value=window.commonTranslate('Не определена');
+   selectedSecurityDisplay.value=window.commonTranslateKey('ct.wifi.setup.security_unknown');
   }
  }
  function selectNetwork(value){
@@ -530,7 +329,7 @@ function startWifiScan(){
  manualSsid.addEventListener('input',function(){
   if(manualSsid.value!==savedSsid){
    selectedDisplay.value='';
-   if(selectedSecurityDisplay)selectedSecurityDisplay.value=window.commonTranslate('Не определена');
+   if(selectedSecurityDisplay)selectedSecurityDisplay.value=window.commonTranslateKey('ct.wifi.setup.security_unknown');
    password.value='';dhcpField.value='1';
    ipField.value='';maskField.value='';gatewayField.value='';dnsField.value='';
    portForwardField.checked=false;externalIpField.value='';externalPortField.value='';
@@ -1110,6 +909,72 @@ bool commonConfigReadyForWrite = false;
 
 // COMMON interface language: en (default), uk, ru
 String uiLanguage = "en";
+
+const char* commonLocalizationCurrentLocale()
+{
+    return commonLocalizationLanguageAt(commonLocalizationLocaleIndex(uiLanguage.c_str()));
+}
+
+bool commonLocalizationHasLocale(const char* locale)
+{
+    if (locale == nullptr) return false;
+    for (size_t i = 0; i < CT_LOCALIZATION_LANGUAGE_COUNT; ++i)
+    {
+        const char* candidate = reinterpret_cast<const char*>(
+            pgm_read_ptr(&CT_LOCALIZATION_LANGUAGES[i]));
+        if (candidate != nullptr && strcmp(locale, candidate) == 0) return true;
+    }
+    return false;
+}
+
+size_t commonLocalizationLocaleIndex(const char* locale)
+{
+    if (locale == nullptr) return 0;
+    for (size_t i = 0; i < CT_LOCALIZATION_LANGUAGE_COUNT; ++i)
+    {
+        const char* candidate = reinterpret_cast<const char*>(
+            pgm_read_ptr(&CT_LOCALIZATION_LANGUAGES[i]));
+        if (candidate != nullptr && strcmp(locale, candidate) == 0) return i;
+    }
+    return 0;
+}
+
+const char* commonLocalizationLanguageAt(size_t index)
+{
+    if (index >= CT_LOCALIZATION_LANGUAGE_COUNT) return nullptr;
+    return reinterpret_cast<const char*>(
+        pgm_read_ptr(&CT_LOCALIZATION_LANGUAGES[index]));
+}
+
+const char* commonLocalizationTranslate(const char* key, const char* locale)
+{
+    if (key == nullptr) return "";
+    size_t first = 0;
+    size_t last = CT_LOCALIZATION_COUNT;
+    while (first < last)
+    {
+        const size_t middle = first + (last - first) / 2;
+        const CtLocalizationRecord* record = &CT_LOCALIZATION_RECORDS[middle];
+        const char* storedKey = reinterpret_cast<const char*>(
+            pgm_read_ptr(&record->key));
+        const int comparison = strcmp(key, storedKey);
+        if (comparison == 0)
+        {
+            const size_t language = commonLocalizationLocaleIndex(locale);
+            return reinterpret_cast<const char*>(
+                pgm_read_ptr(&record->values[language]));
+        }
+        if (comparison < 0) last = middle;
+        else first = middle + 1;
+    }
+    return key;
+}
+
+const char* commonLocalizationTranslate(const char* key)
+{
+    return commonLocalizationTranslate(key, commonLocalizationCurrentLocale());
+}
+
 
 // Current operating mode
 String currentMode;
@@ -1713,13 +1578,13 @@ void handleWiFiProfileEdit()
     if (!requireServiceAuth()) return;
     if (!wifiProfilesStorageReady)
     {
-        server.send(503, "text/plain; charset=UTF-8", "Хранилище Wi-Fi-профилей временно недоступно.");
+        server.send(503, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profiles.storage_unavailable", uiLanguage.c_str()));
         return;
     }
     int index = server.hasArg("index") ? server.arg("index").toInt() : -1;
     if (index < 0 || index >= savedWiFiProfileCount)
     {
-        server.send(400, "text/plain; charset=UTF-8", "Invalid Wi-Fi profile index.");
+        server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.invalid_index", uiLanguage.c_str()));
         return;
     }
     SavedWiFiProfile& p = savedWiFiProfiles[index];
@@ -1734,13 +1599,13 @@ void handleWiFiProfileDelete()
     if (!requireServiceAuth()) return;
     if (!wifiProfilesStorageReady)
     {
-        server.send(503, "text/plain; charset=UTF-8", "Хранилище Wi-Fi-профилей временно недоступно. Удаление отменено.");
+        server.send(503, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profiles.storage_unavailable", uiLanguage.c_str()));
         return;
     }
     int index = server.hasArg("index") ? server.arg("index").toInt() : -1;
     if (index < 0 || index >= savedWiFiProfileCount)
     {
-        server.send(400, "text/plain; charset=UTF-8", "Invalid Wi-Fi profile index.");
+        server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.invalid_index", uiLanguage.c_str()));
         return;
     }
 
@@ -1770,7 +1635,7 @@ void handleWiFiProfileDelete()
         savedWiFiProfileCount = previousCount;
         if (!saveWiFiProfiles())
             Serial.println("ERROR: could not restore Wi-Fi profiles after delete failure.");
-        server.send(500, "text/plain; charset=UTF-8", "Не удалось удалить Wi-Fi-профиль из NVS.");
+        server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.delete_failed", uiLanguage.c_str()));
         return;
     }
 
@@ -1814,7 +1679,7 @@ void handleWiFiProfileDelete()
             if (!saveCommonConfig())
                 Serial.println("ERROR: could not restore COMMON config after profile delete failure.");
 
-            server.send(500, "text/plain; charset=UTF-8", "Не удалось сохранить обновлённую сетевую конфигурацию. Удаление отменено.");
+            server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.config_save_failed", uiLanguage.c_str()));
             return;
         }
     }
@@ -2032,8 +1897,15 @@ private:
         }
     }
 };
-void htmlHeaderStream(HtmlStreamWriter& html, const String& title);
+
+void htmlWriteLocalized(HtmlStreamWriter& html, const char* key)
+{
+    html.writeEscaped(commonLocalizationTranslate(key, uiLanguage.c_str()));
+}
+
+void htmlHeaderStream(HtmlStreamWriter& html, const char* titleKey);
 void htmlFooterStream(HtmlStreamWriter& html);
+void htmlWriteLocalized(HtmlStreamWriter& html, const char* key);
 bool saveUiLanguage();
 
 
@@ -2908,7 +2780,7 @@ void loadCommonConfig()
     );
 
     uiLanguage = commonNVS.getString("language", "en");
-    if (uiLanguage != "en" && uiLanguage != "uk" && uiLanguage != "ru")
+    if (!commonLocalizationHasLocale(uiLanguage.c_str()))
     {
         uiLanguage = "en";
     }
@@ -3905,12 +3777,12 @@ bool requireServiceAuth()
     beginHtmlStreamResponse(401);
 
     HtmlStreamWriter html;
-    htmlHeaderStream(html, "Сервисная авторизация");
-    html += "<h1>Требуется сервисный пароль</h1>";
+    htmlHeaderStream(html, "ct.page.title.service_authorization");
+    html += "<h1>"; htmlWriteLocalized(html, "ct.maintenance.service_required"); html += "</h1>";
     html += "<div class='warning'>";
-    html += "Для выполнения этой операции требуется сервисный пароль.";
+    htmlWriteLocalized(html, "ct.maintenance.service_required_description");
     html += "</div>";
-    html += "<p><a href='/'>Вернуться</a></p>";
+    html += "<p><a href='/'>"; htmlWriteLocalized(html, "ct.navigation.device_settings"); html += "</a></p>";
     htmlFooterStream(html);
     html.finish();
 
@@ -4005,16 +3877,16 @@ void handleLogin()
         logLoginHeap("POST wrong password: before stream");
         beginHtmlStreamResponse(401);
         HtmlStreamWriter html(384);
-        htmlHeaderStream(html, "Вход в контроллер");
-        html += "<h1>Вход в контроллер</h1>";
-        html += "<div class='warning'>Неверный пароль администратора.</div>";
+        htmlHeaderStream(html, "ct.page.title.login");
+        html += "<h1>"; htmlWriteLocalized(html, "ct.login.heading"); html += "</h1>";
+        html += "<div class='warning'>"; htmlWriteLocalized(html, "ct.login.invalid_password"); html += "</div>";
         html += "<form method='POST' action='/login'>";
         html += "<input type='hidden' name='next' value='";
         html.writeEscaped(target);
         html += "'>";
-        html += "<label>Пароль администратора</label>";
+        html += "<label>"; htmlWriteLocalized(html, "ct.login.password_label"); html += "</label>";
         html += "<input type='password' name='password' autofocus required>";
-        html += "<button type='submit'>Войти</button>";
+        html += "<button type='submit'>"; htmlWriteLocalized(html, "ct.login.submit"); html += "</button>";
         html += "</form>";
         htmlFooterStream(html);
         html.finish();
@@ -4027,16 +3899,16 @@ void handleLogin()
     server.setContentLength(CONTENT_LENGTH_UNKNOWN);
     server.send(200, "text/html; charset=UTF-8", "");
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Вход в контроллер");
-    html += "<h1>Вход в контроллер</h1>";
-    html += "<div class='info'>Для доступа к веб-интерфейсу требуется пароль администратора.</div>";
+    htmlHeaderStream(html, "ct.page.title.login");
+    html += "<h1>"; htmlWriteLocalized(html, "ct.login.heading"); html += "</h1>";
+    html += "<div class='info'>"; htmlWriteLocalized(html, "ct.login.access_required"); html += "</div>";
     html += "<form method='POST' action='/login'>";
     html += "<input type='hidden' name='next' value='";
     html.writeEscaped(target);
     html += "'>";
-    html += "<label>Пароль администратора</label>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.login.password_label"); html += "</label>";
     html += "<input type='password' name='password' autofocus required>";
-    html += "<button type='submit'>Войти</button>";
+    html += "<button type='submit'>"; htmlWriteLocalized(html, "ct.login.submit"); html += "</button>";
     html += "</form>";
     htmlFooterStream(html);
     html.finish();
@@ -4061,7 +3933,7 @@ void commonSetAppHeaderInfo(const char* info)
 }
 
 
-void htmlHeaderStream(HtmlStreamWriter& html, const String& title)
+void htmlHeaderStream(HtmlStreamWriter& html, const char* titleKey)
 {
 
     html +=
@@ -4084,6 +3956,7 @@ void htmlHeaderStream(HtmlStreamWriter& html, const String& title)
     html +=
         "<title>";
 
+    const char* title = commonLocalizationTranslate(titleKey, uiLanguage.c_str());
     html.writeEscaped(title);
 
     html +=
@@ -4108,7 +3981,7 @@ void htmlHeaderStream(HtmlStreamWriter& html, const String& title)
     if (commonAppHeaderInfo.length() > 0)
     {
         html += "<span class='app-info'>";
-        html += uiLanguage == "uk" ? "Застосунок: " : (uiLanguage == "ru" ? "Приложение: " : "Application: ");
+        html += commonLocalizationTranslate("ct.header.application", uiLanguage.c_str());
         html.writeEscaped(commonAppHeaderInfo);
         html += "</span>";
     }
@@ -4119,9 +3992,7 @@ void htmlHeaderStream(HtmlStreamWriter& html, const String& title)
     html += "<a href='/' class='";
     html += server.uri() == "/application" ? "" : "active";
     html += "'>";
-    if (uiLanguage == "uk") html += "Налаштування пристрою";
-    else if (uiLanguage == "ru") html += "Настройки устройства";
-    else html += "Device settings";
+    html += commonLocalizationTranslate("ct.navigation.device_settings", uiLanguage.c_str());
     html += "</a>";
 
     if (commonAppHeaderInfo.length() > 0)
@@ -4136,20 +4007,33 @@ void htmlHeaderStream(HtmlStreamWriter& html, const String& title)
     html += "</nav>";
     html += "<form id='languageForm' class='language-form' action='/language-save' method='POST'>";
     html += "<label for='uiLanguage'>";
-    html += uiLanguage == "uk" ? "Мова" : (uiLanguage == "ru" ? "Язык" : "Language");
+    html += commonLocalizationTranslate("ct.navigation.language", uiLanguage.c_str());
     html += "</label>";
     html += "<select id='uiLanguage' name='language' data-submit-on-change>";
-    html += "<option value='en'";
-    if (uiLanguage == "en") html += " selected";
-    html += ">English</option><option value='uk'";
-    if (uiLanguage == "uk") html += " selected";
-    html += ">Українська</option><option value='ru'";
-    if (uiLanguage == "ru") html += " selected";
-    html += ">Русский</option></select><input type='hidden' name='returnTo' value='";
+    for (size_t languageIndex = 0;
+         languageIndex < CT_LOCALIZATION_LANGUAGE_COUNT; ++languageIndex)
+    {
+        const char* language = commonLocalizationLanguageAt(languageIndex);
+        if (language == nullptr) continue;
+        html += "<option value='";
+        html += language;
+        html += "'";
+        if (uiLanguage == language) html += " selected";
+        html += ">";
+        if (strcmp(language, "uk") == 0)
+            html += commonLocalizationTranslate("ct.localization.language.ukrainian", uiLanguage.c_str());
+        else if (strcmp(language, "ru") == 0)
+            html += commonLocalizationTranslate("ct.localization.language.russian", uiLanguage.c_str());
+        else if (strcmp(language, "en") == 0)
+            html += commonLocalizationTranslate("ct.localization.language.english", uiLanguage.c_str());
+        else html += language;
+        html += "</option>";
+    }
+    html += "</select><input type='hidden' name='returnTo' value='";
     html.writeEscaped(server.uri());
     html += "'></form>";
     html += "</div>";
-    html += "<div id='commonHeap' class='common-heap'>Heap: …</div>";
+    html += "<div id='commonHeap' class='common-heap'>"; htmlWriteLocalized(html, "ct.status.heap_short"); html += " …</div>";
     html += "</div>";
 
 }
@@ -4161,7 +4045,9 @@ void htmlHeaderStream(HtmlStreamWriter& html, const String& title)
 
 void htmlFooterStream(HtmlStreamWriter& html)
 {
-    html += "<script src='/common-ui.js?lang=";
+    html += "<script src='/common-localization.js?lang=";
+    html += uiLanguage;
+    html += "'></script><script src='/common-ui.js?lang=";
     html += uiLanguage;
     html += "'></script></div></body></html>";
 }
@@ -4190,11 +4076,38 @@ void handleCommonCss()
 }
 
 
+// Serve the generated localization catalog before the shared UI behavior script.
+void handleCommonLocalizationScript()
+{
+    String lang = server.hasArg("lang") ? server.arg("lang") : "en";
+    if (!commonLocalizationHasLocale(lang.c_str())) lang = "en";
+
+    server.sendHeader("Cache-Control", "no-cache");
+    server.setContentLength(CONTENT_LENGTH_UNKNOWN);
+    server.send(200, "application/javascript; charset=UTF-8", "");
+    server.sendContent("window.CT_UI_LANGUAGE='");
+    server.sendContent(lang);
+    server.sendContent("';\n");
+
+    constexpr size_t CHUNK_SIZE = 384;
+    char chunk[CHUNK_SIZE];
+    const size_t scriptLength = sizeof(CT_LOCALIZATION_JS) - 1;
+    for (size_t offset = 0; offset < scriptLength; offset += CHUNK_SIZE)
+    {
+        size_t count = scriptLength - offset;
+        if (count > CHUNK_SIZE) count = CHUNK_SIZE;
+        memcpy_P(chunk, CT_LOCALIZATION_JS + offset, count);
+        server.sendContent(chunk, count);
+        delay(0);
+    }
+    server.sendContent("", 0);
+}
+
 // Stream the translation engine from flash in small chunks.
 void handleCommonUiScript()
 {
     String lang = server.hasArg("lang") ? server.arg("lang") : "en";
-    if (lang != "en" && lang != "uk" && lang != "ru") lang = "en";
+    if (!commonLocalizationHasLocale(lang.c_str())) lang = "en";
 
     server.sendHeader("Cache-Control", "no-cache");
     server.setContentLength(CONTENT_LENGTH_UNKNOWN);
@@ -4232,7 +4145,7 @@ void handleLanguageSave()
     if (!requireWebAuth()) return;
 
     String requested = server.hasArg("language") ? server.arg("language") : "en";
-    if (requested != "en" && requested != "uk" && requested != "ru")
+    if (!commonLocalizationHasLocale(requested.c_str()))
     {
         requested = "en";
     }
@@ -4244,7 +4157,7 @@ void handleLanguageSave()
     {
         uiLanguage = previousLanguage;
         server.send(500, "text/plain; charset=UTF-8",
-                    "Не удалось сохранить язык интерфейса. Предыдущий язык восстановлен.");
+                    commonLocalizationTranslate("ct.language.save_error", uiLanguage.c_str()));
         return;
     }
 
@@ -4255,7 +4168,7 @@ void handleLanguageSave()
     }
 
     server.sendHeader("Location", target, true);
-    server.send(303, "text/plain; charset=UTF-8", "Language saved.");
+    server.send(303, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.language.saved", uiLanguage.c_str()));
 }
 
 
@@ -4281,45 +4194,70 @@ void handleRoot()
     server.setContentLength(CONTENT_LENGTH_UNKNOWN);
     server.send(200, "text/html; charset=UTF-8", "");
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "COMMON");
-    html += "<p>Системные настройки и обслуживание контроллера.</p>";
+    htmlHeaderStream(html, "ct.page.title.common");
+    html += "<p>";
+    html += commonLocalizationTranslate("ct.dashboard.intro", uiLanguage.c_str());
+    html += "</p>";
 
     html += "<div class='info home-info'><div class='home-info-grid'>";
     html += "<div class='home-info-col'>";
-    html += uiLanguage == "en" ? "Board: " : (uiLanguage == "uk" ? "Плата: " : "Плата: " );
+    html += commonLocalizationTranslate("ct.home.board", uiLanguage.c_str());
     html.writeEscaped(ESP.getChipModel());
-    html += uiLanguage == "en" ? "<br>Mode: " : (uiLanguage == "uk" ? "<br>Режим: " : "<br>Режим: " );
+    html += "<br>"; html += commonLocalizationTranslate("ct.status.mode", uiLanguage.c_str());
     html.writeEscaped(currentMode);
-    html += uiLanguage == "en" ? "<br>Controller ID: " : (uiLanguage == "uk" ? "<br>ID контролера: " : "<br>ID контроллера: " );
+    html += "<br>"; html += commonLocalizationTranslate("ct.status.device_id", uiLanguage.c_str());
     html.writeEscaped(deviceId);
     html += "</div><div class='home-info-col'>";
 
     if (WiFi.status() == WL_CONNECTED)
     {
         html += "<span class='status-good'>";
-        html += uiLanguage == "en" ? "Wi-Fi connected" : (uiLanguage == "uk" ? "Wi-Fi підключено" : "Wi-Fi подключён" );
-        html += "</span><br>SSID: ";
+        html += commonLocalizationTranslate("ct.network.status.wifi_connected", uiLanguage.c_str());
+        html += "</span><br>"; html += commonLocalizationTranslate("ct.network.status.ssid", uiLanguage.c_str());
         html.writeEscaped(WiFi.SSID());
-        html += "<br>IP: ";
+        html += "<br>"; html += commonLocalizationTranslate("ct.network.status.ip_address", uiLanguage.c_str());
         html += WiFi.localIP();
     }
     else
     {
-        html += uiLanguage == "en" ? "<b>Wi-Fi:</b> not connected<br>Access point: " :
-                (uiLanguage == "uk" ? "<b>Wi-Fi:</b> не підключено<br>Точка доступу: " : "<b>Wi-Fi:</b> не подключён<br>Точка доступа: " );
+        html += "<b>Wi-Fi:</b> "; html += commonLocalizationTranslate("ct.network.status.wifi_not_connected", uiLanguage.c_str()); html += "<br>"; html += commonLocalizationTranslate("ct.network.access_point", uiLanguage.c_str()); html += ": ";
         html.writeEscaped(deviceId);
-        html += uiLanguage == "en" ? "<br>Access point IP: " : (uiLanguage == "uk" ? "<br>IP точки доступу: " : "<br>IP точки доступа: " );
+        html += "<br>"; html += commonLocalizationTranslate("ct.status.ap_ip", uiLanguage.c_str());
         html += WiFi.softAPIP();
     }
     html += "</div></div></div>";
 
     html += "<div class='dashboard'>";
-    html += "<a class='dashcard' href='/network'><strong>Сеть</strong><span>Wi-Fi, DHCP, IP-адрес, шлюз и DNS</span></a>";
-    html += "<a class='dashcard' href='/device'><strong>Идентификация</strong><span>Имя, серийный номер и тип контроллера</span></a>";
-    html += "<a class='dashcard' href='/security'><strong>Безопасность</strong><span>Пароль администратора и сервисный пароль</span></a>";
-    html += "<a class='dashcard' href='/status'><strong>Состояние</strong><span>Сетевая информация и диагностика контроллера</span></a>";
-    html += "<a class='dashcard' href='/ota'><strong>Обновление</strong><span>Обновление прошивки через OTA</span></a>";
-    html += "<a class='dashcard' href='/maintenance'><strong>Обслуживание</strong><span>Перезагрузка и сброс настроек</span></a>";
+    html += "<a class='dashcard' href='/network'><strong>";
+    html += commonLocalizationTranslate("ct.dashboard.network.title", uiLanguage.c_str());
+    html += "</strong><span>";
+    html += commonLocalizationTranslate("ct.dashboard.network.description", uiLanguage.c_str());
+    html += "</span></a>";
+    html += "<a class='dashcard' href='/device'><strong>";
+    html += commonLocalizationTranslate("ct.dashboard.identity.title", uiLanguage.c_str());
+    html += "</strong><span>";
+    html += commonLocalizationTranslate("ct.dashboard.identity.description", uiLanguage.c_str());
+    html += "</span></a>";
+    html += "<a class='dashcard' href='/security'><strong>";
+    html += commonLocalizationTranslate("ct.dashboard.security.title", uiLanguage.c_str());
+    html += "</strong><span>";
+    html += commonLocalizationTranslate("ct.dashboard.security.description", uiLanguage.c_str());
+    html += "</span></a>";
+    html += "<a class='dashcard' href='/status'><strong>";
+    html += commonLocalizationTranslate("ct.dashboard.status.title", uiLanguage.c_str());
+    html += "</strong><span>";
+    html += commonLocalizationTranslate("ct.dashboard.status.description", uiLanguage.c_str());
+    html += "</span></a>";
+    html += "<a class='dashcard' href='/ota'><strong>";
+    html += commonLocalizationTranslate("ct.dashboard.updates.title", uiLanguage.c_str());
+    html += "</strong><span>";
+    html += commonLocalizationTranslate("ct.dashboard.updates.description", uiLanguage.c_str());
+    html += "</span></a>";
+    html += "<a class='dashcard' href='/maintenance'><strong>";
+    html += commonLocalizationTranslate("ct.dashboard.maintenance.title", uiLanguage.c_str());
+    html += "</strong><span>";
+    html += commonLocalizationTranslate("ct.dashboard.maintenance.description", uiLanguage.c_str());
+    html += "</span></a>";
     html += "</div>";
     htmlFooterStream(html);
     html.finish();
@@ -4406,37 +4344,37 @@ void handleCommonStatus()
 
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Состояние контроллера");
-    html += "<h1 class='network-page-title'>Состояние контроллера</h1>";
+    htmlHeaderStream(html, "ct.page.title.status");
+    html += "<h1 class='network-page-title'>"; html += commonLocalizationTranslate("ct.status.title", uiLanguage.c_str()); html += "</h1>";
 
-    html += "<div class='info'><b>Состояние платформы</b><div class='status-info-grid'>";
-    html += "<div><b>COMMON lifecycle:</b> "; html += commonLifecycleStateName(); html += "</div>";
-    html += "<div><b>APPLICATION lifecycle:</b> "; html += commonApplicationStateName(); html += "</div>";
-    html += "<div><b>APPLICATION state age:</b> ";
+    html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.platform", uiLanguage.c_str()); html += "</b><div class='status-info-grid'>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.common_lifecycle", uiLanguage.c_str()); html += "</b> "; html += commonLifecycleStateName(); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.application_lifecycle", uiLanguage.c_str()); html += "</b> "; html += commonApplicationStateName(); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.application_state_age", uiLanguage.c_str()); html += "</b> ";
     html += (unsigned long)((millis() - applicationStateChangedAtMs) / 1000UL);
     html += " s</div>";
-    html += "<div><b>APPLICATION last error:</b> "; html += applicationLastErrorCode; html += "</div></div></div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.application_last_error", uiLanguage.c_str()); html += "</b> "; html += applicationLastErrorCode; html += "</div></div></div>";
 
     html += "<div class='info'><div class='status-info-grid'>";
-    html += "<div><b>Версия CT:</b> "; html += FIRMWARE_VERSION; html += "</div>";
-    html += "<div><b>Режим:</b> "; html.writeEscaped(currentMode); html += "</div>";
-    html += "<div><b>Настройка COMMON:</b> "; html += commonConfigured ? "завершена" : "не завершена"; html += "</div>";
-    html += "<div><b>Device ID:</b> "; html.writeEscaped(deviceId); html += "</div>";
-    html += "<div><b>Serial Number:</b> ";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.ct_version", uiLanguage.c_str()); html += "</b> "; html += FIRMWARE_VERSION; html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.mode", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(currentMode); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.common_configuration", uiLanguage.c_str()); html += "</b> "; html += commonLocalizationTranslate(commonConfigured ? "ct.status.completed" : "ct.status.not_completed", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.device_id", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(deviceId); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.serial_number", uiLanguage.c_str()); html += "</b> ";
     if (serialNumber.length()) html.writeEscaped(serialNumber);
-    else html += "не задан";
+    else html += commonLocalizationTranslate("ct.status.not_set", uiLanguage.c_str());
     html += "</div>";
-    html += "<div><b>Имя:</b> "; html.writeEscaped(deviceName); html += "</div>";
-    html += "<div><b>Тип контроллера:</b> "; html.writeEscaped(controllerType); html += "</div>";
-    html += "<div><b>Модель микроконтроллера:</b> "; html.writeEscaped(ESP.getChipModel()); html += "</div>";
-    html += "<div><b>Ревизия чипа:</b> "; html += (int)ESP.getChipRevision(); html += "</div>";
-    html += "<div><b>Размер Flash:</b> "; html += (unsigned long)(ESP.getFlashChipSize() / (1024UL * 1024UL)); html += " МБ</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.name", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(deviceName); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.controller_type", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(controllerType); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.microcontroller_model", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(ESP.getChipModel()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.chip_revision", uiLanguage.c_str()); html += "</b> "; html += (int)ESP.getChipRevision(); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.flash_size", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(ESP.getFlashChipSize() / (1024UL * 1024UL)); html += commonLocalizationTranslate("ct.units.megabytes_short", uiLanguage.c_str()); html += "</div>";
     unsigned long uptimeSeconds = millis() / 1000UL;
-    html += "<div><b>Время работы:</b> ";
-    html += uptimeSeconds / 86400UL; html += " д ";
-    html += (uptimeSeconds % 86400UL) / 3600UL; html += " ч ";
-    html += (uptimeSeconds % 3600UL) / 60UL; html += " мин</div>";
-    html += "<div><b>Свободная RAM:</b> "; html += (unsigned long)(ESP.getFreeHeap() / 1024UL); html += " КБ</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.uptime", uiLanguage.c_str()); html += "</b> ";
+    html += uptimeSeconds / 86400UL; html += commonLocalizationTranslate("ct.status.days_short", uiLanguage.c_str());
+    html += (uptimeSeconds % 86400UL) / 3600UL; html += commonLocalizationTranslate("ct.status.hours_short", uiLanguage.c_str());
+    html += (uptimeSeconds % 3600UL) / 60UL; html += commonLocalizationTranslate("ct.status.minutes_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.free_ram", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(ESP.getFreeHeap() / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
     html += "</div></div>";
 
     // Compile-time bounds keep generated metadata small and deterministic.
@@ -4448,83 +4386,83 @@ void handleCommonStatus()
     static_assert(sizeof(CT_APP_BUILD_RUN) <= 17, "CT_APP_BUILD_RUN exceeds 16 characters");
     static_assert(sizeof(CT_APP_BUILD_TYPE) <= 25, "CT_APP_BUILD_TYPE exceeds 24 characters");
 
-    html += "<div class='info'><b>Идентификация сборки CT</b><div class='status-info-grid'>";
-    html += "<div><b>Тип сборки:</b> "; html.writeEscaped(CT_BUILD_STAGE); html += "</div>";
-    html += "<div><b>Ветка исходников:</b> "; html.writeEscaped(CT_BUILD_BRANCH); html += "</div>";
-    html += "<div><b>Коммит:</b> "; html.writeEscaped(CT_BUILD_COMMIT); html += "</div>";
-    html += "<div><b>CI Build:</b> "; html.writeEscaped(CT_BUILD_RUN); html += "</div>";
+    html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.ct_build_identity", uiLanguage.c_str()); html += "</b><div class='status-info-grid'>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.build_type", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_BUILD_STAGE); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.source_branch", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_BUILD_BRANCH); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.commit", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_BUILD_COMMIT); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.ci_build", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_BUILD_RUN); html += "</div>";
     html += "</div></div>";
 
-    html += "<div class='info'><b>Идентификация сборки APPLICATION</b><div class='status-info-grid'>";
+    html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.application_build_identity", uiLanguage.c_str()); html += "</b><div class='status-info-grid'>";
     if (CT_APP_BUILD_NAME[0] == '\0')
     {
-        html += "<div>APPLICATION не выбрано</div>";
+        html += "<div>"; html += commonLocalizationTranslate("ct.status.application_not_selected", uiLanguage.c_str()); html += "</div>";
     }
     else
     {
         html += "<div><b>APPLICATION:</b> "; html.writeEscaped(CT_APP_BUILD_NAME); html += "</div>";
         if (CT_APP_BUILD_VERSION[0] != '\0') {
-            html += "<div><b>Версия:</b> "; html.writeEscaped(CT_APP_BUILD_VERSION); html += "</div>";
+            html += "<div><b>"; html += commonLocalizationTranslate("ct.status.version", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_APP_BUILD_VERSION); html += "</div>";
         }
         if (CT_APP_BUILD_COMMIT[0] != '\0') {
-            html += "<div><b>Git commit:</b> "; html.writeEscaped(CT_APP_BUILD_COMMIT); html += "</div>";
+            html += "<div><b>"; html += commonLocalizationTranslate("ct.status.git_commit", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_APP_BUILD_COMMIT); html += "</div>";
         }
         if (CT_APP_BUILD_BRANCH[0] != '\0') {
-            html += "<div><b>Git branch:</b> "; html.writeEscaped(CT_APP_BUILD_BRANCH); html += "</div>";
+            html += "<div><b>"; html += commonLocalizationTranslate("ct.status.git_branch", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_APP_BUILD_BRANCH); html += "</div>";
         }
         if (CT_APP_BUILD_PR[0] != '\0') {
-            html += "<div><b>Pull Request:</b> "; html.writeEscaped(CT_APP_BUILD_PR); html += "</div>";
+            html += "<div><b>"; html += commonLocalizationTranslate("ct.status.pull_request", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_APP_BUILD_PR); html += "</div>";
         }
         if (CT_APP_BUILD_RUN[0] != '\0') {
-            html += "<div><b>CI Build:</b> "; html.writeEscaped(CT_APP_BUILD_RUN); html += "</div>";
+            html += "<div><b>"; html += commonLocalizationTranslate("ct.status.ci_build", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_APP_BUILD_RUN); html += "</div>";
         }
-        html += "<div><b>Build type:</b> "; html.writeEscaped(CT_APP_BUILD_TYPE); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.status.build_type_app", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(CT_APP_BUILD_TYPE); html += "</div>";
     }
     html += "</div></div>";
 
-    html += "<div class='info'><b>Использование памяти — снимок на момент открытия страницы</b>";
+    html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.memory_snapshot", uiLanguage.c_str()); html += "</b>";
     html += "<div class='status-info-grid'>";
-    html += "<div><b>Общий Heap:</b> "; html += (unsigned long)(heapTotal / 1024UL); html += " КБ</div>";
-    html += "<div><b>Занято Heap:</b> "; html += (unsigned long)(heapUsed / 1024UL); html += " КБ</div>";
-    html += "<div><b>Свободно сейчас:</b> "; html += (unsigned long)(heapFree / 1024UL); html += " КБ</div>";
-    html += "<div><b>Минимум свободного с запуска:</b> "; html += (unsigned long)(heapMinFree / 1024UL); html += " КБ</div>";
-    html += "<div><b>Крупнейший непрерывный блок:</b> "; html += (unsigned long)(heapLargestBlock / 1024UL); html += " КБ</div>";
-    html += "<div><b>Разница свободного Heap и крупнейшего блока:</b> "; html += (unsigned long)(heapFragmented / 1024UL); html += " КБ</div>";
-    html += "<div><b>Стек loop task, свободный минимум:</b> "; html += (unsigned long)loopStackHighWater; html += " слов</div>";
-    html += "<div><b>Стек APPLICATION, свободный минимум:</b> ";
-    if (applicationTaskHandle != nullptr) { html += (unsigned long)applicationStackHighWater; html += " слов"; }
-    else html += "задача не создана";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.total_heap", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapTotal / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.used_heap", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapUsed / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.free_now", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapFree / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.minimum_free_since_boot", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapMinFree / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.largest_contiguous_block", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapLargestBlock / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.heap_fragmentation_estimate", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(heapFragmented / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.loop_stack_minimum", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)loopStackHighWater; html += commonLocalizationTranslate("ct.units.words_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.application_stack_minimum", uiLanguage.c_str()); html += "</b> ";
+    if (applicationTaskHandle != nullptr) { html += (unsigned long)applicationStackHighWater; html += commonLocalizationTranslate("ct.units.words_short", uiLanguage.c_str()); }
+    else html += commonLocalizationTranslate("ct.status.task_not_created", uiLanguage.c_str());
     html += "</div>";
-    html += "<div><b>Переполнения очереди APPLICATION:</b> "; html += (unsigned long)applicationLifecycleQueueOverflowCount; html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.queue_overflows", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)applicationLifecycleQueueOverflowCount; html += "</div>";
     html += "</div>";
-    html += "<p class='page-intro'>Разница между свободным Heap и крупнейшим блоком — ориентировочная оценка фрагментации, не отдельный объём потерянной памяти. Stack указан в единицах FreeRTOS (словах), не в байтах.</p>";
+    html += "<p class='page-intro'>"; html += commonLocalizationTranslate("ct.status.heap_fragmentation_note", uiLanguage.c_str()); html += "</p>";
     html += "</div>";
 
-    html += "<div class='info'><b>Flash и OTA</b><div class='status-info-grid'>";
-    html += "<div><b>Размер текущей прошивки:</b> "; html += (unsigned long)(sketchSize / 1024UL); html += " КБ</div>";
-    html += "<div><b>Доступно для OTA:</b> "; html += (unsigned long)(otaFreeSpace / 1024UL); html += " КБ</div>";
-    html += "<div><b>Физическая Flash:</b> "; html += (unsigned long)(ESP.getFlashChipSize() / (1024UL * 1024UL)); html += " МБ</div>";
-    html += "</div><p class='page-intro'>Размер прошивки и OTA-запас относятся к текущей схеме разделов. Статическая RAM и полный размер разделов проверяются при сборке.</p></div>";
+    html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.flash_ota", uiLanguage.c_str()); html += "</b><div class='status-info-grid'>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.current_firmware_size", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(sketchSize / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.ota_available", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(otaFreeSpace / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+    html += "<div><b>"; html += commonLocalizationTranslate("ct.status.physical_flash", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(ESP.getFlashChipSize() / (1024UL * 1024UL)); html += commonLocalizationTranslate("ct.units.megabytes_short", uiLanguage.c_str()); html += "</div>";
+    html += "</div><p class='page-intro'>"; html += commonLocalizationTranslate("ct.status.flash_ota_note", uiLanguage.c_str()); html += "</p></div>";
 
-    html += "<div class='info'><b>Сеть</b><div class='status-info-grid'>";
+    html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.network", uiLanguage.c_str()); html += "</b><div class='status-info-grid'>";
     if (WiFi.status() == WL_CONNECTED)
     {
-        html += "<div><b>Состояние:</b> подключён</div>";
-        html += "<div><b>SSID:</b> "; html.writeEscaped(WiFi.SSID()); html += "</div>";
-        html += "<div><b>IP:</b> "; html += WiFi.localIP(); html += "</div>";
-        html += "<div><b>Маска:</b> "; html += WiFi.subnetMask(); html += "</div>";
-        html += "<div><b>Шлюз:</b> "; html += WiFi.gatewayIP(); html += "</div>";
-        html += "<div><b>DNS:</b> "; html += WiFi.dnsIP(); html += "</div>";
-        html += "<div><b>RSSI:</b> "; html += (int)WiFi.RSSI(); html += " dBm</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.status.state", uiLanguage.c_str()); html += "</b> "; html += commonLocalizationTranslate("ct.status.connected", uiLanguage.c_str()); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.network.status.ssid", uiLanguage.c_str()); html += "</b> "; html.writeEscaped(WiFi.SSID()); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.network.status.ip_address", uiLanguage.c_str()); html += "</b> "; html += WiFi.localIP(); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.network.status.subnet_mask", uiLanguage.c_str()); html += "</b> "; html += WiFi.subnetMask(); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.network.status.gateway", uiLanguage.c_str()); html += "</b> "; html += WiFi.gatewayIP(); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.network.status.dns", uiLanguage.c_str()); html += "</b> "; html += WiFi.dnsIP(); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.status.rssi", uiLanguage.c_str()); html += "</b> "; html += (int)WiFi.RSSI(); html += " dBm</div>";
     }
     else
     {
-        html += "<div><b>Состояние:</b> нет подключения к Wi-Fi</div>";
-        html += "<div><b>AP IP:</b> "; html += WiFi.softAPIP(); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.status.state", uiLanguage.c_str()); html += "</b> "; html += commonLocalizationTranslate("ct.status.not_connected_wifi", uiLanguage.c_str()); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.status.ap_ip", uiLanguage.c_str()); html += "</b> "; html += WiFi.softAPIP(); html += "</div>";
     }
     html += "</div></div>";
 
-    html += "<p><a class='button' href='/network'>Открыть настройки сети</a></p>";
+    html += "<p><a class='button' href='/network'>"; html += commonLocalizationTranslate("ct.status.open_network_settings", uiLanguage.c_str()); html += "</a></p>";
     htmlFooterStream(html);
     html.finish();
     Serial.print("HTTP GET /status: response streamed; free heap=");
@@ -4540,53 +4478,53 @@ void handleNetwork()
     if (!requireWebAuth()) return;
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Сеть");
-    html += "<h1>Network</h1>";
-    html += "<div class='network-profile-link'><a class='button' href='/profiles'>Профили</a></div>";
-    html += "<div class='info network-info'><h2>Текущие настройки сети</h2>";
+    htmlHeaderStream(html, "ct.page.title.network");
+    html += "<h1>"; htmlWriteLocalized(html, "ct.network.title"); html += "</h1>";
+    html += "<div class='network-profile-link'><a class='button' href='/profiles'>"; htmlWriteLocalized(html, "ct.network.profiles"); html += "</a></div>";
+    html += "<div class='info network-info'><h2>"; htmlWriteLocalized(html, "ct.network.current_settings"); html += "</h2>";
     if (currentMode == "SETUP" || currentMode == "RECOVERY")
     {
         html += "<div class='network-info-grid'>";
-        html += "<div><small>Режим</small><br><b>Точка доступа (AP)</b></div>";
-        html += "<div><small>SSID точки доступа</small><br>";
+        html += "<div><small>"; htmlWriteLocalized(html, "ct.network.mode"); html += "</small><br><b>"; htmlWriteLocalized(html, "ct.network.access_point"); html += "</b></div>";
+        html += "<div><small>"; htmlWriteLocalized(html, "ct.network.access_point_ssid"); html += "</small><br>";
         html.writeEscaped(deviceId);
-        html += "</div><div><small>IP-адрес</small><br>";
+        html += "</div><div><small>"; htmlWriteLocalized(html, "ct.network.ip_address"); html += "</small><br>";
         html += WiFi.softAPIP();
         html += "</div></div>";
         if (WiFi.status() == WL_CONNECTED)
         {
-            html += "<p>Дополнительно подключено к Wi-Fi: ";
+            html += "<p>"; htmlWriteLocalized(html, "ct.network.additional_wifi_connected"); html += " ";
             html.writeEscaped(WiFi.SSID());
             html += "</p>";
         }
-        else html += "<p>Подключение к сохранённой Wi-Fi сети отсутствует.</p>";
+        else { html += "<p>"; htmlWriteLocalized(html, "ct.network.saved_wifi_disconnected"); html += "</p>"; }
     }
     else if (WiFi.status() == WL_CONNECTED)
     {
         html += "<div class='network-info-grid'>";
-        html += "<div><small>Подключение / профиль</small><br><b>";
+        html += "<div><small>"; htmlWriteLocalized(html, "ct.network.connection_profile"); html += "</small><br><b>";
         html.writeEscaped(WiFi.SSID());
-        html += "</b></div><div><small>Режим IP</small><br>";
-        html += dhcp ? "DHCP" : "Статический IP";
-        html += "</div><div><small>IP-адрес</small><br>";
+        html += "</b></div><div><small>"; htmlWriteLocalized(html, "ct.network.ip_mode"); html += "</small><br>";
+        if (dhcp) htmlWriteLocalized(html, "ct.network.dhcp"); else htmlWriteLocalized(html, "ct.network.static_ip_mode");
+        html += "</div><div><small>"; htmlWriteLocalized(html, "ct.network.ip_address"); html += "</small><br>";
         html += WiFi.localIP();
-        html += "</div><div><small>Маска</small><br>";
+        html += "</div><div><small>"; htmlWriteLocalized(html, "ct.network.subnet_mask"); html += "</small><br>";
         html += WiFi.subnetMask();
-        html += "</div><div><small>Шлюз</small><br>";
+        html += "</div><div><small>"; htmlWriteLocalized(html, "ct.network.gateway"); html += "</small><br>";
         html += WiFi.gatewayIP();
-        html += "</div><div><small>DNS</small><br>";
+        html += "</div><div><small>"; htmlWriteLocalized(html, "ct.network.dns"); html += "</small><br>";
         html += WiFi.dnsIP();
-        html += "</div><div><small>Уровень сигнала</small><br>";
+        html += "</div><div><small>"; htmlWriteLocalized(html, "ct.network.signal_strength"); html += "</small><br>";
         char rssiText[5];
         snprintf(rssiText, sizeof(rssiText), "%d", (int)WiFi.RSSI());
         html += rssiText;
         html += " dBm</div></div>";
     }
-    else html += "<div>Нет активного подключения к Wi-Fi.</div>";
+    else { html += "<div>"; htmlWriteLocalized(html, "ct.network.no_active_connection"); html += "</div>"; }
     html += "</div>";
     html += "<div class='network-actions-grid'>";
-    html += "<a class='button' href='/network-select-profile'>Выбрать профиль и подключиться</a>";
-    html += "<a class='button' href='/network-new'>Подключиться к новой сети</a></div>";
+    html += "<a class='button' href='/network-select-profile'>"; htmlWriteLocalized(html, "ct.network.select_profile_connect"); html += "</a>";
+    html += "<a class='button' href='/network-new'>"; htmlWriteLocalized(html, "ct.network.connect_new_network"); html += "</a></div>";
     htmlFooterStream(html);
     html.finish();
 }
@@ -4596,14 +4534,14 @@ void handleWiFiProfilesPage()
     if (!requireWebAuth()) return;
     if (!wifiProfilesStorageReady)
     {
-        server.send(503, "text/plain; charset=UTF-8", "Хранилище Wi-Fi-профилей временно недоступно. Повторите попытку позже.");
+        server.send(503, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profiles.storage_unavailable", uiLanguage.c_str()));
         return;
     }
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Профили Wi-Fi");
-    html += "<h1 class='network-page-title'>Профили подключения к сети</h1><p class='page-intro'>Сохранённые сетевые профили (до 5).</p>";
-    if (savedWiFiProfileCount == 0) html += "<div class='info'>Сохранённых профилей пока нет.</div>";
+    htmlHeaderStream(html, "ct.page.title.wifi_profiles");
+    html += "<h1 class='network-page-title'>"; htmlWriteLocalized(html, "ct.wifi.profiles.heading"); html += "</h1><p class='page-intro'>"; htmlWriteLocalized(html, "ct.wifi.profiles.intro"); html += "</p>";
+    if (savedWiFiProfileCount == 0) { html += "<div class='info'>"; htmlWriteLocalized(html, "ct.wifi.profiles.empty"); html += "</div>"; }
     for (uint8_t i=0; i<savedWiFiProfileCount; ++i)
     {
         SavedWiFiProfile& p = savedWiFiProfiles[i];
@@ -4618,28 +4556,28 @@ void handleWiFiProfilesPage()
         html += ". ";
         html.writeEscaped(p.ssid);
         html += "</div>";
-        if (active) html += "<div class='profile-active'>Активный профиль</div>";
+        if (active) { html += "<div class='profile-active'>"; htmlWriteLocalized(html, "ct.wifi.profiles.active"); html += "</div>"; }
         html += "<div class='profile-meta'>SSID: ";
         html.writeEscaped(p.ssid);
-        html += "<br>Режим IP: ";
-        html += p.dhcp ? "DHCP" : "Статический IP";
+        html += "<br>"; htmlWriteLocalized(html, "ct.network.ip_mode"); html += ": ";
+        if (p.dhcp) htmlWriteLocalized(html, "ct.network.dhcp"); else htmlWriteLocalized(html, "ct.network.static_ip_mode");
         if (!p.dhcp)
         {
-            html += "<br>IP: "; html.writeEscaped(p.ip);
-            html += "<br>Маска: "; html.writeEscaped(p.subnet);
-            html += "<br>Шлюз: "; html.writeEscaped(p.gateway);
-            html += "<br>DNS: "; html.writeEscaped(p.dns);
+            html += "<br>"; htmlWriteLocalized(html, "ct.network.ip_address"); html += ": "; html.writeEscaped(p.ip);
+            html += "<br>"; htmlWriteLocalized(html, "ct.network.subnet_mask"); html += ": "; html.writeEscaped(p.subnet);
+            html += "<br>"; htmlWriteLocalized(html, "ct.network.gateway"); html += ": "; html.writeEscaped(p.gateway);
+            html += "<br>"; htmlWriteLocalized(html, "ct.network.dns"); html += ": "; html.writeEscaped(p.dns);
         }
         html += "</div><div class='profile-actions'>";
         html += "<a class='button' href='/profile-edit-page?index=";
         html += profileIndex;
-        html += "'>Редактировать</a>";
+        html += "'>"; htmlWriteLocalized(html, "ct.wifi.profiles.edit"); html += "</a>";
         html += "<form class='profile-delete-form' data-profile-delete method='POST' action='/profile-delete'><input type='hidden' name='index' value='";
         html += profileIndex;
-        html += "'><button type='submit'>Удалить</button></form>";
+        html += "'><button type='submit'>"; htmlWriteLocalized(html, "ct.wifi.profiles.delete"); html += "</button></form>";
         html += "</div></div>";
     }
-    html += "<div class='form-actions'><a class='button' href='/network'>Назад к Network</a></div>";
+    html += "<div class='form-actions'><a class='button' href='/network'>"; htmlWriteLocalized(html, "ct.wifi.profiles.back"); html += "</a></div>";
     htmlFooterStream(html);
     html.finish();
 }
@@ -4649,44 +4587,44 @@ void handleWiFiProfileEditPage()
     if (!requireWebAuth()) return;
     if (!wifiProfilesStorageReady)
     {
-        server.send(503, "text/plain; charset=UTF-8", "Хранилище Wi-Fi-профилей временно недоступно. Повторите попытку позже.");
+        server.send(503, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profiles.storage_unavailable", uiLanguage.c_str()));
         return;
     }
     int index = server.hasArg("index") ? server.arg("index").toInt() : -1;
-    if (index < 0 || index >= savedWiFiProfileCount) { server.send(400, "text/plain; charset=UTF-8", "Invalid profile index"); return; }
+    if (index < 0 || index >= savedWiFiProfileCount) { server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.invalid_index", uiLanguage.c_str())); return; }
     SavedWiFiProfile& p = savedWiFiProfiles[index];
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Редактирование профиля");
-    html += "<h1 class='network-page-title'>Редактирование профиля</h1><form method='POST' action='/profile-update' id='profileForm'>";
+    htmlHeaderStream(html, "ct.page.title.profile_edit");
+    html += "<h1 class='network-page-title'>"; htmlWriteLocalized(html, "ct.page.title.profile_edit"); html += "</h1><form method='POST' action='/profile-update' id='profileForm'>";
     char profileIndex[12];
     snprintf(profileIndex, sizeof(profileIndex), "%d", index);
     html += "<input type='hidden' name='index' value='";
     html += profileIndex;
     html += "'>";
-    html += "<label>SSID сети</label><input name='ssid' required maxlength='32' value='";
+    html += "<label>"; htmlWriteLocalized(html, "ct.wifi.profile.ssid"); html += "</label><input name='ssid' required maxlength='32' value='";
     html.writeEscaped(p.ssid);
     html += "'>";
-    html += "<label>Новый пароль Wi-Fi (оставьте пустым, чтобы не менять)</label><input type='password' name='password' autocomplete='new-password'>";
-    html += "<label>Получение IP</label><select name='dhcp' id='profileDhcp'><option value='1'";
+    html += "<label>"; htmlWriteLocalized(html, "ct.wifi.profile.new_password_hint"); html += "</label><input type='password' name='password' autocomplete='new-password'>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.wifi.profile.ip_acquisition"); html += "</label><select name='dhcp' id='profileDhcp'><option value='1'";
     if (p.dhcp) html += " selected";
     html += ">DHCP</option><option value='0'";
     if (!p.dhcp) html += " selected";
-    html += ">Статический IP</option></select>";
-    html += "<label>Статический IP</label><input name='ip' value='";
+    html += ">"; htmlWriteLocalized(html, "ct.network.static_ip_mode"); html += "</option></select>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.network.static_ip"); html += "</label><input name='ip' value='";
     html.writeEscaped(p.ip);
     html += "'>";
-    html += "<label>Маска</label><input name='mask' value='";
+    html += "<label>"; htmlWriteLocalized(html, "ct.wifi.profile.subnet_mask"); html += "</label><input name='mask' value='";
     html.writeEscaped(p.subnet);
     html += "'>";
-    html += "<label>Шлюз</label><input name='gateway' value='";
+    html += "<label>"; htmlWriteLocalized(html, "ct.network.gateway"); html += "</label><input name='gateway' value='";
     html.writeEscaped(p.gateway);
     html += "'>";
-    html += "<label>DNS</label><input name='dns' value='";
+    html += "<label>"; htmlWriteLocalized(html, "ct.network.dns"); html += "</label><input name='dns' value='";
     html.writeEscaped(p.dns);
     html += "'>";
-    html += "<label>Сервисный пароль</label><input type='password' name='servicePassword' required autocomplete='current-password'>";
-    html += "<div class='form-actions'><button class='button' id='profileSave' type='submit' disabled>Сохранить</button><a class='button' href='/profiles'>Отмена</a></div></form>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.wifi.profile.service_password"); html += "</label><input type='password' name='servicePassword' required autocomplete='current-password'>";
+    html += "<div class='form-actions'><button class='button' id='profileSave' type='submit' disabled>"; htmlWriteLocalized(html, "ct.wifi.profile.save"); html += "</button><a class='button' href='/profiles'>"; htmlWriteLocalized(html, "ct.wifi.profile.cancel"); html += "</a></div></form>";
     htmlFooterStream(html);
     html.finish();
 }
@@ -4696,15 +4634,15 @@ void handleWiFiProfileUpdate()
     if (!requireServiceAuth()) return;
     if (!wifiProfilesStorageReady)
     {
-        server.send(503, "text/plain; charset=UTF-8", "Хранилище Wi-Fi-профилей временно недоступно. Изменения не сохранены.");
+        server.send(503, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profiles.storage_unavailable", uiLanguage.c_str()));
         return;
     }
     int index = server.hasArg("index") ? server.arg("index").toInt() : -1;
-    if (index < 0 || index >= savedWiFiProfileCount) { server.send(400, "text/plain; charset=UTF-8", "Invalid profile index"); return; }
+    if (index < 0 || index >= savedWiFiProfileCount) { server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.invalid_index", uiLanguage.c_str())); return; }
     String newSsid = server.arg("ssid");
-    if (!newSsid.length()) { server.send(400, "text/plain; charset=UTF-8", "SSID is required"); return; }
+    if (!newSsid.length()) { server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.ssid_required", uiLanguage.c_str())); return; }
     int duplicate = findWiFiProfile(newSsid);
-    if (duplicate >= 0 && duplicate != index) { server.send(409, "text/plain; charset=UTF-8", "A profile with this SSID already exists"); return; }
+    if (duplicate >= 0 && duplicate != index) { server.send(409, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.duplicate_ssid", uiLanguage.c_str())); return; }
 
     SavedWiFiProfile previousProfiles[MAX_SAVED_WIFI_PROFILES];
     for (uint8_t i = 0; i < MAX_SAVED_WIFI_PROFILES; ++i)
@@ -4741,7 +4679,7 @@ void handleWiFiProfileUpdate()
         savedWiFiProfileCount = previousCount;
         if (!saveWiFiProfiles())
             Serial.println("ERROR: could not restore Wi-Fi profiles after profile update failure.");
-        server.send(500, "text/plain; charset=UTF-8", "Не удалось сохранить Wi-Fi-профиль в NVS.");
+        server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.save_failed", uiLanguage.c_str()));
         return;
     }
 
@@ -4775,7 +4713,7 @@ void handleWiFiProfileUpdate()
             if (!saveCommonConfig())
                 Serial.println("ERROR: could not restore COMMON config after profile update failure.");
 
-            server.send(500, "text/plain; charset=UTF-8", "Не удалось сохранить текущую конфигурацию в NVS. Предыдущие значения восстановлены в памяти; восстановление NVS проверено по журналу.");
+            server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.update_config_save_failed", uiLanguage.c_str()));
             return;
         }
     }
@@ -4789,17 +4727,17 @@ void handleWiFiProfileSelectPage()
     if (!requireWebAuth()) return;
     if (!wifiProfilesStorageReady)
     {
-        server.send(503, "text/plain; charset=UTF-8", "Хранилище Wi-Fi-профилей временно недоступно. Повторите попытку позже.");
+        server.send(503, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profiles.storage_unavailable", uiLanguage.c_str()));
         return;
     }
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Выбор профиля");
-    html += "<h1 class='network-page-title'>Выбрать профиль и подключиться</h1>";
-    if (!savedWiFiProfileCount) html += "<p>Нет сохранённых профилей. Сначала подключитесь к новой сети.</p>";
+    htmlHeaderStream(html, "ct.page.title.profile_select");
+    html += "<h1 class='network-page-title'>"; htmlWriteLocalized(html, "ct.wifi.profile_select.heading"); html += "</h1>";
+    if (!savedWiFiProfileCount) { html += "<p>"; htmlWriteLocalized(html, "ct.wifi.profile_select.none"); html += "</p>"; }
     else
     {
-        html += "<form method='POST' action='/network-connect-profile'><label>Сохранённый профиль</label><select name='index' required>";
+        html += "<form method='POST' action='/network-connect-profile'><label>"; htmlWriteLocalized(html, "ct.wifi.profile_select.saved_profile"); html += "</label><select name='index' required>";
         for (uint8_t i=0; i<savedWiFiProfileCount; ++i)
         {
             char profileIndex[4];
@@ -4811,10 +4749,10 @@ void handleWiFiProfileSelectPage()
                 html += " selected";
             html += ">";
             html.writeEscaped(savedWiFiProfiles[i].ssid);
-            html += savedWiFiProfiles[i].dhcp ? " — DHCP" : " — статический IP";
+            html += " — "; if (savedWiFiProfiles[i].dhcp) htmlWriteLocalized(html, "ct.network.dhcp"); else htmlWriteLocalized(html, "ct.network.static_ip_mode");
             html += "</option>";
         }
-        html += "</select><label>Сервисный пароль</label><input type='password' name='servicePassword' required autocomplete='current-password'><div class='form-actions'><button class='button' type='submit'>Подключиться</button><a class='button' href='/network'>Отмена</a></div></form>";
+        html += "</select><label>"; htmlWriteLocalized(html, "ct.wifi.profile.service_password"); html += "</label><input type='password' name='servicePassword' required autocomplete='current-password'><div class='form-actions'><button class='button' type='submit'>"; htmlWriteLocalized(html, "ct.wifi.profile_select.connect"); html += "</button><a class='button' href='/network'>"; htmlWriteLocalized(html, "ct.wifi.profile.cancel"); html += "</a></div></form>";
     }
     htmlFooterStream(html);
     html.finish();
@@ -4825,11 +4763,11 @@ void handleWiFiProfileConnect()
     if (!requireServiceAuth()) return;
     if (!wifiProfilesStorageReady)
     {
-        server.send(503, "text/plain; charset=UTF-8", "Хранилище Wi-Fi-профилей временно недоступно. Подключение по сохранённому профилю невозможно.");
+        server.send(503, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profiles.storage_unavailable", uiLanguage.c_str()));
         return;
     }
     int index = server.hasArg("index") ? server.arg("index").toInt() : -1;
-    if (index < 0 || index >= savedWiFiProfileCount) { server.send(400, "text/plain; charset=UTF-8", "Invalid profile index"); return; }
+    if (index < 0 || index >= savedWiFiProfileCount) { server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.invalid_index", uiLanguage.c_str())); return; }
 
     SavedWiFiProfile previousProfiles[MAX_SAVED_WIFI_PROFILES];
     for (uint8_t i = 0; i < MAX_SAVED_WIFI_PROFILES; ++i)
@@ -4854,7 +4792,7 @@ void handleWiFiProfileConnect()
         savedWiFiProfileCount = previousCount;
         if (!saveWiFiProfiles())
             Serial.println("ERROR: could not restore Wi-Fi profiles after profile selection failure.");
-        server.send(500, "text/plain; charset=UTF-8", "Не удалось сохранить порядок Wi-Fi-профилей в NVS. Подключение не запущено.");
+        server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.order_save_failed", uiLanguage.c_str()));
         return;
     }
 
@@ -4887,16 +4825,16 @@ void handleWiFiProfileConnect()
         if (!saveCommonConfig())
             Serial.println("ERROR: could not restore COMMON config after profile selection failure.");
 
-        server.send(500, "text/plain; charset=UTF-8", "Не удалось сохранить выбранную конфигурацию в NVS. Подключение не запущено.");
+        server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.wifi.profile.error.selection_save_failed", uiLanguage.c_str()));
         return;
     }
 
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Подключение к профилю");
-    html += "<h1>Подключение к профилю</h1><p>Выбран профиль: <b>";
+    htmlHeaderStream(html, "ct.page.title.profile_connect");
+    html += "<h1>"; htmlWriteLocalized(html, "ct.wifi.profile_connect.heading"); html += "</h1><p>"; htmlWriteLocalized(html, "ct.wifi.profile_connect.selected"); html += " <b>";
     html.writeEscaped(wifiSsid);
-    html += "</b>.</p><p>Контроллер применит профиль и перезапустится для подключения.</p><p>После перезапуска откройте контроллер по новому IP-адресу.</p>";
+    html += "</b>.</p><p>"; htmlWriteLocalized(html, "ct.wifi.profile_connect.apply_restart"); html += "</p><p>"; htmlWriteLocalized(html, "ct.wifi.profile_connect.after_restart"); html += "</p>";
     htmlFooterStream(html);
     html.finish();
     networkRestartPending = true;
@@ -4911,10 +4849,7 @@ void handleNetworkNew()
 
     HtmlStreamWriter html;
 
-    htmlHeaderStream(
-            html,
-            "Сеть"
-        );
+    htmlHeaderStream(html, "ct.page.title.network");
 
     // --------------------------------------------------------
     // Setup / Recovery information
@@ -4928,9 +4863,7 @@ void handleNetworkNew()
         html +=
             "<div class='warning'>";
 
-        html +=
-            "Контроллер работает через точку "
-            "доступа настройки.";
+        htmlWriteLocalized(html, "ct.wifi.setup.access_point_notice");
 
         html +=
             "<br><br>";
@@ -4945,8 +4878,9 @@ void handleNetworkNew()
         html +=
             "<br>";
 
-        html +=
-            "<b>Пароль:</b> ";
+        html += "<b>";
+        htmlWriteLocalized(html, "ct.network.access_point_password");
+        html += ":</b> ";
 
         html +=
             AP_PASSWORD;
@@ -4972,7 +4906,7 @@ void handleNetworkNew()
         "<div class='scan'>";
 
     html +=
-        "<b>Доступные Wi-Fi сети</b>";
+        "<b>"; htmlWriteLocalized(html, "ct.wifi.setup.available_networks"); html += "</b>";
 
     html +=
         "<form "
@@ -4985,8 +4919,7 @@ void handleNetworkNew()
         "id='networkScanButton' "
         "type='submit'>";
 
-    html +=
-        "Обновить список";
+    htmlWriteLocalized(html, "ct.wifi.setup.refresh");
 
     html +=
         "</button>";
@@ -5004,7 +4937,7 @@ void handleNetworkNew()
     )
     {
         html +=
-            "<label>Выберите сеть</label>";
+            "<label>"; htmlWriteLocalized(html, "ct.wifi.setup.choose_network"); html += "</label>";
 
         html +=
             "<select "
@@ -5014,8 +4947,9 @@ void handleNetworkNew()
 
         html +=
             "<option value=''>"
-            "-- выбрать сеть --"
-            "</option>";
+            "";
+        htmlWriteLocalized(html, "ct.wifi.setup.select_placeholder");
+        html += "</option>";
 
         for (
             int i = 0;
@@ -5057,7 +4991,7 @@ void handleNetworkNew()
                 ">";
 
             if (hiddenSsid)
-                html += "(скрытая сеть)";
+                htmlWriteLocalized(html, "ct.wifi.setup.hidden_network");
             else
                 html.writeEscaped(wifiNetworks[i].ssid);
 
@@ -5104,8 +5038,7 @@ void handleNetworkNew()
         html +=
             "<p>";
 
-        html +=
-            "Список ещё не обновлялся.";
+        htmlWriteLocalized(html, "ct.wifi.setup.scan_not_updated");
 
         html +=
             "</p>";
@@ -5128,67 +5061,65 @@ void handleNetworkNew()
     html.writeEscaped(wifiSsid);
     html += "'>";
     html += "<div class='network-form-grid'>";
-    html += "<div class='field'><label>Безопасность выбранной сети</label>";
-    html += "<input type='text' id='selectedSecurityDisplay' readonly value='' placeholder='Не определена'></div>";
-    html += "<div class='field'><label for='wifiPassword'>Пароль Wi-Fi</label>";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.wifi.setup.selected_security"); html += "</label>";
+    html += "<input type='text' id='selectedSecurityDisplay' readonly value=''></div>";
+    html += "<div class='field'><label for='wifiPassword'>"; htmlWriteLocalized(html, "ct.wifi.setup.password"); html += "</label>";
     html += "<input type='password' id='wifiPassword' name='password' value=''>";
-    html += "<label class='show-password'><input type='checkbox' id='showWifiPassword' class='checkbox-inline-control'>Показать пароль</label></div>";
-    html += "<div class='field'><label>SSID вручную</label>";
-    html += "<input type='text' id='manualSsid' name='manualSsid' placeholder='Для скрытой сети'></div></div>";
+    html += "<label class='show-password'><input type='checkbox' id='showWifiPassword' class='checkbox-inline-control'>"; htmlWriteLocalized(html, "ct.wifi.setup.show_password"); html += "</label></div>";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.wifi.setup.manual_ssid"); html += "</label>";
+    html += "<input type='text' id='manualSsid' name='manualSsid' placeholder='"; htmlWriteLocalized(html, "ct.wifi.setup.manual_ssid_hint"); html += "'></div></div>";
 
     html += "<div class='network-form-grid'>";
-    html += "<div class='field'><label>Получение IP</label><select id='dhcp' name='dhcp'>";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.wifi.setup.ip_acquisition"); html += "</label><select id='dhcp' name='dhcp'>";
     html += "<option value='1'";
     if (dhcp) html += " selected";
-    html += ">DHCP</option><option value='0'";
+    html += ">"; htmlWriteLocalized(html, "ct.network.dhcp"); html += "</option><option value='0'";
     if (!dhcp) html += " selected";
-    html += ">Статический IP</option></select></div>";
-    html += "<div class='field'><label>Статический IP</label><input type='text' id='staticIp' name='ip' value='";
+    html += ">"; htmlWriteLocalized(html, "ct.network.static_ip_mode"); html += "</option></select></div>";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.network.static_ip"); html += "</label><input type='text' id='staticIp' name='ip' value='";
     html.writeEscaped(staticIp);
     html += "'></div>";
-    html += "<div class='field'><label>Маска</label><input type='text' id='subnetMask' name='mask' value='";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.network.subnet_mask"); html += "</label><input type='text' id='subnetMask' name='mask' value='";
     html.writeEscaped(subnetMask);
     html += "'></div>";
-    html += "<div class='field'><label>Шлюз</label><input type='text' id='gateway' name='gateway' value='";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.network.gateway"); html += "</label><input type='text' id='gateway' name='gateway' value='";
     html.writeEscaped(gateway);
     html += "'></div>";
-    html += "<div class='field'><label>DNS</label><input type='text' id='dns' name='dns' value='";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.network.dns"); html += "</label><input type='text' id='dns' name='dns' value='";
     html.writeEscaped(dns);
     html += "'></div></div>";
 
     html += "<label class='inline-checkbox'>";
     html += "<input type='checkbox' id='portForward' name='portForward' value='1' class='checkbox-inline-control'";
     if (portForwardEnabled) html += " checked";
-    html += ">Доступ через проброс порта</label>";
+    html += ">"; htmlWriteLocalized(html, "ct.wifi.setup.port_forward"); html += "</label>";
     html += "<div class='network-form-grid'>";
-    html += "<div class='field'><label>Внешний IP</label><input type='text' id='externalIp' name='externalIp' value='";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.wifi.setup.external_ip"); html += "</label><input type='text' id='externalIp' name='externalIp' value='";
     html.writeEscaped(externalIp);
-    html += "' placeholder='например, 172.17.12.110'></div>";
-    html += "<div class='field'><label>Внешний порт</label><input type='number' id='externalPort' name='externalPort' min='1' max='65535' value='";
+    html += "' placeholder='"; htmlWriteLocalized(html, "ct.wifi.setup.external_ip_hint"); html += "'></div>";
+    html += "<div class='field'><label>"; htmlWriteLocalized(html, "ct.wifi.setup.external_port"); html += "</label><input type='number' id='externalPort' name='externalPort' min='1' max='65535' value='";
     if (externalPort > 0) html += (int)externalPort;
-    html += "' placeholder='например, 9080'></div></div>";
+    html += "' placeholder='"; htmlWriteLocalized(html, "ct.wifi.setup.external_port_hint"); html += "'></div></div>";
     html += "<div id='portForwardWarning' class='warning port-forward-warning'>";
-    html += "Внимание: контроллер будет доступен через проброс порта.";
+    htmlWriteLocalized(html, "ct.wifi.setup.port_forward_warning");
     html += "</div>";
 
-    html +=
-        "<button id='networkSaveButton' type='submit' disabled>"
-        "Сохранить и Подключиться"
-        "</button>";
+    html += "<button id='networkSaveButton' type='submit' disabled>";
+    htmlWriteLocalized(html, "ct.wifi.setup.save_connect");
+    html += "</button>";
 
     html += "</form>";
 
-    html +=
-        "<div id='serviceModal' class='service-modal-overlay'>"
-        "<div class='service-modal-panel'>"
-        "<h2>Требуется сервисный пароль</h2>"
-        "<p>Для изменения сетевых настроек требуется сервисный пароль.</p>"
-        "<label>Сервисный пароль</label>"
-        "<input type='password' id='networkServicePassword' autocomplete='current-password'>"
-        "<div class='service-modal-actions'>"
-        "<button type='button' id='serviceConfirmButton'>Подтвердить</button>"
-        "<button type='button' id='serviceCancelButton'>Отмена</button>"
-        "</div></div></div>";
+    html += "<div id='serviceModal' class='service-modal-overlay'>";
+    html += "<div class='service-modal-panel'>";
+    html += "<h2>"; htmlWriteLocalized(html, "ct.wifi.setup.service_password_required"); html += "</h2>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.wifi.setup.service_password_required_desc"); html += "</p>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.wifi.profile.service_password"); html += "</label>";
+    html += "<input type='password' id='networkServicePassword' autocomplete='current-password'>";
+    html += "<div class='service-modal-actions'>";
+    html += "<button type='button' id='serviceConfirmButton'>"; htmlWriteLocalized(html, "ct.wifi.setup.confirm"); html += "</button>";
+    html += "<button type='button' id='serviceCancelButton'>"; htmlWriteLocalized(html, "ct.wifi.setup.cancel"); html += "</button>";
+    html += "</div></div></div>";
 
 
 
@@ -5199,51 +5130,49 @@ void handleNetworkNew()
     html +=
         "<div class='info'>";
 
-    html +=
-        "<b>Текущее состояние:</b><br>";
+    html += "<b>"; htmlWriteLocalized(html, "ct.wifi.setup.current_state"); html += ":</b><br>";
 
     if (
         WiFi.status() ==
         WL_CONNECTED
     )
     {
-        html +=
-            "Wi-Fi подключен<br>";
+        htmlWriteLocalized(html, "ct.wifi.setup.connected");
+        html += "<br>";
 
         html +=
             "SSID: ";
         html.writeEscaped(WiFi.SSID());
         html += "<br>";
 
-        html +=
-            "IP: ";
+        htmlWriteLocalized(html, "ct.network.ip_address");
+        html += ": ";
         html += WiFi.localIP();
         html += "<br>";
 
-        html +=
-            "Маска: ";
+        htmlWriteLocalized(html, "ct.wifi.setup.mask");
+        html += " ";
         html += WiFi.subnetMask();
         html += "<br>";
 
-        html +=
-            "Gateway: ";
+        htmlWriteLocalized(html, "ct.wifi.setup.gateway");
+        html += " ";
         html += WiFi.gatewayIP();
         html += "<br>";
 
-        html +=
-            "DNS: ";
+        htmlWriteLocalized(html, "ct.wifi.setup.dns");
+        html += " ";
         html += WiFi.dnsIP();
         html += "<br>";
 
-        html +=
-            "RSSI: ";
+        htmlWriteLocalized(html, "ct.wifi.setup.rssi");
+        html += " ";
         html += (int)WiFi.RSSI();
         html += " dBm";
     }
     else
     {
-        html +=
-            "Wi-Fi не подключен";
+        htmlWriteLocalized(html, "ct.wifi.setup.not_connected");
     }
 
     html +=
@@ -5287,7 +5216,7 @@ void handleNetworkSaveCancel()
 {
     pendingWiFiSave.valid = false;
     server.sendHeader("Location", "/network-new", true);
-    server.send(303, "text/plain; charset=UTF-8", "Cancelled");
+    server.send(303, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.network.save.cancelled", uiLanguage.c_str()));
 }
 
 
@@ -5303,10 +5232,10 @@ void handleNetworkSave()
         beginHtmlStreamResponse(400);
 
         HtmlStreamWriter html;
-        htmlHeaderStream(html, "Ошибка");
-        html += "<h1>Не удалось выбрать профиль</h1>";
-        html += "<p>Список профилей изменился. Повторите операцию.</p>";
-        html += "<p><a class='button' href='/network-new'>Вернуться к подключению</a></p>";
+        htmlHeaderStream(html, "ct.page.title.error");
+        html += "<h1>"; htmlWriteLocalized(html, "ct.network.error.profile_selection_title"); html += "</h1>";
+        html += "<p>"; htmlWriteLocalized(html, "ct.network.error.profile_selection_changed"); html += "</p>";
+        html += "<p><a class='button' href='/network-new'>"; htmlWriteLocalized(html, "ct.network.error.return_to_connect"); html += "</a></p>";
         htmlFooterStream(html);
             html.finish();
         html.finish();
@@ -5375,7 +5304,7 @@ void handleNetworkSave()
 
     if (newWifiSsid.length() == 0)
     {
-        server.send(400,"text/plain; charset=UTF-8","Wi-Fi SSID is required.");
+        server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.network.error.ssid_required", uiLanguage.c_str()));
         return;
     }
 
@@ -5414,9 +5343,9 @@ void handleNetworkSave()
             beginHtmlStreamResponse(400);
 
             HtmlStreamWriter html;
-            html += "<h1>Ошибка</h1>";
-            html += "<p>Для внешнего доступа укажите корректный IP и порт.</p>";
-            html += "<p><a href='/network'>Вернуться к настройкам сети</a></p>";
+            html += "<h1>"; htmlWriteLocalized(html, "ct.page.title.error"); html += "</h1>";
+            html += "<p>"; htmlWriteLocalized(html, "ct.network.error.external_address"); html += "</p>";
+            html += "<p><a href='/network'>"; htmlWriteLocalized(html, "ct.wifi.profiles.back"); html += "</a></p>";
             html.finish();
             return;
         }
@@ -5442,9 +5371,9 @@ void handleNetworkSave()
         beginHtmlStreamResponse();
 
         HtmlStreamWriter html;
-        htmlHeaderStream(html, "Выбор профиля для замены");
-        html += "<h1>Список профилей заполнен</h1>";
-        html += "<p>Сохранено пять профилей. Выберите профиль, который можно заменить новой сетью:</p>";
+        htmlHeaderStream(html, "ct.page.title.profile_replace");
+        html += "<h1>"; htmlWriteLocalized(html, "ct.network.profiles.full_title"); html += "</h1>";
+        html += "<p>"; htmlWriteLocalized(html, "ct.network.profiles.full_description"); html += "</p>";
         html += "<form action='/network-save' method='POST'>";
         for (uint8_t i = 0; i < savedWiFiProfileCount; ++i)
         {
@@ -5461,16 +5390,16 @@ void handleNetworkSave()
             html += ". ";
             html.writeEscaped(savedWiFiProfiles[i].ssid);
             html += "</b><br>";
-            html += savedWiFiProfiles[i].dhcp ? "DHCP" : "Статический IP";
+            if (savedWiFiProfiles[i].dhcp) htmlWriteLocalized(html, "ct.network.dhcp"); else htmlWriteLocalized(html, "ct.network.static_ip_mode");
             if (WiFi.status() == WL_CONNECTED && WiFi.SSID() == savedWiFiProfiles[i].ssid)
-                html += "<br><strong>Текущая сеть</strong>";
+                html += "<br><strong>"; htmlWriteLocalized(html, "ct.network.label.current_network"); html += "</strong>";
             html += "</span></label>";
         }
-        html += "<p class='warning'>Выбранный профиль будет заменён только после успешного подключения к новой сети.</p>";
-        html += "<label>Сервисный пароль<input type='password' name='servicePassword' required autocomplete='current-password'></label>";
+        html += "<p class='warning'>"; htmlWriteLocalized(html, "ct.network.profiles.replace_warning"); html += "</p>";
+        html += "<label>"; htmlWriteLocalized(html, "ct.maintenance.service_password"); html += "<input type='password' name='servicePassword' required autocomplete='current-password'></label>";
         html += "<div class='network-replace-actions'>";
-        html += "<button type='submit'>Заменить выбранный профиль и подключиться</button>";
-        html += "<a class='button' href='/network-save-cancel'>Отмена</a></div></form>";
+        html += "<button type='submit'>"; htmlWriteLocalized(html, "ct.network.profiles.replace_action"); html += "</button>";
+        html += "<a class='button' href='/network-save-cancel'>"; htmlWriteLocalized(html, "ct.maintenance.cancel"); html += "</a></div></form>";
         htmlFooterStream(html);
             html.finish();
         return;
@@ -5530,10 +5459,10 @@ void handleNetworkSave()
 
                 beginHtmlStreamResponse(500);
                 HtmlStreamWriter errorHtml;
-                htmlHeaderStream(errorHtml, "Ошибка сохранения профиля");
-                errorHtml += "<h1>Не удалось сохранить Wi-Fi профиль</h1>";
-                errorHtml += "<p>Подключение к новой сети установлено, но профиль не записан в постоянную память. Перезапуск отменён, чтобы не потерять доступ к контроллеру.</p>";
-                errorHtml += "<p>Текущая Wi-Fi связь остаётся активной. Повторите сохранение профиля.</p>";
+                htmlHeaderStream(errorHtml, "ct.page.title.profile_save_error");
+                errorHtml += "<h1>"; errorHtml += commonLocalizationTranslate("ct.network.save.wifi_profile_error", uiLanguage.c_str()); errorHtml += "</h1>";
+                errorHtml += "<p>"; errorHtml += commonLocalizationTranslate("ct.network.save.wifi_profile_connection_not_persisted", uiLanguage.c_str()); errorHtml += "</p>";
+                errorHtml += "<p>"; errorHtml += commonLocalizationTranslate("ct.network.save.wifi_profile_retry", uiLanguage.c_str()); errorHtml += "</p>";
                 htmlFooterStream(errorHtml);
                 errorHtml.finish();
                 return;
@@ -5546,9 +5475,9 @@ void handleNetworkSave()
                 restoreOldCommonConfig();
                 beginHtmlStreamResponse(500);
                 HtmlStreamWriter errorHtml;
-                htmlHeaderStream(errorHtml, "Ошибка сохранения");
-                errorHtml += "<h1>Не удалось сохранить настройки Wi-Fi</h1>";
-                errorHtml += "<p>Профиль восстановлен насколько позволило хранилище. Подключение остаётся активным; перезапуск отменён.</p>";
+                htmlHeaderStream(errorHtml, "ct.page.title.save_error");
+                errorHtml += "<h1>"; errorHtml += commonLocalizationTranslate("ct.network.save.wifi_settings_error", uiLanguage.c_str()); errorHtml += "</h1>";
+                errorHtml += "<p>"; errorHtml += commonLocalizationTranslate("ct.network.save.profile_restored_restart_cancelled", uiLanguage.c_str()); errorHtml += "</p>";
                 htmlFooterStream(errorHtml);
                 errorHtml.finish();
                 return;
@@ -5556,43 +5485,43 @@ void handleNetworkSave()
 
             beginHtmlStreamResponse();
             HtmlStreamWriter html;
-            htmlHeaderStream(html, "Wi-Fi подключен");
-            html += "<h1>Wi-Fi подключен</h1>";
+            htmlHeaderStream(html, "ct.page.title.wifi_connected");
+            html += "<h1>"; html += commonLocalizationTranslate("ct.network.status.wifi_connected", uiLanguage.c_str()); html += "</h1>";
             html += "<div class='info'>";
-            html += "<b>SSID:</b> ";
+            html += "<b>"; htmlWriteLocalized(html, "ct.wifi.profile.ssid"); html += ":</b> ";
             html.writeEscaped(wifiSsid);
-            html += "<br><b>IP:</b> ";
+            html += "<br><b>"; htmlWriteLocalized(html, "ct.network.ip_address"); html += ":</b> ";
             html += WiFi.localIP();
-            html += "<br><b>Gateway:</b> ";
+            html += "<br><b>"; htmlWriteLocalized(html, "ct.network.gateway"); html += ":</b> ";
             html += WiFi.gatewayIP();
-            html += "<br><b>Маска:</b> ";
+            html += "<br><b>"; html += commonLocalizationTranslate("ct.network.status.subnet_mask", uiLanguage.c_str()); html += "</b> ";
             html += WiFi.subnetMask();
-            html += "<br><b>DNS:</b> ";
+            html += "<br><b>"; htmlWriteLocalized(html, "ct.network.dns"); html += ":</b> ";
             html += WiFi.dnsIP();
             html += "<br><b>RSSI:</b> ";
             html += (int)WiFi.RSSI();
-            html += " dBm<br><b>Канал:</b> ";
+            html += " dBm<br><b>"; htmlWriteLocalized(html, "ct.network.label.channel"); html += ":</b> ";
             html += (int)WiFi.channel();
-            html += "<br><b>BSSID:</b> ";
+            html += "<br><b>"; htmlWriteLocalized(html, "ct.network.label.bssid"); html += ":</b> ";
             html.writeEscaped(WiFi.BSSIDstr());
             if (portForwardEnabled && externalIp.length() > 0)
             {
-                html += "<br><br><b>Внешний доступ:</b> через проброс порта<br>";
-                html += "IP: ";
+                html += "<br><br><b>"; htmlWriteLocalized(html, "ct.network.label.external_access"); html += ":</b> "; htmlWriteLocalized(html, "ct.network.value.port_forwarding"); html += "<br>";
+                htmlWriteLocalized(html, "ct.network.label.external_ip"); html += ": ";
                 html.writeEscaped(externalIp);
-                html += "<br>Порт: ";
+                html += "<br>"; htmlWriteLocalized(html, "ct.network.label.external_port"); html += ": ";
                 html += (int)externalPort;
             }
             html += "</div>";
-            html += "<p>Новая конфигурация сохранена. Контроллер будет перезапущен через 3 секунды.</p>";
-            html += "<p><b>После перезапуска:</b> подключитесь к сети <b>";
+            html += "<p>"; html += commonLocalizationTranslate("ct.network.save.new_configuration_saved_restart_3s", uiLanguage.c_str()); html += "</p>";
+            html += "<p><b>"; html += commonLocalizationTranslate("ct.network.save.after_restart_connect_to_network", uiLanguage.c_str()); html += ":</b> <b>";
             html.writeEscaped(wifiSsid);
-            html += "</b> и откройте <a href='http://";
+            html += "</b> "; htmlWriteLocalized(html, "ct.network.save.open_controller_at"); html += " <a href='http://";
             html += WiFi.localIP();
             html += "/'>http://";
             html += WiFi.localIP();
             html += "/</a>.</p>";
-            html += "<p>Старый адрес 192.168.4.1 после смены сети использоваться не будет.</p>";
+            html += "<p>"; html += commonLocalizationTranslate("ct.network.save.old_setup_address_unavailable", uiLanguage.c_str()); html += "</p>";
             htmlFooterStream(html);
             html.finish();
 
@@ -5627,21 +5556,21 @@ void handleNetworkSave()
         beginHtmlStreamResponse();
 
         HtmlStreamWriter html;
-        htmlHeaderStream(html, "Ошибка подключения");
-        html += "<h1>Wi-Fi не подключен</h1>";
+        htmlHeaderStream(html, "ct.page.title.connection_error");
+        html += "<h1>"; html += commonLocalizationTranslate("ct.network.status.wifi_not_connected", uiLanguage.c_str()); html += "</h1>";
         html += "<div class='warning'>";
-        html += "<b>SSID:</b> ";
+        html += "<b>"; htmlWriteLocalized(html, "ct.wifi.profile.ssid"); html += ":</b> ";
         html.writeEscaped(newWifiSsid);
-        html += "<br><b>Режим IP:</b> ";
-        html += newDhcp ? "DHCP" : "Статический IP";
-        html += "<br><b>WiFi.status():</b> ";
+        html += "<br><b>"; htmlWriteLocalized(html, "ct.network.ip_mode"); html += ":</b> ";
+        if (newDhcp) htmlWriteLocalized(html, "ct.network.dhcp"); else htmlWriteLocalized(html, "ct.network.static_ip_mode");
+        html += "<br><b>"; htmlWriteLocalized(html, "ct.network.label.wifi_status"); html += ":</b> ";
         html += (int)status;
         html += " — ";
         html += wifiStatusName(status);
         html += "<br><br>";
-        html += "Новую конфигурацию не сохраняли. Предыдущая рабочая конфигурация сохранена.";
+        html += commonLocalizationTranslate("ct.network.save.new_configuration_not_saved_old_preserved", uiLanguage.c_str());
         html += "</div>";
-        html += "<p><a href='/network'>Вернуться к настройкам сети</a></p>";
+        html += "<p><a href='/network'>"; htmlWriteLocalized(html, "ct.wifi.profiles.back"); html += "</a></p>";
         htmlFooterStream(html);
             html.finish();
         return;
@@ -5654,9 +5583,9 @@ void handleNetworkSave()
         restoreOldCommonConfig();
         beginHtmlStreamResponse(500);
         HtmlStreamWriter errorHtml;
-        htmlHeaderStream(errorHtml, "Ошибка сохранения профиля");
-        errorHtml += "<h1>Не удалось сохранить Wi-Fi профиль</h1>";
-        errorHtml += "<p>Новая сеть не применена, перезапуск отменён. Проверьте доступность NVS и повторите операцию.</p>";
+        htmlHeaderStream(errorHtml, "ct.page.title.profile_save_error");
+        errorHtml += "<h1>"; errorHtml += commonLocalizationTranslate("ct.network.save.profile_not_saved_retry", uiLanguage.c_str()); errorHtml += "</h1>";
+        errorHtml += "<p>"; errorHtml += commonLocalizationTranslate("ct.network.save.network_not_applied_restart_cancelled", uiLanguage.c_str()); errorHtml += "</p>";
         htmlFooterStream(errorHtml);
         errorHtml.finish();
         return;
@@ -5669,9 +5598,9 @@ void handleNetworkSave()
         restoreOldCommonConfig();
         beginHtmlStreamResponse(500);
         HtmlStreamWriter errorHtml;
-        htmlHeaderStream(errorHtml, "Ошибка сохранения");
-        errorHtml += "<h1>Не удалось сохранить настройки сети</h1>";
-        errorHtml += "<p>Предыдущие настройки восстановлены насколько позволило хранилище. Изменения не применены, перезапуск отменён.</p>";
+        htmlHeaderStream(errorHtml, "ct.page.title.save_error");
+        errorHtml += "<h1>"; errorHtml += commonLocalizationTranslate("ct.network.save.network_settings_error", uiLanguage.c_str()); errorHtml += "</h1>";
+        errorHtml += "<p>"; errorHtml += commonLocalizationTranslate("ct.network.save.previous_settings_restored", uiLanguage.c_str()); errorHtml += "</p>";
         htmlFooterStream(errorHtml);
         errorHtml.finish();
         return;
@@ -5680,19 +5609,19 @@ void handleNetworkSave()
     beginHtmlStreamResponse();
 
     HtmlStreamWriter html;
-    htmlHeaderStream(html, "Сеть сохранена");
-    html += "<h1>Настройки сохранены</h1>";
+    htmlHeaderStream(html, "ct.page.title.network_saved");
+    html += "<h1>"; html += commonLocalizationTranslate("ct.network.save.settings_saved", uiLanguage.c_str()); html += "</h1>";
     html += "<div class='info'>";
-    html += "<b>SSID:</b> "; html.writeEscaped(wifiSsid); html += "<br>";
+    html += "<b>"; htmlWriteLocalized(html, "ct.wifi.profile.ssid"); html += ":</b> "; html.writeEscaped(wifiSsid); html += "<br>";
     if (portForwardEnabled && externalIp.length() > 0)
     {
-        html += "<b>Внешний доступ:</b> через проброс порта<br>";
-        html += "<b>Внешний IP:</b> "; html.writeEscaped(externalIp); html += "<br>";
-        html += "<b>Внешний порт:</b> "; html += (int)externalPort; html += "<br>";
+        html += "<b>"; htmlWriteLocalized(html, "ct.network.label.external_access"); html += ":</b> "; htmlWriteLocalized(html, "ct.network.value.port_forwarding"); html += "<br>";
+        html += "<b>"; htmlWriteLocalized(html, "ct.network.label.external_ip"); html += ":</b> "; html.writeEscaped(externalIp); html += "<br>";
+        html += "<b>"; htmlWriteLocalized(html, "ct.network.label.external_port"); html += ":</b> "; html += (int)externalPort; html += "<br>";
     }
-    html += "<br>Контроллер будет перезапущен для подключения к новой сети.";
+    html += "<br>"; html += commonLocalizationTranslate("ct.network.save.restarting_to_connect_new_network", uiLanguage.c_str());
     html += "</div>";
-    html += "<p>После подключения IP-адрес и параметры соединения будут выведены в Serial Monitor.</p>";
+    html += "<p>"; html += commonLocalizationTranslate("ct.network.save.connection_details_after_connect", uiLanguage.c_str()); html += "</p>";
     htmlFooterStream(html);
             html.finish();
 
@@ -5718,32 +5647,32 @@ void handleDevice()
     beginHtmlStreamResponse();
 
     HtmlStreamWriter html;
-    htmlHeaderStream(html, "Устройство");
+    htmlHeaderStream(html, "ct.page.title.device");
 
-    html += "<h1>Устройство</h1>";
+    html += "<h1>"; htmlWriteLocalized(html, "ct.device.heading"); html += "</h1>";
     html += "<form action='/device-save' method='POST'>";
 
-    html += "<label>Device ID</label>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.device.device_id"); html += "</label>";
     html += "<input type='text' value='";
     html.writeEscaped(deviceId);
     html += "' disabled>";
 
-    html += "<label>Serial Number</label>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.device.serial_number"); html += "</label>";
     html += "<input type='text' name='serial' value='";
     html.writeEscaped(serialNumber);
     html += "'>";
 
-    html += "<label>Device Name</label>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.device.name"); html += "</label>";
     html += "<input type='text' name='deviceName' value='";
     html.writeEscaped(deviceName);
     html += "'>";
 
-    html += "<label>Controller Type</label>";
+    html += "<label>"; htmlWriteLocalized(html, "ct.device.controller_type"); html += "</label>";
     html += "<input type='text' name='controllerType' value='";
     html.writeEscaped(controllerType);
     html += "'>";
 
-    html += "<button type='submit'>Сохранить</button>";
+    html += "<button type='submit'>"; htmlWriteLocalized(html, "ct.device.save"); html += "</button>";
     html += "</form>";
 
     htmlFooterStream(html);
@@ -5803,10 +5732,10 @@ void handleDeviceSave()
 
         beginHtmlStreamResponse(500);
         HtmlStreamWriter errorHtml;
-        htmlHeaderStream(errorHtml, "Ошибка сохранения");
-        errorHtml += "<h1>Не удалось сохранить настройки</h1>";
-        errorHtml += "<p>Хранилище настроек недоступно или запись завершилась ошибкой. Изменения не применены.</p>";
-        errorHtml += "<p><a href='/device'>Вернуться</a></p>";
+        htmlHeaderStream(errorHtml, "ct.page.title.save_error");
+        errorHtml += "<h1>"; htmlWriteLocalized(errorHtml, "ct.device.error.save_title"); errorHtml += "</h1>";
+        errorHtml += "<p>"; htmlWriteLocalized(errorHtml, "ct.device.error.save_description"); errorHtml += "</p>";
+        errorHtml += "<p><a href='/device'>"; htmlWriteLocalized(errorHtml, "ct.device.return"); errorHtml += "</a></p>";
         htmlFooterStream(errorHtml);
         errorHtml.finish();
         return;
@@ -5815,9 +5744,9 @@ void handleDeviceSave()
     beginHtmlStreamResponse();
 
     HtmlStreamWriter html;
-    htmlHeaderStream(html, "Сохранено");
-    html += "<h1>Сохранено</h1>";
-    html += "<p><a href='/device'>Вернуться</a></p>";
+    htmlHeaderStream(html, "ct.page.title.saved");
+    html += "<h1>"; htmlWriteLocalized(html, "ct.device.saved"); html += "</h1>";
+    html += "<p><a href='/device'>"; htmlWriteLocalized(html, "ct.device.return"); html += "</a></p>";
     htmlFooterStream(html);
         html.finish();
 }
@@ -5958,9 +5887,9 @@ void handleSecuritySave()
         {
             beginHtmlStreamResponse(400);
             HtmlStreamWriter html;
-            htmlHeaderStream(html, "Ошибка");
-            html += "<h1>Ошибка</h1><p>Пароль должен содержать не менее 4 символов.</p>";
-            html += "<p><a href='/security'>Вернуться</a></p>";
+            htmlHeaderStream(html, "ct.page.title.error");
+            html += "<h1>"; htmlWriteLocalized(html, "ct.security.error.title"); html += "</h1><p>"; htmlWriteLocalized(html, "ct.security.error.password_too_short"); html += "</p>";
+            html += "<p><a href='/security'>"; htmlWriteLocalized(html, "ct.security.return"); html += "</a></p>";
             htmlFooterStream(html);
         html.finish();
             return;
@@ -5970,9 +5899,9 @@ void handleSecuritySave()
         {
             beginHtmlStreamResponse(400);
             HtmlStreamWriter html;
-            htmlHeaderStream(html, "Ошибка");
-            html += "<h1>Ошибка</h1><p>Пароли не совпадают.</p>";
-            html += "<p><a href='/security'>Вернуться</a></p>";
+            htmlHeaderStream(html, "ct.page.title.error");
+            html += "<h1>"; htmlWriteLocalized(html, "ct.security.error.title"); html += "</h1><p>"; htmlWriteLocalized(html, "ct.security.error.password_mismatch"); html += "</p>";
+            html += "<p><a href='/security'>"; htmlWriteLocalized(html, "ct.security.return"); html += "</a></p>";
             htmlFooterStream(html);
         html.finish();
             return;
@@ -5985,10 +5914,10 @@ void handleSecuritySave()
             webPassword = oldPassword;
             beginHtmlStreamResponse(500);
             HtmlStreamWriter errorHtml;
-            htmlHeaderStream(errorHtml, "Ошибка сохранения");
-            errorHtml += "<h1>Не удалось сохранить пароль администратора</h1>";
-            errorHtml += "<p>Старый пароль оставлен без изменений.</p>";
-            errorHtml += "<p><a href='/security'>Вернуться</a></p>";
+            htmlHeaderStream(errorHtml, "ct.page.title.save_error");
+            errorHtml += "<h1>"; htmlWriteLocalized(errorHtml, "ct.security.error.admin_save_title"); errorHtml += "</h1>";
+            errorHtml += "<p>"; htmlWriteLocalized(errorHtml, "ct.security.error.previous_password_preserved"); errorHtml += "</p>";
+            errorHtml += "<p><a href='/security'>"; htmlWriteLocalized(errorHtml, "ct.security.return"); errorHtml += "</a></p>";
             htmlFooterStream(errorHtml);
             errorHtml.finish();
             return;
@@ -5996,10 +5925,10 @@ void handleSecuritySave()
 
         beginHtmlStreamResponse();
         HtmlStreamWriter html;
-        htmlHeaderStream(html, "Пароль изменён");
-        html += "<h1>Пароль администратора изменён</h1>";
-        html += "<p>Новый пароль будет использоваться при следующем запросе авторизации.</p>";
-        html += "<p><a href='/security'>Вернуться в раздел Безопасность</a></p>";
+        htmlHeaderStream(html, "ct.page.title.password_changed");
+        html += "<h1>"; htmlWriteLocalized(html, "ct.security.success.admin_password_changed"); html += "</h1>";
+        html += "<p>"; htmlWriteLocalized(html, "ct.security.success.password_effective_next_auth"); html += "</p>";
+        html += "<p><a href='/security'>"; htmlWriteLocalized(html, "ct.security.return"); html += "</a></p>";
         htmlFooterStream(html);
         html.finish();
         return;
@@ -6014,9 +5943,9 @@ void handleSecuritySave()
             logAuthEvent("SERVICE", false, "service");
             beginHtmlStreamResponse(401);
             HtmlStreamWriter html;
-            htmlHeaderStream(html, "Ошибка");
-            html += "<h1>Ошибка</h1><p>Неверный сервисный пароль.</p>";
-            html += "<p><a href='/security'>Вернуться в раздел Безопасность</a></p>";
+            htmlHeaderStream(html, "ct.page.title.error");
+            html += "<h1>"; htmlWriteLocalized(html, "ct.security.error.title"); html += "</h1><p>"; htmlWriteLocalized(html, "ct.security.error.invalid_service_password"); html += "</p>";
+            html += "<p><a href='/security'>"; htmlWriteLocalized(html, "ct.security.return"); html += "</a></p>";
             htmlFooterStream(html);
         html.finish();
             return;
@@ -6031,9 +5960,9 @@ void handleSecuritySave()
         {
             beginHtmlStreamResponse(400);
             HtmlStreamWriter html;
-            htmlHeaderStream(html, "Ошибка");
-            html += "<h1>Ошибка</h1><p>Пароль должен содержать не менее 4 символов.</p>";
-            html += "<p><a href='/security'>Вернуться</a></p>";
+            htmlHeaderStream(html, "ct.page.title.error");
+            html += "<h1>"; htmlWriteLocalized(html, "ct.security.error.title"); html += "</h1><p>"; htmlWriteLocalized(html, "ct.security.error.password_too_short"); html += "</p>";
+            html += "<p><a href='/security'>"; htmlWriteLocalized(html, "ct.security.return"); html += "</a></p>";
             htmlFooterStream(html);
         html.finish();
             return;
@@ -6043,9 +5972,9 @@ void handleSecuritySave()
         {
             beginHtmlStreamResponse(400);
             HtmlStreamWriter html;
-            htmlHeaderStream(html, "Ошибка");
-            html += "<h1>Ошибка</h1><p>Пароли не совпадают.</p>";
-            html += "<p><a href='/security'>Вернуться</a></p>";
+            htmlHeaderStream(html, "ct.page.title.error");
+            html += "<h1>"; htmlWriteLocalized(html, "ct.security.error.title"); html += "</h1><p>"; htmlWriteLocalized(html, "ct.security.error.password_mismatch"); html += "</p>";
+            html += "<p><a href='/security'>"; htmlWriteLocalized(html, "ct.security.return"); html += "</a></p>";
             htmlFooterStream(html);
         html.finish();
             return;
@@ -6058,10 +5987,10 @@ void handleSecuritySave()
             servicePassword = oldPassword;
             beginHtmlStreamResponse(500);
             HtmlStreamWriter errorHtml;
-            htmlHeaderStream(errorHtml, "Ошибка сохранения");
-            errorHtml += "<h1>Не удалось сохранить сервисный пароль</h1>";
-            errorHtml += "<p>Старый пароль оставлен без изменений.</p>";
-            errorHtml += "<p><a href='/security'>Вернуться</a></p>";
+            htmlHeaderStream(errorHtml, "ct.page.title.save_error");
+            errorHtml += "<h1>"; htmlWriteLocalized(errorHtml, "ct.security.error.service_save_title"); errorHtml += "</h1>";
+            errorHtml += "<p>"; htmlWriteLocalized(errorHtml, "ct.security.error.previous_password_preserved"); errorHtml += "</p>";
+            errorHtml += "<p><a href='/security'>"; htmlWriteLocalized(errorHtml, "ct.security.return"); errorHtml += "</a></p>";
             htmlFooterStream(errorHtml);
             errorHtml.finish();
             return;
@@ -6069,16 +5998,16 @@ void handleSecuritySave()
 
         beginHtmlStreamResponse();
         HtmlStreamWriter html;
-        htmlHeaderStream(html, "Пароль изменён");
-        html += "<h1>Сервисный пароль изменён</h1>";
-        html += "<p>Новый пароль будет использоваться при следующем запросе авторизации.</p>";
-        html += "<p><a href='/security'>Вернуться в раздел Безопасность</a></p>";
+        htmlHeaderStream(html, "ct.page.title.password_changed");
+        html += "<h1>"; htmlWriteLocalized(html, "ct.security.success.service_password_changed"); html += "</h1>";
+        html += "<p>"; htmlWriteLocalized(html, "ct.security.success.password_effective_next_auth"); html += "</p>";
+        html += "<p><a href='/security'>"; htmlWriteLocalized(html, "ct.security.return"); html += "</a></p>";
         htmlFooterStream(html);
         html.finish();
         return;
     }
 
-    server.send(400, "text/plain; charset=UTF-8", "Invalid security request.");
+    server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.security.error.invalid_request", uiLanguage.c_str()));
 }
 
 
@@ -6089,92 +6018,81 @@ void handleSecuritySave()
 void handleSecurity()
 {
     if (!requireWebAuth()) return;
-
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Безопасность");
-    html += "<p><a href='/'>Настройки устройства</a></p>";
-    html += "<h1>Безопасность</h1>";
-
-    html +=
-        "<p>Web-пароль используется для входа в Web-интерфейс. "
-        "Сервисный пароль требуется для смены Wi-Fi и операций сброса.</p>";
-
-    html +=
-        "<form action='/security-save' method='POST'>"
-        "<input type='hidden' name='type' value='web'>"
-        "<label>Новый пароль администратора</label>"
-        "<input type='password' name='newPassword' minlength='4' required>"
-        "<label>Повторите пароль администратора</label>"
-        "<input type='password' name='confirmPassword' minlength='4' required>"
-        "<button type='submit'>Изменить пароль администратора</button>"
-        "</form>";
-
-    html +=
-        "<form action='/security-save' method='POST' class='security-service-form'>"
-        "<input type='hidden' name='type' value='service'>"
-        "<label>Текущий сервисный пароль</label>"
-        "<input type='password' name='currentPassword' required>"
-        "<label>Новый сервисный пароль</label>"
-        "<input type='password' name='newPassword' minlength='4' required>"
-        "<label>Повторите сервисный пароль</label>"
-        "<input type='password' name='confirmPassword' minlength='4' required>"
-        "<button type='submit'>Изменить сервисный пароль</button>"
-        "</form>";
+    htmlHeaderStream(html, "ct.page.title.security");
+    html += "<p><a href='/'>";
+    htmlWriteLocalized(html, "ct.security.back");
+    html += "</a></p><h1>";
+    htmlWriteLocalized(html, "ct.security.title");
+    html += "</h1><p>";
+    htmlWriteLocalized(html, "ct.security.intro");
+    html += "</p><form action='/security-save' method='POST'><input type='hidden' name='type' value='web'><label>";
+    htmlWriteLocalized(html, "ct.security.admin_new");
+    html += "</label><input type='password' name='newPassword' minlength='4' required><label>";
+    htmlWriteLocalized(html, "ct.security.admin_confirm");
+    html += "</label><input type='password' name='confirmPassword' minlength='4' required><button type='submit'>";
+    htmlWriteLocalized(html, "ct.security.admin_change");
+    html += "</button></form><form action='/security-save' method='POST' class='security-service-form'><input type='hidden' name='type' value='service'><label>";
+    htmlWriteLocalized(html, "ct.security.service_current");
+    html += "</label><input type='password' name='currentPassword' required><label>";
+    htmlWriteLocalized(html, "ct.security.service_new");
+    html += "</label><input type='password' name='newPassword' minlength='4' required><label>";
+    htmlWriteLocalized(html, "ct.security.service_confirm");
+    html += "</label><input type='password' name='confirmPassword' minlength='4' required><button type='submit'>";
+    htmlWriteLocalized(html, "ct.security.service_change");
+    html += "</button></form>";
     htmlFooterStream(html);
     html.finish();
 }
-
-
 void handleCommonConnections()
 {
     if (!requireWebAuth()) return;
     const CommonConnectionSettings* settings = commonGetConnectionSettings();
     if (settings == nullptr) {
-        server.send(500, "text/plain; charset=UTF-8", "Не удалось прочитать настройки подключений COMMON.");
+        server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.connections.error.settings_unavailable", uiLanguage.c_str()));
         return;
     }
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Подключения периферии");
-    html += "<main><h1 class='network-page-title'>Подключения периферии</h1>";
-    html += "<p class='page-intro'>Настройки принадлежат COMMON. Профиль весов APPLICATION должен соответствовать параметрам UART.</p>";
-    html += "<form action='/connections-save' method='POST'>";
-    html += "<h2 class='network-subheading'>UART весов</h2>";
-    html += "<label for='uartBaud'>Скорость передачи (baud)</label>";
-    html += "<input id='uartBaud' name='uartBaud' type='number' min='300' max='115200' step='1' required value='";
+    htmlHeaderStream(html, "ct.page.title.peripheral_connections");
+    html += "<main><h1 class='network-page-title'>";
+    htmlWriteLocalized(html, "ct.connections.title");
+    html += "</h1><p class='page-intro'>";
+    htmlWriteLocalized(html, "ct.connections.intro");
+    html += "</p><form action='/connections-save' method='POST'><h2 class='network-subheading'>";
+    htmlWriteLocalized(html, "ct.connections.scale_uart");
+    html += "</h2><label for='uartBaud'>";
+    htmlWriteLocalized(html, "ct.connections.baud");
+    html += " (baud)</label><input id='uartBaud' name='uartBaud' type='number' min='300' max='115200' step='1' required value='";
     html += static_cast<unsigned long>(settings->uartBaud);
-    html += "'>";
-    html += "<div class='status-info-grid'>";
-    html += "<div><label for='uartRxPin'>UART RX — GPIO ESP32-C3</label>";
-    html += "<input id='uartRxPin' name='uartRxPin' type='number' min='0' max='21' step='1' required value='";
+    html += "'><div class='status-info-grid'><div><label for='uartRxPin'>UART RX — GPIO ESP32</label><input id='uartRxPin' name='uartRxPin' type='number' min='0' max='21' step='1' required value='";
     html += static_cast<unsigned long>(settings->uartRxPin);
-    html += "'></div>";
-    html += "<div><label for='uartTxPin'>UART TX — GPIO ESP32-C3</label>";
-    html += "<input id='uartTxPin' name='uartTxPin' type='number' min='0' max='21' step='1' required value='";
+    html += "'></div><div><label for='uartTxPin'>UART TX — GPIO ESP32</label><input id='uartTxPin' name='uartTxPin' type='number' min='0' max='21' step='1' required value='";
     html += static_cast<unsigned long>(settings->uartTxPin);
-    html += "'></div></div>";
-    html += "<p class='page-intro'>Формат UART: 8N1. RX подключается к TX преобразователя, TX — к RX преобразователя. После изменения GPIO или скорости требуется перезапуск контроллера.</p>";
-    html += "<h2 class='network-subheading'>Принтер</h2>";
-    html += "<label for='printerIp'>IPv4-адрес принтера</label>";
-    html += "<input id='printerIp' name='printerIp' type='text' maxlength='15' required value='";
+    html += "'></div></div><p class='page-intro'>UART: 8N1. Connect RX to converter TX and TX to converter RX. Restart the controller after changing pins or baud rate.</p><h2 class='network-subheading'>";
+    htmlWriteLocalized(html, "ct.connections.printer");
+    html += "</h2><label for='printerIp'>";
+    htmlWriteLocalized(html, "ct.connections.printer_ip");
+    html += "</label><input id='printerIp' name='printerIp' type='text' maxlength='15' required value='";
     html += settings->printerAddress.toString();
-    html += "'>";
-    html += "<label for='printerPort'>TCP-порт</label>";
-    html += "<input id='printerPort' name='printerPort' type='number' min='1' max='65535' step='1' required value='";
+    html += "'><label for='printerPort'>";
+    htmlWriteLocalized(html, "ct.connections.tcp_port");
+    html += "</label><input id='printerPort' name='printerPort' type='number' min='1' max='65535' step='1' required value='";
     html += static_cast<unsigned long>(settings->printerPort);
-    html += "'>";
-    html += "<div class='form-actions'><button type='submit'>Сохранить настройки</button>";
-    html += "<a class='button' href='/maintenance'>Назад</a></div></form></main>";
+    html += "'><div class='form-actions'><button type='submit'>";
+    htmlWriteLocalized(html, "ct.connections.save");
+    html += "</button><a class='button' href='/maintenance'>";
+    htmlWriteLocalized(html, "ct.connections.back");
+    html += "</a></div></form></main>";
     htmlFooterStream(html);
     html.finish();
 }
-
 void handleCommonConnectionsSave()
 {
     if (!requireWebAuth()) return;
     if (!server.hasArg("uartBaud") || !server.hasArg("uartRxPin") || !server.hasArg("uartTxPin") || !server.hasArg("printerIp") || !server.hasArg("printerPort")) {
-        server.send(400, "text/plain; charset=UTF-8", "Не заданы все параметры подключения.");
+        server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.connections.error.missing", uiLanguage.c_str()));
         return;
     }
     const String baudText = server.arg("uartBaud");
@@ -6193,7 +6111,7 @@ void handleCommonConnectionsSave()
         !isDigits(txPinText) || txPinText.length() > 2 ||
         !isDigits(portText) || portText.length() > 5 ||
         ipText.length() == 0 || ipText.length() > 15) {
-        server.send(400, "text/plain; charset=UTF-8", "Некорректный формат параметров.");
+        server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.connections.error.format", uiLanguage.c_str()));
         return;
     }
     const unsigned long baud = strtoul(baudText.c_str(), nullptr, 10);
@@ -6202,8 +6120,7 @@ void handleCommonConnectionsSave()
     const unsigned long port = strtoul(portText.c_str(), nullptr, 10);
     if (baud < 300 || baud > 115200 || rxPin > 21 || txPin > 21 ||
         rxPin == txPin || port == 0 || port > 65535) {
-        server.send(400, "text/plain; charset=UTF-8",
-                    "Проверьте скорость UART, GPIO RX/TX (0–21, разные выводы) и TCP-порт.");
+        server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.connections.error.values", uiLanguage.c_str()));
         return;
     }
     CommonConnectionSettings updated = {
@@ -6211,172 +6128,105 @@ void handleCommonConnectionsSave()
         static_cast<uint8_t>(txPin), IPAddress(), static_cast<uint16_t>(port)
     };
     if (!commonParseIPv4(ipText.c_str(), updated.printerAddress)) {
-        server.send(400, "text/plain; charset=UTF-8", "Некорректный IPv4-адрес принтера.");
+        server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.connections.error.ipv4", uiLanguage.c_str()));
         return;
     }
     if (!commonSaveConnectionSettings(updated, ipText.c_str())) {
-        server.send(500, "text/plain; charset=UTF-8", "Не удалось сохранить настройки. Предыдущие настройки сохранены.");
+        server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.connections.error.save", uiLanguage.c_str()));
         return;
     }
-    server.send(200, "text/html; charset=UTF-8",
-        "<!doctype html><html lang='ru'><meta charset='utf-8'><title>Настройки сохранены</title>"
-        "<body><h2>Настройки подключений сохранены</h2>"
-        "<p>Новые параметры UART RX/TX и скорость будут применены после перезапуска контроллера.</p>"
-        "<p><a href='/connections'>Вернуться к подключениям</a></p>"
-        "<p><a href='/maintenance'>Перейти к обслуживанию и перезапустить контроллер</a></p></body></html>");
-}
-
-void handleMaintenance()
-{
-    if (!requireWebAuth()) return;
-
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-    htmlHeaderStream(html, "Обслуживание");
-
-    html += "<main class='maintenance-page'>";
-    html += "<h1 class='network-page-title'>Обслуживание</h1>";
-
-    html += "<section class='maintenance-section'>";
-    html += "<h2>Подключения периферии</h2>";
-    html += "<p>Параметры UART весов и сетевого подключения принтера.</p>";
-    html += "<a class='button' href='/connections'>Настроить подключения</a>";
-    html += "</section>";
-
-    html += "<section class='maintenance-section'>";
-    html += "<h2>Перезапуск</h2>";
-    html += "<button type='button' data-common-nav='/restart'>Перезапустить</button>";
-    html += "</section>";
-
-    html += "<section class='maintenance-section'>";
-    html += "<h2>Reset Settings</h2>";
-    html += "<p>Сбрасывает настройки COMMON и APPLICATION. Device ID и Serial Number сохраняются.</p>";
-    html += "<button type='button' data-service-action='/reset-settings' data-service-message='Сбросить настройки?'>Reset Settings</button>";
-    html += "</section>";
-
-    html += "<section class='maintenance-section'>";
-    html += "<h2>Factory Reset</h2>";
-    html += "<p>Сбрасывает настройки COMMON и APPLICATION. Пользовательские данные APPLICATION будут удаляться APPLICATION-модулем.</p>";
-    html += "<button type='button' data-service-action='/factory-reset' data-service-message='Выполнить Factory Reset?'>Factory Reset</button>";
-    html += "</section>";
-
-    html += "</main>";
-
-    html += "<div id='serviceActionModal' class='service-modal-overlay'>";
-    html += "<div class='service-modal-panel'>";
-    html += "<h2>Требуется сервисный пароль</h2>";
-    html += "<p id='serviceActionText'>Для выполнения операции требуется сервисный пароль.</p>";
-    html += "<form id='serviceActionForm' method='POST'>";
-    html += "<label>Сервисный пароль</label>";
-    html += "<input type='password' name='servicePassword' id='serviceActionPassword' autocomplete='current-password' required>";
-    html += "<div class='service-modal-actions'>";
-    html += "<button type='submit'>Подтвердить</button>";
-    html += "<button type='button' data-close-modal='serviceActionModal'>Отмена</button>";
-    html += "</div></form></div></div>";
-
+    htmlHeaderStream(html, "ct.page.title.saved");
+    html += "<main><h2>";
+    htmlWriteLocalized(html, "ct.connections.saved_heading");
+    html += "</h2><p>";
+    htmlWriteLocalized(html, "ct.connections.restart_note");
+    html += "</p><p><a href='/connections'>";
+    htmlWriteLocalized(html, "ct.connections.return");
+    html += "</a></p><p><a href='/maintenance'>";
+    htmlWriteLocalized(html, "ct.connections.maintenance");
+    html += "</a></p></main>";
+    htmlFooterStream(html);
+    html.finish();
+}void handleMaintenance()
+{
+    if (!requireWebAuth()) return;
+    beginHtmlStreamResponse();
+    HtmlStreamWriter html(384);
+    htmlHeaderStream(html, "ct.page.title.maintenance");
+    html += "<main class='maintenance-page'><h1 class='network-page-title'>";
+    htmlWriteLocalized(html, "ct.maintenance.title");
+    html += "</h1><section class='maintenance-section'><h2>";
+    htmlWriteLocalized(html, "ct.maintenance.connections_title");
+    html += "</h2><p>";
+    htmlWriteLocalized(html, "ct.maintenance.connections_description");
+    html += "</p><a class='button' href='/connections'>";
+    htmlWriteLocalized(html, "ct.maintenance.connections_configure");
+    html += "</a></section><section class='maintenance-section'><h2>";
+    htmlWriteLocalized(html, "ct.maintenance.restart_title");
+    html += "</h2><button type='button' data-common-nav='/restart'>";
+    htmlWriteLocalized(html, "ct.maintenance.restart_now");
+    html += "</button></section><section class='maintenance-section'><h2>";
+    htmlWriteLocalized(html, "ct.maintenance.reset_title");
+    html += "</h2><p>";
+    htmlWriteLocalized(html, "ct.maintenance.reset_description");
+    html += "</p><button type='button' data-service-action='/reset-settings' data-service-message='";
+    htmlWriteLocalized(html, "ct.maintenance.reset_confirm");
+    html += "'>";
+    htmlWriteLocalized(html, "ct.maintenance.reset_title");
+    html += "</button></section><section class='maintenance-section'><h2>";
+    htmlWriteLocalized(html, "ct.maintenance.factory_title");
+    html += "</h2><p>";
+    htmlWriteLocalized(html, "ct.maintenance.factory_description");
+    html += "</p><button type='button' data-service-action='/factory-reset' data-service-message='";
+    htmlWriteLocalized(html, "ct.maintenance.factory_confirm");
+    html += "'>";
+    htmlWriteLocalized(html, "ct.maintenance.factory_title");
+    html += "</button></section></main><div id='serviceActionModal' class='service-modal-overlay'><div class='service-modal-panel'><h2>";
+    htmlWriteLocalized(html, "ct.maintenance.service_required");
+    html += "</h2><p id='serviceActionText'>";
+    htmlWriteLocalized(html, "ct.maintenance.service_required_description");
+    html += "</p><form id='serviceActionForm' method='POST'><label>";
+    htmlWriteLocalized(html, "ct.maintenance.service_password");
+    html += "</label><input type='password' name='servicePassword' id='serviceActionPassword' autocomplete='current-password' required><div class='service-modal-actions'><button type='submit'>";
+    htmlWriteLocalized(html, "ct.maintenance.confirm");
+    html += "</button><button type='button' data-close-modal='serviceActionModal'>";
+    htmlWriteLocalized(html, "ct.maintenance.cancel");
+    html += "</button></div></form></div></div>";
     htmlFooterStream(html);
     html.finish();
 }
-
-
-
-
-// ============================================================
-// COMMON — OTA UPDATE PAGE
-// ============================================================
-
 void handleOTA()
 {
     if (!requireWebAuth()) return;
-
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
-
-    htmlHeaderStream(
-        html,
-        "Обновление прошивки"
-    );
-
-    html +=
-        "<h1>Обновление прошивки</h1>";
-
-    html +=
-        "<div class='info'>";
-
-    html +=
-        "<b>Текущая версия:</b> ";
-
-    html +=
-        FIRMWARE_VERSION;
-
-    html +=
-        "<br>";
-
-    html +=
-        "<b>IP:</b> ";
-
-    if (WiFi.status() == WL_CONNECTED)
-    {
-        html +=
-            WiFi.localIP();
-    }
-    else
-    {
-        html +=
-            "нет подключения";
-    }
-
-    html +=
-        "</div>";
-
-    html +=
-        "<div class='info'>"
-        "Здесь загружается бинарный файл прошивки "
-        "(.bin), созданный Arduino IDE. "
-        "Не отключайте питание во время обновления."
-        "</div>";
-
-    html +=
-        "<form id='otaForm' "
-        "method='POST' "
-        "action='/ota-upload' "
-        "enctype='multipart/form-data'>";
-
-    html +=
-        "<input type='file' id='otaFile' "
-        "name='firmware' accept='.bin' required>";
-
-    html +=
-        "<br><br>";
-
-    html +=
-        "<button type='submit' id='otaButton'>"
-        "Обновить прошивку"
-        "</button>";
-
-    html +=
-        "</form>";
-
-    html +=
-        "<div id='otaStatus' class='info ota-status'>"
-        "Подготовка..."
-        "</div>";
-
-    html +=
-        "<progress id='otaProgress' class='ota-progress' value='0' max='100'>"
-        "</progress>";
-
-    ;
-
+    htmlHeaderStream(html, "ct.page.title.firmware_update");
+    html += "<h1>";
+    htmlWriteLocalized(html, "ct.ota.title");
+    html += "</h1><div class='info'><b>";
+    htmlWriteLocalized(html, "ct.ota.current_version");
+    html += "</b> ";
+    html += FIRMWARE_VERSION;
+    html += "<br><b>"; htmlWriteLocalized(html, "ct.network.ip_address"); html += ":</b> ";
+    if (WiFi.status() == WL_CONNECTED) html += WiFi.localIP();
+    else htmlWriteLocalized(html, "ct.ota.no_connection");
+    html += "</div><div class='info'>";
+    htmlWriteLocalized(html, "ct.ota.upload_instructions");
+    html += "</div><form id='otaForm' method='POST' action='/ota-upload' enctype='multipart/form-data'>";
+    html += "<div class='ota-file-picker'><label class='button' for='otaFile'>";
+    htmlWriteLocalized(html, "ct.ota.choose_file");
+    html += "</label><span id='otaFileName'>";
+    htmlWriteLocalized(html, "ct.ota.no_file");
+    html += "</span><input class='ota-file-native' type='file' id='otaFile' name='firmware' accept='.bin' required></div><br><br><button type='submit' id='otaButton'>";
+    htmlWriteLocalized(html, "ct.ota.upload");
+    html += "</button></form><div id='otaStatus' class='info ota-status'>";
+    htmlWriteLocalized(html, "ct.ota.preparing");
+    html += "</div><progress id='otaProgress' class='ota-progress' value='0' max='100'></progress>";
     htmlFooterStream(html);
     html.finish();
 }
-
-
-// ============================================================
-// COMMON — OTA UPLOAD HANDLER
-// ============================================================
-
 void handleOTAUploadData()
 {
     HTTPUpload& upload = server.upload();
@@ -6386,7 +6236,7 @@ void handleOTAUploadData()
         if (!requireWebAuth())
         {
             otaUploadError = true;
-            otaErrorMessage = "Требуется авторизация Web.";
+            otaErrorMessage = commonLocalizationTranslate("ct.ota.error.auth", uiLanguage.c_str());
             return;
         }
 
@@ -6421,8 +6271,7 @@ void handleOTAUploadData()
         if (!isBinFile)
         {
             otaUploadError = true;
-            otaErrorMessage =
-                "Неверный файл. Требуется файл .bin.";
+            otaErrorMessage = commonLocalizationTranslate("ct.ota.error.invalid_file", uiLanguage.c_str());
 
             Serial.println(otaErrorMessage);
             return;
@@ -6442,7 +6291,7 @@ void handleOTAUploadData()
         if (!Update.begin(updateSize, U_FLASH))
         {
             otaUploadError = true;
-            otaErrorMessage = "Не удалось начать OTA: ";
+            otaErrorMessage = commonLocalizationTranslate("ct.ota.error.begin", uiLanguage.c_str());
             otaErrorMessage += Update.errorString();
 
             Serial.println(otaErrorMessage);
@@ -6468,7 +6317,7 @@ void handleOTAUploadData()
         if (written != upload.currentSize)
         {
             otaUploadError = true;
-            otaErrorMessage = "Ошибка записи OTA: ";
+            otaErrorMessage = commonLocalizationTranslate("ct.ota.error.write", uiLanguage.c_str());
             otaErrorMessage += Update.errorString();
 
             Serial.println(otaErrorMessage);
@@ -6478,8 +6327,7 @@ void handleOTAUploadData()
     else if (upload.status == UPLOAD_FILE_ABORTED)
     {
         otaUploadError = true;
-        otaErrorMessage =
-            "Загрузка OTA прервана.";
+        otaErrorMessage = commonLocalizationTranslate("ct.ota.error.aborted", uiLanguage.c_str());
 
         Serial.println(otaErrorMessage);
 
@@ -6506,7 +6354,7 @@ void handleOTAUploadData()
         else
         {
             otaUploadError = true;
-            otaErrorMessage = "OTA verification/finalization failed: ";
+            otaErrorMessage = commonLocalizationTranslate("ct.ota.error.finalize", uiLanguage.c_str());
             otaErrorMessage += Update.errorString();
 
             Serial.println(otaErrorMessage);
@@ -6530,8 +6378,12 @@ void handleOTAUpload()
         beginHtmlStreamResponse();
 
         HtmlStreamWriter html;
-        html += "<h2>OTA обновление успешно завершено.</h2>";
-        html += "<p>Контроллер перезапускается.</p>";
+        html += "<h2>";
+        htmlWriteLocalized(html, "ct.ota.success");
+        html += "</h2>";
+        html += "<p>";
+        htmlWriteLocalized(html, "ct.ota.restarting");
+        html += "</p>";
         html.finish();
 
         // Перезапуск выполняется после завершения текущего HTTP-обработчика.
@@ -6544,12 +6396,16 @@ void handleOTAUpload()
     beginHtmlStreamResponse(500);
 
     HtmlStreamWriter html;
-    html += "<h2>Ошибка OTA</h2><p>";
+    html += "<h2>";
+    htmlWriteLocalized(html, "ct.ota.error.title");
+    html += "</h2><p>";
     if (otaErrorMessage.length() > 0)
         html.writeEscaped(otaErrorMessage);
     else
-        html += "OTA обновление не выполнено.";
-    html += "</p><p><a href='/ota'>Вернуться к обновлению</a></p>";
+        htmlWriteLocalized(html, "ct.ota.error.failed");
+    html += "</p><p><a href='/ota'>";
+    htmlWriteLocalized(html, "ct.ota.return");
+    html += "</a></p>";
     html.finish();
 }
 
@@ -6564,25 +6420,25 @@ void handleResetSettings()
     if (!resetCommonConfig())
     {
         server.send(500, "text/plain; charset=UTF-8",
-                    "Reset Settings не завершён: не удалось очистить или сохранить COMMON NVS. Перезапуск отменён.");
+                    commonLocalizationTranslate("ct.maintenance.reset.error.common_nvs", uiLanguage.c_str()));
         return;
     }
 
     if (!appResetConfig())
     {
         server.send(500, "text/plain; charset=UTF-8",
-                    "COMMON settings were reset, but APPLICATION storage could not be cleared. Restart cancelled.");
+                    commonLocalizationTranslate("ct.maintenance.reset.error.application_storage", uiLanguage.c_str()));
         return;
     }
 
     beginHtmlStreamResponse();
     HtmlStreamWriter html;
-    htmlHeaderStream(html, "Reset Settings");
-    html += "<h1>Настройки сброшены</h1>";
-    html += "<p>Контроллер будет перезапущен и перейдет в режим первоначальной настройки.</p>";
-    html += "<p>После перезапуска подключитесь к Wi-Fi сети контроллера и откройте:</p>";
+    htmlHeaderStream(html, "ct.page.title.reset_settings");
+    html += "<h1>"; htmlWriteLocalized(html, "ct.maintenance.reset.success_title"); html += "</h1>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.maintenance.reset.restarting"); html += "</p>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.maintenance.reset.connect_wifi"); html += "</p>";
     html += "<p><a href='http://192.168.4.1/'>http://192.168.4.1/</a></p>";
-    html += "<p>Страница текущего подключения после сброса недоступна, поскольку сетевые настройки удаляются.</p>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.maintenance.reset.connection_unavailable"); html += "</p>";
     htmlFooterStream(html);
         html.finish();
 
@@ -6605,14 +6461,14 @@ void handleFactoryReset()
     if (!clearWiFiProfiles())
     {
         server.send(500, "text/plain; charset=UTF-8",
-                    "Factory Reset не выполнен: не удалось очистить сохранённые Wi-Fi профили. Остальные настройки не сброшены.");
+                    commonLocalizationTranslate("ct.maintenance.factory.error.wifi_profiles", uiLanguage.c_str()));
         return;
     }
 
     if (!appNVS.begin(APP_NVS_NAME, false))
     {
         server.send(500, "text/plain; charset=UTF-8",
-                    "Factory Reset частично выполнен: Wi-Fi профили очищены, но не удалось открыть NVS приложения. COMMON и приложение не сброшены.");
+                    commonLocalizationTranslate("ct.maintenance.factory.error.application_nvs_open", uiLanguage.c_str()));
         return;
     }
 
@@ -6621,21 +6477,21 @@ void handleFactoryReset()
     if (!appCleared)
     {
         server.send(500, "text/plain; charset=UTF-8",
-                    "Factory Reset частично выполнен: Wi-Fi профили очищены, но не удалось очистить NVS приложения. COMMON и приложение не сброшены.");
+                    commonLocalizationTranslate("ct.maintenance.factory.error.application_nvs_clear", uiLanguage.c_str()));
         return;
     }
 
     if (!appFactoryReset())
     {
         server.send(500, "text/plain; charset=UTF-8",
-                    "APPLICATION reset failed after its NVS namespace was cleared. COMMON reset was not continued.");
+                    commonLocalizationTranslate("ct.maintenance.factory.error.application_reset", uiLanguage.c_str()));
         return;
     }
 
     if (!resetCommonConfig())
     {
         server.send(500, "text/plain; charset=UTF-8",
-                    "Factory Reset выполнен частично: Wi-Fi профили и NVS приложения очищены, но COMMON NVS не удалось полностью сбросить и сохранить. Перезапуск отменён.");
+                    commonLocalizationTranslate("ct.maintenance.factory.error.common_nvs", uiLanguage.c_str()));
         return;
     }
 
@@ -6644,12 +6500,12 @@ void handleFactoryReset()
 
     beginHtmlStreamResponse();
     HtmlStreamWriter html;
-    htmlHeaderStream(html, "Factory Reset");
-    html += "<h1>Factory Reset выполнен</h1>";
-    html += "<p>Контроллер будет перезапущен и перейдет в режим первоначальной настройки.</p>";
-    html += "<p>После перезапуска подключитесь к Wi-Fi сети контроллера и откройте:</p>";
+    htmlHeaderStream(html, "ct.page.title.factory_reset");
+    html += "<h1>"; htmlWriteLocalized(html, "ct.maintenance.factory.success_title"); html += "</h1>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.maintenance.reset.restarting"); html += "</p>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.maintenance.reset.connect_wifi"); html += "</p>";
     html += "<p><a href='http://192.168.4.1/'>http://192.168.4.1/</a></p>";
-    html += "<p>Страница текущего подключения после сброса недоступна, поскольку сетевые настройки удаляются.</p>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.maintenance.reset.connection_unavailable"); html += "</p>";
     htmlFooterStream(html);
         html.finish();
 
@@ -6666,10 +6522,10 @@ void handleRestart()
 
     beginHtmlStreamResponse();
     HtmlStreamWriter html;
-    htmlHeaderStream(html, "Restart");
-    html += "<h1>Перезапуск</h1>";
-    html += "<p>Контроллер перезапускается.</p>";
-    html += "<p>Страница автоматически обновится после восстановления контроллера.</p>";
+    htmlHeaderStream(html, "ct.page.title.restart");
+    html += "<h1>"; htmlWriteLocalized(html, "ct.maintenance.restart.title"); html += "</h1>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.maintenance.restart.message"); html += "</p>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.maintenance.restart.wait"); html += "</p>";
     html += "<div id='commonRestartPage'></div>";
     htmlFooterStream(html);
         html.finish();
@@ -6927,6 +6783,12 @@ void registerWebServerRoutes()
         "/common.css",
         HTTP_GET,
         handleCommonCss
+    );
+
+    server.on(
+        "/common-localization.js",
+        HTTP_GET,
+        handleCommonLocalizationScript
     );
 
     server.on(
