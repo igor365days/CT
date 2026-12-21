@@ -5216,7 +5216,7 @@ void handleNetworkSaveCancel()
 {
     pendingWiFiSave.valid = false;
     server.sendHeader("Location", "/network-new", true);
-    server.send(303, "text/plain; charset=UTF-8", "Cancelled");
+    server.send(303, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.network.save.cancelled", uiLanguage.c_str()));
 }
 
 
@@ -6007,7 +6007,7 @@ void handleSecuritySave()
         return;
     }
 
-    server.send(400, "text/plain; charset=UTF-8", "Invalid security request.");
+    server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.security.error.invalid_request", uiLanguage.c_str()));
 }
 
 
@@ -6050,7 +6050,7 @@ void handleCommonConnections()
     if (!requireWebAuth()) return;
     const CommonConnectionSettings* settings = commonGetConnectionSettings();
     if (settings == nullptr) {
-        server.send(500, "text/plain; charset=UTF-8", "Connection settings unavailable.");
+        server.send(500, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.connections.error.settings_unavailable", uiLanguage.c_str()));
         return;
     }
     beginHtmlStreamResponse();
