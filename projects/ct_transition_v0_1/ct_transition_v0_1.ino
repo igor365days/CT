@@ -62,6 +62,7 @@ function tr(s){return window.commonTranslate(s);}
 // Report real user activity, not periodic monitoring, to the CT session timer.
 // The server throttles these event-driven pings to at most one per minute.
 (function(){
+ if(location.pathname==='/login')return;
  let lastPingAt=0;
  let redirecting=false;
  function reportActivity(){
