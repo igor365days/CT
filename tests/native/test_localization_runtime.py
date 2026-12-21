@@ -728,6 +728,34 @@ def check_heap_monitor_uses_stable_keys() -> None:
 
 
 
+
+def check_plain_http_feedback_uses_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    catalog = json.loads((ROOT / "localization/ct.json").read_text(encoding="utf-8"))
+    required = [
+        "ct.network.save.cancelled",
+        "ct.security.error.invalid_request",
+        "ct.connections.error.settings_unavailable",
+    ]
+    missing_source = [key for key in required if key not in ino]
+    missing_catalog = [key for key in required if key not in catalog["messages"]]
+    if missing_source or missing_catalog:
+        raise SystemExit("Plain HTTP feedback localization incomplete; source="
+                         + ", ".join(missing_source) + "; catalog="
+                         + ", ".join(missing_catalog))
+    for key in required:
+        values = catalog["messages"][key]
+        if not all(isinstance(values.get(locale), str) and values[locale]
+                   for locale in ("en", "uk", "ru")):
+            raise SystemExit("Missing en/uk/ru HTTP feedback translation: " + key)
+    for literal in [
+        '"Cancelled"', '"Invalid security request."', '"Connection settings unavailable."'
+    ]:
+        if literal in ino:
+            raise SystemExit("Hardcoded plain HTTP feedback remains: " + literal)
+
+
+
 def main() -> None:
     run_cpp_runtime_test()
     run_generated_browser_api_test()
@@ -744,6 +772,7 @@ def main() -> None:
     check_network_save_result_ui_uses_stable_keys()
     check_home_status_language_feedback_uses_stable_keys()
     check_heap_monitor_uses_stable_keys()
+    check_plain_http_feedback_uses_stable_keys()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
 
