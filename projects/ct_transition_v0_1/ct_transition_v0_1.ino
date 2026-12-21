@@ -109,22 +109,22 @@ function tr(s){return window.commonTranslate(s);}
   const f=file.files[0];
   if(!f.name.toLowerCase().endsWith('.bin')){
    status.style.display='block';
-   status.innerHTML=window.commonTranslate('Ошибка: выберите файл .bin');
+   status.innerHTML=window.commonTranslateKey('ct.ota.error.invalid_extension');
    return;
   }
   button.disabled=true;file.disabled=true;
-  status.style.display='block';status.innerHTML=window.commonTranslate('Загрузка прошивки...');
+  status.style.display='block';status.innerHTML=window.commonTranslateKey('ct.ota.uploading');
   progress.style.display='block';progress.value=0;
   const xhr=new XMLHttpRequest();
   xhr.open('POST','/ota-upload?size='+encodeURIComponent(f.size),true);
   xhr.upload.addEventListener('progress',function(ev){
-   if(ev.lengthComputable){const p=Math.round(ev.loaded/ev.total*100);progress.value=p;status.innerHTML=window.commonTranslate('Загрузка прошивки: ')+p+'%';}
+   if(ev.lengthComputable){const p=Math.round(ev.loaded/ev.total*100);progress.value=p;status.innerHTML=window.commonTranslateKey('ct.ota.progress_prefix')+p+'%';}
   });
   xhr.onreadystatechange=function(){
    if(xhr.readyState!==4)return;
    if(xhr.status===200){
     form.style.display='none';progress.style.display='none';status.style.display='block';
-    status.innerHTML='<h2>OTA обновление успешно завершено.</h2><p id="otaRestartMessage">Контроллер перезапускается...</p>';
+    status.innerHTML='<h2>'+window.commonTranslateKey('ct.ota.success')+'</h2><p id="otaRestartMessage">'+window.commonTranslateKey('ct.ota.restarting')+'</p>';
     setTimeout(function(){
      function waitForController(){
       fetch('/?_ota='+Date.now(),{cache:'no-store'}).then(function(response){
@@ -133,9 +133,9 @@ function tr(s){return window.commonTranslate(s);}
      }
      waitForController();
     },2500);
-   }else{status.innerHTML='Ошибка OTA: HTTP '+xhr.status+'<br>'+xhr.responseText;button.disabled=false;file.disabled=false;}
+   }else{status.innerHTML=window.commonTranslateKey('ct.ota.error.http_status')+xhr.status+'<br>'+xhr.responseText;button.disabled=false;file.disabled=false;}
   };
-  xhr.onerror=function(){status.innerHTML='Соединение с контроллером прервано. Проверьте состояние контроллера.';};
+  xhr.onerror=function(){status.innerHTML=window.commonTranslateKey('ct.ota.error.connection_lost');};
   const data=new FormData();data.append('firmware',f,f.name);xhr.send(data);
  });
 })();
@@ -148,7 +148,7 @@ window.requestServiceAction=function(action,message){
  const password=document.getElementById('serviceActionPassword');
  if(!modal||!form||!text||!password)return;
  form.action=action;
- text.innerText=window.commonTranslate('Для выполнения этой операции требуется сервисный пароль.');
+ text.innerText=window.commonTranslateKey('ct.maintenance.service_required_description');
  password.value='';
  modal.style.display='flex';
  password.focus();
@@ -159,7 +159,7 @@ document.addEventListener('click',function(e){
  const nav=e.target.closest('[data-common-nav]');
  if(nav){window.location.href=nav.dataset.commonNav;return;}
  const action=e.target.closest('[data-service-action]');
- if(action){window.requestServiceAction(action.dataset.serviceAction,action.dataset.serviceMessage||'Подтвердить операцию?');return;}
+ if(action){window.requestServiceAction(action.dataset.serviceAction,action.dataset.serviceMessage||window.commonTranslateKey('ct.maintenance.confirm_operation'));return;}
  const close=e.target.closest('[data-close-modal]');
  if(close){const modal=document.getElementById(close.dataset.closeModal);if(modal)modal.style.display='none';}
 });
@@ -173,8 +173,8 @@ document.addEventListener('submit',function(e){
  const form=e.target.closest('form[data-profile-delete]');
  if(!form)return;
  e.preventDefault();
- if(!confirm('Удалить профиль?'))return;
- const password=prompt('Сервисный пароль');
+ if(!confirm(window.commonTranslateKey('ct.wifi.profiles.delete_confirm')))return;
+ const password=prompt(window.commonTranslateKey('ct.maintenance.service_password_prompt'));
  if(!password)return;
  const hidden=document.createElement('input');
  hidden.type='hidden';hidden.name='servicePassword';hidden.value=password;
@@ -5888,8 +5888,8 @@ void handleSecuritySave()
             beginHtmlStreamResponse(400);
             HtmlStreamWriter html;
             htmlHeaderStream(html, "ct.page.title.error");
-            html += "<h1>Ошибка</h1><p>Пароль должен содержать не менее 4 символов.</p>";
-            html += "<p><a href='/security'>Вернуться</a></p>";
+            html += "<h1>"; htmlWriteLocalized(html, "ct.security.error.title"); html += "</h1><p>"; htmlWriteLocalized(html, "ct.security.error.password_too_short"); html += "</p>";
+            html += "<p><a href='/security'>"; htmlWriteLocalized(html, "ct.security.return"); html += "</a></p>";
             htmlFooterStream(html);
         html.finish();
             return;
@@ -5900,8 +5900,8 @@ void handleSecuritySave()
             beginHtmlStreamResponse(400);
             HtmlStreamWriter html;
             htmlHeaderStream(html, "ct.page.title.error");
-            html += "<h1>Ошибка</h1><p>Пароли не совпадают.</p>";
-            html += "<p><a href='/security'>Вернуться</a></p>";
+            html += "<h1>"; htmlWriteLocalized(html, "ct.security.error.title"); html += "</h1><p>"; htmlWriteLocalized(html, "ct.security.error.password_mismatch"); html += "</p>";
+            html += "<p><a href='/security'>"; htmlWriteLocalized(html, "ct.security.return"); html += "</a></p>";
             htmlFooterStream(html);
         html.finish();
             return;
@@ -5915,8 +5915,8 @@ void handleSecuritySave()
             beginHtmlStreamResponse(500);
             HtmlStreamWriter errorHtml;
             htmlHeaderStream(errorHtml, "ct.page.title.save_error");
-            errorHtml += "<h1>Не удалось сохранить пароль администратора</h1>";
-            errorHtml += "<p>Старый пароль оставлен без изменений.</p>";
+            errorHtml += "<h1>"; htmlWriteLocalized(errorHtml, "ct.security.error.admin_save_title"); errorHtml += "</h1>";
+            errorHtml += "<p>"; htmlWriteLocalized(errorHtml, "ct.security.error.previous_password_preserved"); errorHtml += "</p>";
             errorHtml += "<p><a href='/security'>Вернуться</a></p>";
             htmlFooterStream(errorHtml);
             errorHtml.finish();
@@ -5926,9 +5926,9 @@ void handleSecuritySave()
         beginHtmlStreamResponse();
         HtmlStreamWriter html;
         htmlHeaderStream(html, "ct.page.title.password_changed");
-        html += "<h1>Пароль администратора изменён</h1>";
-        html += "<p>Новый пароль будет использоваться при следующем запросе авторизации.</p>";
-        html += "<p><a href='/security'>Вернуться в раздел Безопасность</a></p>";
+        html += "<h1>"; htmlWriteLocalized(html, "ct.security.success.admin_password_changed"); html += "</h1>";
+        html += "<p>"; htmlWriteLocalized(html, "ct.security.success.password_effective_next_auth"); html += "</p>";
+        html += "<p><a href='/security'>"; htmlWriteLocalized(html, "ct.security.return"); html += "</a></p>";
         htmlFooterStream(html);
         html.finish();
         return;
@@ -5944,8 +5944,8 @@ void handleSecuritySave()
             beginHtmlStreamResponse(401);
             HtmlStreamWriter html;
             htmlHeaderStream(html, "ct.page.title.error");
-            html += "<h1>Ошибка</h1><p>Неверный сервисный пароль.</p>";
-            html += "<p><a href='/security'>Вернуться в раздел Безопасность</a></p>";
+            html += "<h1>"; htmlWriteLocalized(html, "ct.security.error.title"); html += "</h1><p>"; htmlWriteLocalized(html, "ct.security.error.invalid_service_password"); html += "</p>";
+            html += "<p><a href='/security'>"; htmlWriteLocalized(html, "ct.security.return"); html += "</a></p>";
             htmlFooterStream(html);
         html.finish();
             return;
@@ -5961,8 +5961,8 @@ void handleSecuritySave()
             beginHtmlStreamResponse(400);
             HtmlStreamWriter html;
             htmlHeaderStream(html, "ct.page.title.error");
-            html += "<h1>Ошибка</h1><p>Пароль должен содержать не менее 4 символов.</p>";
-            html += "<p><a href='/security'>Вернуться</a></p>";
+            html += "<h1>"; htmlWriteLocalized(html, "ct.security.error.title"); html += "</h1><p>"; htmlWriteLocalized(html, "ct.security.error.password_too_short"); html += "</p>";
+            html += "<p><a href='/security'>"; htmlWriteLocalized(html, "ct.security.return"); html += "</a></p>";
             htmlFooterStream(html);
         html.finish();
             return;
@@ -5973,8 +5973,8 @@ void handleSecuritySave()
             beginHtmlStreamResponse(400);
             HtmlStreamWriter html;
             htmlHeaderStream(html, "ct.page.title.error");
-            html += "<h1>Ошибка</h1><p>Пароли не совпадают.</p>";
-            html += "<p><a href='/security'>Вернуться</a></p>";
+            html += "<h1>"; htmlWriteLocalized(html, "ct.security.error.title"); html += "</h1><p>"; htmlWriteLocalized(html, "ct.security.error.password_mismatch"); html += "</p>";
+            html += "<p><a href='/security'>"; htmlWriteLocalized(html, "ct.security.return"); html += "</a></p>";
             htmlFooterStream(html);
         html.finish();
             return;
@@ -5988,8 +5988,8 @@ void handleSecuritySave()
             beginHtmlStreamResponse(500);
             HtmlStreamWriter errorHtml;
             htmlHeaderStream(errorHtml, "ct.page.title.save_error");
-            errorHtml += "<h1>Не удалось сохранить сервисный пароль</h1>";
-            errorHtml += "<p>Старый пароль оставлен без изменений.</p>";
+            errorHtml += "<h1>"; htmlWriteLocalized(errorHtml, "ct.security.error.service_save_title"); errorHtml += "</h1>";
+            errorHtml += "<p>"; htmlWriteLocalized(errorHtml, "ct.security.error.previous_password_preserved"); errorHtml += "</p>";
             errorHtml += "<p><a href='/security'>Вернуться</a></p>";
             htmlFooterStream(errorHtml);
             errorHtml.finish();
@@ -5999,9 +5999,9 @@ void handleSecuritySave()
         beginHtmlStreamResponse();
         HtmlStreamWriter html;
         htmlHeaderStream(html, "ct.page.title.password_changed");
-        html += "<h1>Сервисный пароль изменён</h1>";
-        html += "<p>Новый пароль будет использоваться при следующем запросе авторизации.</p>";
-        html += "<p><a href='/security'>Вернуться в раздел Безопасность</a></p>";
+        html += "<h1>"; htmlWriteLocalized(html, "ct.security.success.service_password_changed"); html += "</h1>";
+        html += "<p>"; htmlWriteLocalized(html, "ct.security.success.password_effective_next_auth"); html += "</p>";
+        html += "<p><a href='/security'>"; htmlWriteLocalized(html, "ct.security.return"); html += "</a></p>";
         htmlFooterStream(html);
         html.finish();
         return;
@@ -6420,25 +6420,25 @@ void handleResetSettings()
     if (!resetCommonConfig())
     {
         server.send(500, "text/plain; charset=UTF-8",
-                    "Reset Settings не завершён: не удалось очистить или сохранить COMMON NVS. Перезапуск отменён.");
+                    commonLocalizationTranslate("ct.maintenance.reset.error.common_nvs", uiLanguage.c_str()));
         return;
     }
 
     if (!appResetConfig())
     {
         server.send(500, "text/plain; charset=UTF-8",
-                    "COMMON settings were reset, but APPLICATION storage could not be cleared. Restart cancelled.");
+                    commonLocalizationTranslate("ct.maintenance.reset.error.application_storage", uiLanguage.c_str()));
         return;
     }
 
     beginHtmlStreamResponse();
     HtmlStreamWriter html;
     htmlHeaderStream(html, "ct.page.title.reset_settings");
-    html += "<h1>Настройки сброшены</h1>";
-    html += "<p>Контроллер будет перезапущен и перейдет в режим первоначальной настройки.</p>";
-    html += "<p>После перезапуска подключитесь к Wi-Fi сети контроллера и откройте:</p>";
+    html += "<h1>"; htmlWriteLocalized(html, "ct.maintenance.reset.success_title"); html += "</h1>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.maintenance.reset.restarting"); html += "</p>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.maintenance.reset.connect_wifi"); html += "</p>";
     html += "<p><a href='http://192.168.4.1/'>http://192.168.4.1/</a></p>";
-    html += "<p>Страница текущего подключения после сброса недоступна, поскольку сетевые настройки удаляются.</p>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.maintenance.reset.connection_unavailable"); html += "</p>";
     htmlFooterStream(html);
         html.finish();
 
@@ -6461,14 +6461,14 @@ void handleFactoryReset()
     if (!clearWiFiProfiles())
     {
         server.send(500, "text/plain; charset=UTF-8",
-                    "Factory Reset не выполнен: не удалось очистить сохранённые Wi-Fi профили. Остальные настройки не сброшены.");
+                    commonLocalizationTranslate("ct.maintenance.factory.error.wifi_profiles", uiLanguage.c_str()));
         return;
     }
 
     if (!appNVS.begin(APP_NVS_NAME, false))
     {
         server.send(500, "text/plain; charset=UTF-8",
-                    "Factory Reset частично выполнен: Wi-Fi профили очищены, но не удалось открыть NVS приложения. COMMON и приложение не сброшены.");
+                    commonLocalizationTranslate("ct.maintenance.factory.error.application_nvs_open", uiLanguage.c_str()));
         return;
     }
 
@@ -6477,21 +6477,21 @@ void handleFactoryReset()
     if (!appCleared)
     {
         server.send(500, "text/plain; charset=UTF-8",
-                    "Factory Reset частично выполнен: Wi-Fi профили очищены, но не удалось очистить NVS приложения. COMMON и приложение не сброшены.");
+                    commonLocalizationTranslate("ct.maintenance.factory.error.application_nvs_clear", uiLanguage.c_str()));
         return;
     }
 
     if (!appFactoryReset())
     {
         server.send(500, "text/plain; charset=UTF-8",
-                    "APPLICATION reset failed after its NVS namespace was cleared. COMMON reset was not continued.");
+                    commonLocalizationTranslate("ct.maintenance.factory.error.application_reset", uiLanguage.c_str()));
         return;
     }
 
     if (!resetCommonConfig())
     {
         server.send(500, "text/plain; charset=UTF-8",
-                    "Factory Reset выполнен частично: Wi-Fi профили и NVS приложения очищены, но COMMON NVS не удалось полностью сбросить и сохранить. Перезапуск отменён.");
+                    commonLocalizationTranslate("ct.maintenance.factory.error.common_nvs", uiLanguage.c_str()));
         return;
     }
 
@@ -6501,11 +6501,11 @@ void handleFactoryReset()
     beginHtmlStreamResponse();
     HtmlStreamWriter html;
     htmlHeaderStream(html, "ct.page.title.factory_reset");
-    html += "<h1>Factory Reset выполнен</h1>";
-    html += "<p>Контроллер будет перезапущен и перейдет в режим первоначальной настройки.</p>";
-    html += "<p>После перезапуска подключитесь к Wi-Fi сети контроллера и откройте:</p>";
+    html += "<h1>"; htmlWriteLocalized(html, "ct.maintenance.factory.success_title"); html += "</h1>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.maintenance.reset.restarting"); html += "</p>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.maintenance.reset.connect_wifi"); html += "</p>";
     html += "<p><a href='http://192.168.4.1/'>http://192.168.4.1/</a></p>";
-    html += "<p>Страница текущего подключения после сброса недоступна, поскольку сетевые настройки удаляются.</p>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.maintenance.reset.connection_unavailable"); html += "</p>";
     htmlFooterStream(html);
         html.finish();
 
@@ -6523,9 +6523,9 @@ void handleRestart()
     beginHtmlStreamResponse();
     HtmlStreamWriter html;
     htmlHeaderStream(html, "ct.page.title.restart");
-    html += "<h1>Перезапуск</h1>";
-    html += "<p>Контроллер перезапускается.</p>";
-    html += "<p>Страница автоматически обновится после восстановления контроллера.</p>";
+    html += "<h1>"; htmlWriteLocalized(html, "ct.maintenance.restart.title"); html += "</h1>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.maintenance.restart.message"); html += "</p>";
+    html += "<p>"; htmlWriteLocalized(html, "ct.maintenance.restart.wait"); html += "</p>";
     html += "<div id='commonRestartPage'></div>";
     htmlFooterStream(html);
         html.finish();
