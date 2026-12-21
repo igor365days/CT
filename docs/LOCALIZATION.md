@@ -237,17 +237,26 @@ PR #35 is validation-only and must not be merged. PRs #31, #33 and #34 remain se
 - Security password-change outcomes and Reset/Factory Reset/Restart result pages remain outstanding.
 
 
-### Security, maintenance, OTA outcomes and remaining Wi-Fi browser strings — 2026-12-21
+### Security, Maintenance, OTA outcomes — exact-head CI passed (2026-12-21)
 
-- Added 34 stable messages for Security password-change validation/results, Reset and Factory Reset failures/results, Restart feedback, and browser-side OTA status/confirmation messages.
-- Migrated the Security save handler, Reset/Factory Reset/Restart handlers and COMMON browser UI away from hardcoded language-specific output. Existing operation ordering, NVS behavior, response status codes and restart scheduling were preserved.
-- Migrated the final three phrase-based browser UI groups to stable keys: Wi-Fi scan state, scan progress and unknown network security label.
-- Current catalog: **447 messages** in `en`, `uk`, `ru`; 146 legacy compatibility aliases and 301 stable-key entries. English remains the required default/fallback.
-- Regenerated both committed generated resources from the catalog. An initial exact-head validation caught a formatting-only mismatch in the locale array of the generated browser resource; the generated JS and embedded C++ resource were corrected to match the Python generator's exact output.
-- Native localization/runtime checks passed on the earlier 444-message validation attempt. Full revalidation of the current 447-message exact candidate is running through validation-only PR [#37](https://github.com/igor365days/CT/pull/37); do not treat the earlier failed generated-resource parity run as a pass.
-- The baseline resource audit workflow now includes validation PR #37 as well as PRs #31, #35 and #36.
-- No physical OTA, locale-switching or UI verification is claimed for this candidate.
-
-#### Remaining CT localization backlog
-
-A source audit still finds older CT-owned UI strings outside the just-completed Security/Maintenance/OTA group, including login/authentication pages, the device identity page, and older Wi-Fi profile/network error and result responses. These remain migration work; the 447-message catalog does not mean all CT-owned UI text is already on stable keys. Keep the legacy browser compatibility API until all remaining callers have been migrated.
+- Implementation PR: [#36](https://github.com/igor365days/CT/pull/36), branch `fix/security-maintenance-ota-localization`. Validation-only PR: [#37](https://github.com/igor365days/CT/pull/37). Both remain open and unmerged.
+- Exact implementation source head: `c88fc5c6e8acecfb5e8b68182e0cf41557bc76f7`. CI built the PR merge candidate `3b34db2656deda5f45f4e8642e0db7b421176eb9` (PR #37 merge ref); the delivery manifest records this exact build source.
+- Catalog: **447 messages** — 146 compatibility aliases and 301 stable-key entries, each available in `en`, `uk`, `ru`. English remains the default/fallback.
+- Migrated Security password-change outcomes, Reset/Factory Reset/Restart result pages, browser-side OTA feedback and remaining phrase-based Wi-Fi browser scan/security labels. Generated C++/PROGMEM and browser JS resources match the catalog generator.
+- Exact-head CI for PR #37 passed:
+  - Localization validation #137: [50769119224](https://github.com/igor365days/CT/actions/runs/50769119224).
+  - Standalone CT/native validation and complete delivery #244: [50769119221](https://github.com/igor365days/CT/actions/runs/50769119221).
+  - CT + ScalePrinter integration #237, both targets: [50769119518](https://github.com/igor365days/CT/actions/runs/50769119518).
+  - Main baseline resource audit #92, both targets: [50769119239](https://github.com/igor365days/CT/actions/runs/50769119239).
+  - Release dry-run #158: [50769119228](https://github.com/igor365days/CT/actions/runs/50769119228); stable publication was skipped as expected.
+- Matched build profile: Arduino ESP32 core 3.3.12, `min_spiffs`.
+  | Target | Main Flash | Candidate Flash | Increase | Static RAM main/candidate |
+  |---|---:|---:|---:|---:|
+  | ESP32-C3 | 1,217,997 B | 1,324,935 B | +106,938 B (+8.78%) | 40,368 / 40,368 B |
+  | Classic ESP32 | 1,132,084 B | 1,236,652 B | +104,568 B (+9.23%) | 49,952 / 49,952 B |
+- These are compile-time Flash/static-RAM figures, not runtime heap, stack or CPU measurements. Both candidates remain within the configured application partition. The Flash increase is material and should be observed during physical validation; no runtime resource regression is inferred from unchanged static RAM.
+- Complete standalone delivery artifact from platform run #244: artifact [17424821214](https://github.com/igor365days/CT/actions/runs/50769119221/artifacts/17424821214), expires 2027-01-04. Artifact SHA-256: `c1bf961f1f35964dc7519a1bd6be811817d9a000417b82c6e3f568421482d9e3`.
+- Downloaded and independently inspected the ZIP: it contains standalone OTA application images for both targets, build manifest, verification report, source archive and SHA256SUMS. All five SHA256SUMS entries were recalculated and matched. The manifest's firmware hashes match the two extracted BIN files; OTA image magic/chip ID and OTA writer contract passed in CI.
+- Package build identity: `1.1.0-dev`, build `3b34db26`, source merge commit `3b34db2656deda5f45f4e8642e0db7b421176eb9`. These are OTA application images, not full-flash/merged images and not a stable release.
+- Physical OTA, browser locale switching and on-device UI behavior remain untested for this candidate. CI success does not establish physical operation.
+- Remaining CT localization backlog includes older login/authentication, device identity and Wi-Fi profile/network result/error paths. Keep the compatibility API until these callers are migrated; do not claim CT-wide localization completion.
