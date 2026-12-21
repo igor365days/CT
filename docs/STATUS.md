@@ -294,3 +294,14 @@ The small variation between the page header and detailed memory panel reflects s
 - Current platform complete-delivery artifact: [17215739130](https://github.com/igor365days/CT/actions/runs/50274095559/artifacts/17215739130). Individual firmware artifacts: [ESP32-C3 17215069465](https://github.com/igor365days/CT/actions/runs/50274095559/artifacts/17215069465) and [Classic ESP32 17216383796](https://github.com/igor365days/CT/actions/runs/50274095559/artifacts/17216383796). Release dry-run package: [17216666701](https://github.com/igor365days/CT/actions/runs/50274095655/artifacts/17216666701).
 - All metrics above are build-time metrics. Physical OTA, locale switching and UI behavior on both controllers are still untested for this candidate.
 - PR #35 remains validation-only and unmerged. PRs #31, #33 and #34 remain open and unmerged.
+
+
+## Security, maintenance, connections and OTA localization — 2026-12-21
+
+- Implementation branch: `fix/security-maintenance-ota-localization`, based on validation candidate `d1e0696cb346361718608d767d6604ea57e24b52`; no merge to `main`.
+- Added 49 stable CT localization keys for Security, Maintenance, peripheral connections and OTA UI. Catalog total: 394 messages; locales remain `en`, `uk`, `ru`; English remains mandatory default/fallback.
+- Migrated the Security form, Maintenance page, CT peripheral-connections page and OTA upload page to the shared escaped C++ localization writer. Added a CT-owned file picker label and filename display so its visible text is independent of the browser's native UI language.
+- Updated generated C++/PROGMEM and browser JavaScript localization resources. No runtime JSON parsing, new task, timer or translation subsystem was introduced.
+- Added native regression assertions for the new keys, all three translations, page-handler API usage and the localized OTA filename control.
+- Native tests, generated-resource parity, ESP32-C3/Classic firmware builds and full CI have not yet run on this branch. No firmware artifact is approved for physical OTA testing.
+- Remaining audit: localized dynamic OTA progress/success/error messages, Security save-result responses, and validation/error responses on the peripheral-connections save handler still require review/migration. This change addresses the hardcoded strings visible in the supplied screenshots and the associated page forms, but is not yet a claim that every CT-owned string has been migrated.
