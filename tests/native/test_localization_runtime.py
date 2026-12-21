@@ -513,6 +513,8 @@ def check_security_maintenance_connections_and_ota_use_stable_keys() -> None:
         "ct.connections.tcp_port", "ct.connections.save", "ct.connections.back",
         "ct.connections.saved_title", "ct.connections.saved_heading",
         "ct.connections.restart_note", "ct.connections.return", "ct.connections.maintenance",
+        "ct.connections.error.missing", "ct.connections.error.format",
+        "ct.connections.error.values", "ct.connections.error.ipv4", "ct.connections.error.save",
     ]
     missing_source = [key for key in required if key not in ino]
     missing_catalog = [key for key in required if key not in catalog["messages"]]
