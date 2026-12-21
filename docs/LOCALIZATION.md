@@ -229,3 +229,9 @@ PR #35 is validation-only and must not be merged. PRs #31, #33 and #34 remain se
 - The catalog now contains 394 messages in `en`, `uk`, and `ru`. Generated C++ PROGMEM and browser JS resources were regenerated from the catalog.
 - New native regression coverage checks stable-key use and complete translations for all three configured locales.
 - The remaining hardcoded dynamic OTA upload messages and Security/connections save-result and validation responses are explicitly outstanding; do not treat this migration as complete coverage of every CT-owned message.
+
+
+- Follow-up: peripheral-connection save success, parameter validation and save errors now use `ct.connections.*` keys.
+- Follow-up: OTA upload authentication, invalid file, update begin/write/abort/finalization errors, success/failure and restart response use `ct.ota.*` keys.
+- Catalog size is now 410 messages in `en`, `uk`, and `ru`. Generated firmware and browser resources were regenerated after the additions.
+- Security password-change outcomes and Reset/Factory Reset/Restart result pages remain outstanding.
