@@ -693,6 +693,41 @@ def check_home_status_language_feedback_uses_stable_keys() -> None:
 
 
 
+
+def check_heap_monitor_uses_stable_keys() -> None:
+    ino = INO.read_text(encoding="utf-8")
+    catalog = json.loads((ROOT / "localization/ct.json").read_text(encoding="utf-8"))
+    required = [
+        "ct.status.heap_short", "ct.status.minimum_short", "ct.status.block_short",
+        "ct.status.app_stack_short", "ct.status.queue_overflow_short",
+        "ct.units.kilobytes_short",
+    ]
+    missing_source = [key for key in required if key not in ino]
+    missing_catalog = [key for key in required if key not in catalog["messages"]]
+    if missing_source or missing_catalog:
+        raise SystemExit("Heap monitor localization incomplete; source="
+                         + ", ".join(missing_source) + "; catalog="
+                         + ", ".join(missing_catalog))
+    for key in required:
+        values = catalog["messages"][key]
+        if not all(isinstance(values.get(locale), str) and values[locale]
+                   for locale in ("en", "uk", "ru")):
+            raise SystemExit("Missing en/uk/ru heap monitor translation: " + key)
+
+    start = ino.find("static const char COMMON_UI_JS[] PROGMEM")
+    end = ino.find(")COMMONUI", start)
+    if start < 0 or end < 0:
+        raise SystemExit("Could not locate shared browser UI script")
+    script = ino[start:end]
+    for key in required:
+        if "commonTranslateKey('" + key + "')" not in script:
+            raise SystemExit("Heap monitor browser script does not use stable key: " + key)
+    for literal in ["'Heap '", "' KB | Min '", "' KB | Block '", "' KB | App stack '", "' | Q overflow '", "'Heap: —'"]:
+        if literal in script:
+            raise SystemExit("Hardcoded heap monitor UI string remains: " + literal)
+
+
+
 def main() -> None:
     run_cpp_runtime_test()
     run_generated_browser_api_test()
@@ -708,6 +743,7 @@ def main() -> None:
     check_login_device_and_wifi_profile_responses_use_stable_keys()
     check_network_save_result_ui_uses_stable_keys()
     check_home_status_language_feedback_uses_stable_keys()
+    check_heap_monitor_uses_stable_keys()
     check_firmware_browser_wiring()
     print("CT localization runtime and browser API tests passed.")
 
