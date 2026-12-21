@@ -3747,26 +3747,13 @@ void logAuthEvent(
 
 
 
-static bool isWebSessionBackgroundRequest()
-{
-    const String path = server.uri();
-    return path == "/common/heap" ||
-           path == "/application/action-status" ||
-           server.hasArg("_restart") ||
-           server.hasArg("_ota");
-}
-
-
 bool requireWebAuth()
 {
+    // Validation is deliberately side-effect free. Only the explicit,
+    // event-driven browser activity endpoint refreshes the idle deadline;
+    // no route polling or other background request can keep a session alive.
     if (isWebSessionAuthenticated())
     {
-        // Authenticated user requests refresh the idle deadline. Diagnostic
-        // and lifecycle polling must never keep an unattended session alive.
-        if (!isWebSessionBackgroundRequest())
-        {
-            webSessionLastActivityAtMs = millis();
-        }
         return true;
     }
 
