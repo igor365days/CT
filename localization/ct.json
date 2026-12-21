@@ -2780,6 +2780,21 @@
       "en": "Q overflow",
       "uk": "Переповн. черги",
       "ru": "Переполн. очереди"
+    },
+    "ct.network.save.cancelled": {
+      "en": "Cancelled",
+      "uk": "Скасовано",
+      "ru": "Отменено"
+    },
+    "ct.security.error.invalid_request": {
+      "en": "Invalid security request.",
+      "uk": "Некоректний запит безпеки.",
+      "ru": "Некорректный запрос безопасности."
+    },
+    "ct.connections.error.settings_unavailable": {
+      "en": "Connection settings are unavailable.",
+      "uk": "Налаштування підключень недоступні.",
+      "ru": "Настройки подключений недоступны."
     }
   }
 }
