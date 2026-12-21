@@ -2755,6 +2755,31 @@
       "en": " words",
       "uk": " слів",
       "ru": " слов"
+    },
+    "ct.status.heap_short": {
+      "en": "Heap",
+      "uk": "Heap",
+      "ru": "Heap"
+    },
+    "ct.status.minimum_short": {
+      "en": "Min",
+      "uk": "Мін.",
+      "ru": "Мин."
+    },
+    "ct.status.block_short": {
+      "en": "Block",
+      "uk": "Блок",
+      "ru": "Блок"
+    },
+    "ct.status.app_stack_short": {
+      "en": "App stack",
+      "uk": "Стек APP",
+      "ru": "Стек APP"
+    },
+    "ct.status.queue_overflow_short": {
+      "en": "Q overflow",
+      "uk": "Переповн. черги",
+      "ru": "Переполн. очереди"
     }
   }
 }
