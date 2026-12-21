@@ -374,3 +374,25 @@ The small variation between the page header and detailed memory panel reflects s
 - Verified OTA package artifact [17434188158](https://github.com/igor365days/CT/actions/runs/50792450393/artifacts/17434188158), ZIP SHA-256 `4d261b456cdf22d26a57d51902f2afad1bb83a4694bd20815e19024526b92351`, expires 2027-01-04. Downloaded and independently extracted; all five SHA256SUMS entries match.
 - Package: CT `1.1.0-dev`, build `b093abe9`. Firmware SHA-256: ESP32-C3 `9aebee168c5ce8d8a5b00c3a108baa340d690aca4641fcaa8d4465c66152c1cf`; Classic ESP32 `84fa5657b0ea956e6474db4758b2e66eefc1c8cc7f3968452bda9a724438daa3`. Images are OTA application binaries, not full-flash images.
 - Physical OTA and device UI/locale-switching checks remain `not_tested`. No stable release published; do not merge PR #40 or preceding localization PRs without explicit approval.
+
+
+## Localization: shared live heap monitor — PR #41 validated (2026-12-21)
+
+- PR [#41](https://github.com/igor365days/CT/pull/41), branch feat/localization-heap-monitor-labels, remains Draft and unmerged. Exact CI-tested branch head: 04ef2d67590c5ea9d5a10ea93cbab437938ce9bc; delivery manifest source merge commit: 8568305cf4c53f44bf378bc10396eab57ce70936.
+- Replaced hardcoded header heap placeholder and live COMMON_UI_JS labels with stable keys for Heap, minimum, largest block, APPLICATION stack, queue overflow and localized KB units. The existing /common/heap fetch/polling cadence, data source and numeric values are unchanged; fallback text uses the active locale.
+- Added 5 stable keys; catalog now **506 messages = 146 compatibility aliases + 360 stable-key entries**, complete in en, uk, ru. Generated C++/PROGMEM and browser JS resources regenerated. Native regression test covers all keys, translations and hardcoded-string removal.
+- Exact-head CI — all PASS:
+  - Localization validation #151: [50794270210](https://github.com/igor365days/CT/actions/runs/50794270210).
+  - Standalone CT/native/delivery #258: [50794270279](https://github.com/igor365days/CT/actions/runs/50794270279).
+  - CT + ScalePrinter integration #251, both targets: [50794270229](https://github.com/igor365days/CT/actions/runs/50794270229).
+  - Main baseline resource audit #106, both targets: [50794270157](https://github.com/igor365days/CT/actions/runs/50794270157).
+  - Release dry-run #172: [50794270867](https://github.com/igor365days/CT/actions/runs/50794270867); stable publication skipped.
+- Build profile: Arduino CLI 1.6.1, ESP32 Arduino core 3.3.12, min_spiffs. Exact main baseline → candidate compile-time Flash:
+  | Target | Main Flash | Candidate Flash | Increase | Static RAM |
+  |---|---:|---:|---:|---:|
+  | ESP32-C3 | 1,217,989 B | 1,345,113 B | +127,124 B (+10.44%) | 40,368 B, unchanged |
+  | Classic ESP32 | 1,132,068 B | 1,256,492 B | +124,424 B (+10.99%) | 49,952 B, unchanged |
+- Both targets fit the configured application partition. Figures are compile-time Flash/static-RAM only; no runtime heap, stack or CPU measurements.
+- Verified OTA package artifact [17435666224](https://github.com/igor365days/CT/actions/runs/50794270279/artifacts/17435666224), ZIP SHA-256 c1644b755a348dc42de306760ab2ca49f3a88f57d79df3f99300f0911ccad96c, expires 2027-01-04. Downloaded and independently extracted; all five SHA256SUMS entries match.
+- Package CT 1.1.0-dev, build 8568305c. Firmware SHA-256: ESP32-C3 c1185c2c836d7d2f35fe76ac6c23004548281cb62fd6178dab6c7ea3c507eddc; Classic ESP32 75e9df44250b541396ea5826c1f3aa76a9142e90152e50fc6fef08bca26c55c. Images are OTA application binaries, not full-flash images.
+- Physical OTA and live header/UI locale checks remain not_tested. No stable release published; PR #41 and preceding localization PRs remain unmerged without explicit approval.
