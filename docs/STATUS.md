@@ -428,3 +428,14 @@ The small variation between the page header and detailed memory panel reflects s
 - Exact-head validation on candidate commit `ef6a211db682dfa9d0b61961cea861279f370471` completed through validation-only PR #44: localization validation #157 PASS; standalone CT/native/delivery #264 PASS (ESP32-C3 and Classic ESP32); CT + ScalePrinter integration #257 PASS (both targets); release dry-run #178 PASS (stable publication skipped); main-baseline resource audit #112 PASS (both targets).
 - Delivery artifacts from run #50806965563: complete package artifact `17439957939`; ESP32-C3 OTA build artifact `17440552892`; Classic ESP32 OTA build artifact `17439577786`. Artifacts expire 2027-01-04. Physical OTA and UI locale verification remain outstanding.
 - PR #43 is Draft; PR #44 is validation-only. Neither is merged. Do not merge without explicit user approval.
+
+
+## Web session idle timeout — implementation candidate
+
+- Introduced a server-enforced 30-minute inactivity timeout for the web-admin session. Successful login starts the deadline; authenticated interactive requests and explicit browser activity reports refresh it. Elapsed-time comparison is wrap-safe across `millis()` rollover.
+- The shared browser script reports actual user input/navigation activity (pointer, keyboard, touch, form input/change/submit and scroll), throttled to at most one request per minute. No periodic keepalive timer is used.
+- Diagnostic heap reads, APPLICATION action-status polling, and OTA/restart recovery probes do not extend the session. The existing one-time heap display request therefore cannot keep an unattended session alive.
+- The activity endpoint returns HTTP 401 for an expired session; the browser then navigates to login while preserving the current safe GET page. Protected POST recovery retains the previously validated safe-GET redirect behavior.
+- The session token remains boot-scoped: controller restart invalidates existing sessions. No password, NVS, locale persistence, or APPLICATION API changes.
+- Implementation branch: `feat/web-session-idle-timeout`, based on the completed localization/authentication candidate. Native source-regression coverage added to `tests/native/test_localization_runtime.py`.
+- Exact-head CI, resource comparison, OTA package creation and physical verification are pending. The 30-minute period is a compile-time CT policy constant for this first implementation, not yet a user-configurable setting.
