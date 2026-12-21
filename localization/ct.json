@@ -180,6 +180,56 @@
       "ru": "Обновление",
       "source": null
     },
+    "ct.device.controller_type": {
+      "en": "Controller type",
+      "uk": "Тип контролера",
+      "ru": "Тип контроллера"
+    },
+    "ct.device.device_id": {
+      "en": "Device ID",
+      "uk": "ID пристрою",
+      "ru": "ID устройства"
+    },
+    "ct.device.error.save_description": {
+      "en": "The settings storage is unavailable or the write failed. Changes were not applied.",
+      "uk": "Сховище налаштувань недоступне або сталася помилка запису. Зміни не застосовано.",
+      "ru": "Хранилище настроек недоступно или произошла ошибка записи. Изменения не применены."
+    },
+    "ct.device.error.save_title": {
+      "en": "Could not save device settings",
+      "uk": "Не вдалося зберегти налаштування пристрою",
+      "ru": "Не удалось сохранить настройки устройства"
+    },
+    "ct.device.heading": {
+      "en": "Device identity",
+      "uk": "Ідентифікація пристрою",
+      "ru": "Идентификация устройства"
+    },
+    "ct.device.name": {
+      "en": "Device name",
+      "uk": "Назва пристрою",
+      "ru": "Название устройства"
+    },
+    "ct.device.return": {
+      "en": "Return to Device",
+      "uk": "Повернутися до пристрою",
+      "ru": "Вернуться к устройству"
+    },
+    "ct.device.save": {
+      "en": "Save",
+      "uk": "Зберегти",
+      "ru": "Сохранить"
+    },
+    "ct.device.saved": {
+      "en": "Settings saved",
+      "uk": "Налаштування збережено",
+      "ru": "Настройки сохранены"
+    },
+    "ct.device.serial_number": {
+      "en": "Serial number",
+      "uk": "Серійний номер",
+      "ru": "Серийный номер"
+    },
     "ct.legacy.k_0093c16d58672462": {
       "en": "Device ID:",
       "uk": "Device ID:",
@@ -1073,6 +1123,31 @@
       "uk": "Українська",
       "ru": "Украинский",
       "source": "Українська"
+    },
+    "ct.login.access_required": {
+      "en": "The administrator password is required to access the web interface.",
+      "uk": "Для доступу до вебінтерфейсу потрібен пароль адміністратора.",
+      "ru": "Для доступа к веб-интерфейсу требуется пароль администратора."
+    },
+    "ct.login.heading": {
+      "en": "Sign in to the controller",
+      "uk": "Вхід до контролера",
+      "ru": "Вход в контроллер"
+    },
+    "ct.login.invalid_password": {
+      "en": "Incorrect administrator password.",
+      "uk": "Неправильний пароль адміністратора.",
+      "ru": "Неверный пароль администратора."
+    },
+    "ct.login.password_label": {
+      "en": "Administrator password",
+      "uk": "Пароль адміністратора",
+      "ru": "Пароль администратора"
+    },
+    "ct.login.submit": {
+      "en": "Sign in",
+      "uk": "Увійти",
+      "ru": "Войти"
     },
     "ct.maintenance.cancel": {
       "en": "Cancel",
@@ -2441,6 +2516,21 @@
       "ru": "Список ещё не обновлялся.",
       "source": null
     },
+    "ct.wifi.setup.scanning": {
+      "en": "Scanning...",
+      "uk": "Сканування...",
+      "ru": "Сканирование..."
+    },
+    "ct.wifi.setup.scanning_networks": {
+      "en": "Scanning for Wi-Fi networks...",
+      "uk": "Виконується пошук мереж Wi-Fi...",
+      "ru": "Идёт сканирование Wi-Fi сетей..."
+    },
+    "ct.wifi.setup.security_unknown": {
+      "en": "Not determined",
+      "uk": "Не визначено",
+      "ru": "Не определена"
+    },
     "ct.wifi.setup.select_placeholder": {
       "en": "-- select a network --",
       "uk": "-- вибрати мережу --",
@@ -2470,21 +2560,6 @@
       "uk": "Показати пароль",
       "ru": "Показать пароль",
       "source": null
-    },
-    "ct.wifi.setup.scanning": {
-      "en": "Scanning...",
-      "uk": "Сканування...",
-      "ru": "Сканирование..."
-    },
-    "ct.wifi.setup.scanning_networks": {
-      "en": "Scanning for Wi-Fi networks...",
-      "uk": "Виконується пошук мереж Wi-Fi...",
-      "ru": "Идёт сканирование Wi-Fi сетей..."
-    },
-    "ct.wifi.setup.security_unknown": {
-      "en": "Not determined",
-      "uk": "Не визначено",
-      "ru": "Не определена"
     }
   }
 }
