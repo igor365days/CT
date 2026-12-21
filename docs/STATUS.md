@@ -200,4 +200,4 @@ The small variation between the page header and detailed memory panel reflects s
 - Linked the standard from `docs/APPLICATION_BUILD_INTEGRATION.md`.
 - CT main remains standalone and APPLICATION-independent. This documentation change does not add application catalog files or alter firmware/runtime behavior.
 - Dependency note: the localization runtime/generator are in CT PR #43 (implementation) and PR #44 (validation-only), not in CT v1.1.0 main. The guide explicitly requires an exact approved CT commit containing the complete localization contract before an APPLICATION uses it.
-- Documentation branch: `docs/application-localization-standard`. PR and CI status will be recorded after review creation.
+- Documentation branch: `docs/application-localization-standard`, PR [#47](https://github.com/igor365days/CT/pull/47), head `453a8e81452e25da6662d15ec91fb3bcf7a85402`, Draft/open, unmerged. No workflow runs were associated with the documentation head when checked.
