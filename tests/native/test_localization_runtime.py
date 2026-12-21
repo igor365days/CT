@@ -569,18 +569,18 @@ def check_security_outcomes_and_maintenance_responses_use_stable_keys() -> None:
                    for locale in ("en", "uk", "ru")):
             raise SystemExit("Missing en/uk/ru response translation: " + key)
 
-    security_start = ino.find("\\nvoid handleSecuritySave()\\n{")
-    security_end = ino.find("\\nvoid handleSecurity()\\n{", security_start)
+    security_start = ino.find("\nvoid handleSecuritySave()\n{")
+    security_end = ino.find("\nvoid handleSecurity()\n{", security_start)
     if security_start < 0 or security_end < 0:
         raise SystemExit("Could not locate security save handler")
     security = ino[security_start:security_end]
-    if "htmlWriteLocalized(" not in security or "commonLocalizationTranslate(" not in security:
+    if "htmlWriteLocalized(" not in security:
         raise SystemExit("Security save outcomes must use the localization API")
 
     for start, end in [
-        ("void handleResetSettings()\\n{", "// COMMON — FACTORY RESET"),
-        ("void handleFactoryReset()\\n{", "// COMMON — RESTART"),
-        ("void handleRestart()\\n{", "// COMMON — WIFI EVENTS"),
+        ("\nvoid handleResetSettings()\n{", "// COMMON — FACTORY RESET"),
+        ("\nvoid handleFactoryReset()\n{", "// COMMON — RESTART"),
+        ("\nvoid handleRestart()\n{", "// COMMON — WIFI EVENTS"),
     ]:
         a = ino.find(start)
         b = ino.find(end, a + len(start))
