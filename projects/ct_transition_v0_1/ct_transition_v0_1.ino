@@ -4879,8 +4879,9 @@ void handleNetworkNew()
         html +=
             "<br>";
 
-        html +=
-            "<b>Пароль:</b> ";
+        html += "<b>";
+        htmlWriteLocalized(html, "ct.network.access_point_password");
+        html += ":</b> ";
 
         html +=
             AP_PASSWORD;
@@ -5233,9 +5234,9 @@ void handleNetworkSave()
 
         HtmlStreamWriter html;
         htmlHeaderStream(html, "ct.page.title.error");
-        html += "<h1>Не удалось выбрать профиль</h1>";
-        html += "<p>Список профилей изменился. Повторите операцию.</p>";
-        html += "<p><a class='button' href='/network-new'>Вернуться к подключению</a></p>";
+        html += "<h1>"; htmlWriteLocalized(html, "ct.network.error.profile_selection_title"); html += "</h1>";
+        html += "<p>"; htmlWriteLocalized(html, "ct.network.error.profile_selection_changed"); html += "</p>";
+        html += "<p><a class='button' href='/network-new'>"; htmlWriteLocalized(html, "ct.network.error.return_to_connect"); html += "</a></p>";
         htmlFooterStream(html);
             html.finish();
         html.finish();
@@ -5304,7 +5305,7 @@ void handleNetworkSave()
 
     if (newWifiSsid.length() == 0)
     {
-        server.send(400,"text/plain; charset=UTF-8","Wi-Fi SSID is required.");
+        server.send(400, "text/plain; charset=UTF-8", commonLocalizationTranslate("ct.network.error.ssid_required", uiLanguage.c_str()));
         return;
     }
 
@@ -5343,9 +5344,9 @@ void handleNetworkSave()
             beginHtmlStreamResponse(400);
 
             HtmlStreamWriter html;
-            html += "<h1>Ошибка</h1>";
-            html += "<p>Для внешнего доступа укажите корректный IP и порт.</p>";
-            html += "<p><a href='/network'>Вернуться к настройкам сети</a></p>";
+            html += "<h1>"; htmlWriteLocalized(html, "ct.page.title.error"); html += "</h1>";
+            html += "<p>"; htmlWriteLocalized(html, "ct.network.error.external_address"); html += "</p>";
+            html += "<p><a href='/network'>"; htmlWriteLocalized(html, "ct.wifi.profiles.back"); html += "</a></p>";
             html.finish();
             return;
         }
@@ -5372,8 +5373,8 @@ void handleNetworkSave()
 
         HtmlStreamWriter html;
         htmlHeaderStream(html, "ct.page.title.profile_replace");
-        html += "<h1>Список профилей заполнен</h1>";
-        html += "<p>Сохранено пять профилей. Выберите профиль, который можно заменить новой сетью:</p>";
+        html += "<h1>"; htmlWriteLocalized(html, "ct.network.profiles.full_title"); html += "</h1>";
+        html += "<p>"; htmlWriteLocalized(html, "ct.network.profiles.full_description"); html += "</p>";
         html += "<form action='/network-save' method='POST'>";
         for (uint8_t i = 0; i < savedWiFiProfileCount; ++i)
         {
@@ -5390,16 +5391,16 @@ void handleNetworkSave()
             html += ". ";
             html.writeEscaped(savedWiFiProfiles[i].ssid);
             html += "</b><br>";
-            html += savedWiFiProfiles[i].dhcp ? "DHCP" : "Статический IP";
+            if (savedWiFiProfiles[i].dhcp) htmlWriteLocalized(html, "ct.network.dhcp"); else htmlWriteLocalized(html, "ct.network.static_ip_mode");
             if (WiFi.status() == WL_CONNECTED && WiFi.SSID() == savedWiFiProfiles[i].ssid)
-                html += "<br><strong>Текущая сеть</strong>";
+                html += "<br><strong>"; htmlWriteLocalized(html, "ct.network.label.current_network"); html += "</strong>";
             html += "</span></label>";
         }
-        html += "<p class='warning'>Выбранный профиль будет заменён только после успешного подключения к новой сети.</p>";
-        html += "<label>Сервисный пароль<input type='password' name='servicePassword' required autocomplete='current-password'></label>";
+        html += "<p class='warning'>"; htmlWriteLocalized(html, "ct.network.profiles.replace_warning"); html += "</p>";
+        html += "<label>"; htmlWriteLocalized(html, "ct.maintenance.service_password"); html += "<input type='password' name='servicePassword' required autocomplete='current-password'></label>";
         html += "<div class='network-replace-actions'>";
-        html += "<button type='submit'>Заменить выбранный профиль и подключиться</button>";
-        html += "<a class='button' href='/network-save-cancel'>Отмена</a></div></form>";
+        html += "<button type='submit'>"; htmlWriteLocalized(html, "ct.network.profiles.replace_action"); html += "</button>";
+        html += "<a class='button' href='/network-save-cancel'>"; htmlWriteLocalized(html, "ct.maintenance.cancel"); html += "</a></div></form>";
         htmlFooterStream(html);
             html.finish();
         return;
@@ -5488,35 +5489,35 @@ void handleNetworkSave()
             htmlHeaderStream(html, "ct.page.title.wifi_connected");
             html += "<h1>"; html += commonLocalizationTranslate("ct.network.status.wifi_connected", uiLanguage.c_str()); html += "</h1>";
             html += "<div class='info'>";
-            html += "<b>SSID:</b> ";
+            html += "<b>"; htmlWriteLocalized(html, "ct.wifi.profile.ssid"); html += ":</b> ";
             html.writeEscaped(wifiSsid);
-            html += "<br><b>IP:</b> ";
+            html += "<br><b>"; htmlWriteLocalized(html, "ct.network.ip_address"); html += ":</b> ";
             html += WiFi.localIP();
-            html += "<br><b>Gateway:</b> ";
+            html += "<br><b>"; htmlWriteLocalized(html, "ct.network.gateway"); html += ":</b> ";
             html += WiFi.gatewayIP();
             html += "<br><b>"; html += commonLocalizationTranslate("ct.network.status.subnet_mask", uiLanguage.c_str()); html += "</b> ";
             html += WiFi.subnetMask();
-            html += "<br><b>DNS:</b> ";
+            html += "<br><b>"; htmlWriteLocalized(html, "ct.network.dns"); html += ":</b> ";
             html += WiFi.dnsIP();
             html += "<br><b>RSSI:</b> ";
             html += (int)WiFi.RSSI();
-            html += " dBm<br><b>Канал:</b> ";
+            html += " dBm<br><b>"; htmlWriteLocalized(html, "ct.network.label.channel"); html += ":</b> ";
             html += (int)WiFi.channel();
-            html += "<br><b>BSSID:</b> ";
+            html += "<br><b>"; htmlWriteLocalized(html, "ct.network.label.bssid"); html += ":</b> ";
             html.writeEscaped(WiFi.BSSIDstr());
             if (portForwardEnabled && externalIp.length() > 0)
             {
-                html += "<br><br><b>Внешний доступ:</b> через проброс порта<br>";
-                html += "IP: ";
+                html += "<br><br><b>"; htmlWriteLocalized(html, "ct.network.label.external_access"); html += ":</b> "; htmlWriteLocalized(html, "ct.network.value.port_forwarding"); html += "<br>";
+                htmlWriteLocalized(html, "ct.network.label.external_ip"); html += ": ";
                 html.writeEscaped(externalIp);
-                html += "<br>Порт: ";
+                html += "<br>"; htmlWriteLocalized(html, "ct.network.label.external_port"); html += ": ";
                 html += (int)externalPort;
             }
             html += "</div>";
             html += "<p>"; html += commonLocalizationTranslate("ct.network.save.new_configuration_saved_restart_3s", uiLanguage.c_str()); html += "</p>";
             html += "<p><b>"; html += commonLocalizationTranslate("ct.network.save.after_restart_connect_to_network", uiLanguage.c_str()); html += ":</b> <b>";
             html.writeEscaped(wifiSsid);
-            html += "</b> и откройте <a href='http://";
+            html += "</b> "; htmlWriteLocalized(html, "ct.network.save.open_controller_at"); html += " <a href='http://";
             html += WiFi.localIP();
             html += "/'>http://";
             html += WiFi.localIP();
@@ -5559,18 +5560,18 @@ void handleNetworkSave()
         htmlHeaderStream(html, "ct.page.title.connection_error");
         html += "<h1>"; html += commonLocalizationTranslate("ct.network.status.wifi_not_connected", uiLanguage.c_str()); html += "</h1>";
         html += "<div class='warning'>";
-        html += "<b>SSID:</b> ";
+        html += "<b>"; htmlWriteLocalized(html, "ct.wifi.profile.ssid"); html += ":</b> ";
         html.writeEscaped(newWifiSsid);
-        html += "<br><b>Режим IP:</b> ";
-        html += newDhcp ? "DHCP" : "Статический IP";
-        html += "<br><b>WiFi.status():</b> ";
+        html += "<br><b>"; htmlWriteLocalized(html, "ct.network.ip_mode"); html += ":</b> ";
+        if (newDhcp) htmlWriteLocalized(html, "ct.network.dhcp"); else htmlWriteLocalized(html, "ct.network.static_ip_mode");
+        html += "<br><b>"; htmlWriteLocalized(html, "ct.network.label.wifi_status"); html += ":</b> ";
         html += (int)status;
         html += " — ";
         html += wifiStatusName(status);
         html += "<br><br>";
         html += commonLocalizationTranslate("ct.network.save.new_configuration_not_saved_old_preserved", uiLanguage.c_str());
         html += "</div>";
-        html += "<p><a href='/network'>Вернуться к настройкам сети</a></p>";
+        html += "<p><a href='/network'>"; htmlWriteLocalized(html, "ct.wifi.profiles.back"); html += "</a></p>";
         htmlFooterStream(html);
             html.finish();
         return;
@@ -5612,12 +5613,12 @@ void handleNetworkSave()
     htmlHeaderStream(html, "ct.page.title.network_saved");
     html += "<h1>"; html += commonLocalizationTranslate("ct.network.save.settings_saved", uiLanguage.c_str()); html += "</h1>";
     html += "<div class='info'>";
-    html += "<b>SSID:</b> "; html.writeEscaped(wifiSsid); html += "<br>";
+    html += "<b>"; htmlWriteLocalized(html, "ct.wifi.profile.ssid"); html += ":</b> "; html.writeEscaped(wifiSsid); html += "<br>";
     if (portForwardEnabled && externalIp.length() > 0)
     {
-        html += "<b>Внешний доступ:</b> через проброс порта<br>";
-        html += "<b>Внешний IP:</b> "; html.writeEscaped(externalIp); html += "<br>";
-        html += "<b>Внешний порт:</b> "; html += (int)externalPort; html += "<br>";
+        html += "<b>"; htmlWriteLocalized(html, "ct.network.label.external_access"); html += ":</b> "; htmlWriteLocalized(html, "ct.network.value.port_forwarding"); html += "<br>";
+        html += "<b>"; htmlWriteLocalized(html, "ct.network.label.external_ip"); html += ":</b> "; html.writeEscaped(externalIp); html += "<br>";
+        html += "<b>"; htmlWriteLocalized(html, "ct.network.label.external_port"); html += ":</b> "; html += (int)externalPort; html += "<br>";
     }
     html += "<br>"; html += commonLocalizationTranslate("ct.network.save.restarting_to_connect_new_network", uiLanguage.c_str());
     html += "</div>";
@@ -6209,7 +6210,7 @@ void handleOTA()
     htmlWriteLocalized(html, "ct.ota.current_version");
     html += "</b> ";
     html += FIRMWARE_VERSION;
-    html += "<br><b>IP:</b> ";
+    html += "<br><b>"; htmlWriteLocalized(html, "ct.network.ip_address"); html += ":</b> ";
     if (WiFi.status() == WL_CONNECTED) html += WiFi.localIP();
     else htmlWriteLocalized(html, "ct.ota.no_connection");
     html += "</div><div class='info'>";
