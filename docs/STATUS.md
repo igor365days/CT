@@ -313,13 +313,19 @@ The small variation between the page header and detailed memory panel reflects s
 - The remaining known untranslated CT-owned responses include Security password-change outcomes and Reset/Factory Reset/Restart result pages. These are not included in this PR scope and remain an explicit next migration group.
 
 
-## Localization — Security, Maintenance and OTA outcome migration (2026-12-21)
+## Localization — Security, Maintenance and OTA candidate verified (2026-12-21)
 
-- Working PR: [#36](https://github.com/igor365days/CT/pull/36), branch `fix/security-maintenance-ota-localization`; validation-only PR: [#37](https://github.com/igor365days/CT/pull/37). Neither PR is merged.
-- Added 34 stable messages for Security password-change outcomes, Reset/Factory Reset errors and success pages, Restart feedback, and browser OTA/service-action feedback.
-- Migrated the final three phrase-based Wi-Fi browser messages (scan status, scan progress, unknown security label) to stable keys.
-- Catalog total: **447 messages** (146 compatibility aliases + 301 stable keys), locales `en`, `uk`, `ru`.
-- Generated C++/PROGMEM and browser JS resources were regenerated. The first 444-message validation attempt passed native tests but failed generated-resource parity because the locale-array formatting differed from the generator. The generated files were corrected; exact-head validation for the 447-message candidate is pending on PR #37.
-- The baseline resource audit condition was expanded to include validation PR #37. No current candidate resource baseline or firmware PASS is recorded until its exact-head workflows finish.
-- No physical OTA or browser locale-switching tests have been performed on this candidate.
-- Remaining known CT UI migration areas include login/authentication, device identity, and older Wi-Fi profile/network result and error responses. Do not claim CT-wide localization completion yet.
+- Implementation PR #36: `fix/security-maintenance-ota-localization`, open Draft, unmerged. Validation-only PR #37: open, unmerged. `main` remains unchanged at `12d2b48de9e5bb0f5a0dbc01ea1cea5c0e0f90dc`.
+- Implementation source head: `c88fc5c6e8acecfb5e8b68182e0cf41557bc76f7`. Exact CI package source is PR #37 merge candidate `3b34db2656deda5f45f4e8642e0db7b421176eb9`.
+- Catalog: 447 messages (146 compatibility aliases + 301 stable keys), locales `en`, `uk`, `ru`.
+- Exact-head PASS: localization validation [50769119224], standalone CT/native/delivery [50769119221], CT + ScalePrinter integration both targets [50769119518], main baseline resource audit both targets [50769119239], release dry-run [50769119228]. Stable release publication was skipped.
+- Build profile: Arduino ESP32 core 3.3.12, `min_spiffs`.
+  | Target | Main Flash | Candidate Flash | Increase | Static RAM |
+  |---|---:|---:|---:|---:|
+  | ESP32-C3 | 1,217,997 B | 1,324,935 B | +106,938 B (+8.78%) | 40,368 B unchanged |
+  | Classic ESP32 | 1,132,084 B | 1,236,652 B | +104,568 B (+9.23%) | 49,952 B unchanged |
+- Resource values are compile-time only. No runtime heap/stack/CPU measurements were made. Flash growth is material and must be observed during physical OTA tests.
+- Verified complete delivery artifact: [17424821214](https://github.com/igor365days/CT/actions/runs/50769119221/artifacts/17424821214), SHA-256 `c1bf961f1f35964dc7519a1bd6be811817d9a000417b82c6e3f568421482d9e3`, expires 2027-01-04. The downloaded archive's five SHA256SUMS entries and both firmware hashes were independently recalculated and matched.
+- Package: CT `1.1.0-dev`, build `3b34db26`; contains standalone ESP32-C3 and Classic ESP32 OTA application images, source archive, manifest, verification report and checksums. It is not a stable release and the BINs are not full-flash images.
+- Physical OTA, locale switching and device UI verification remain outstanding. Do not merge either PR or publish a stable release without explicit user approval.
+- Remaining CT localization work: older login/authentication, device identity, and Wi-Fi profile/network result/error strings. The 447-message catalog is not a claim of complete CT-wide migration.
