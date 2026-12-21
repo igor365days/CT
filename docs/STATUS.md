@@ -418,3 +418,13 @@ The small variation between the page header and detailed memory panel reflects s
 - Verified OTA package artifact [17436260040](https://github.com/igor365days/CT/actions/runs/50795548445/artifacts/17436260040), ZIP SHA-256 4be68f0ebae857ebcaecd3e30a09620b7296fc09bb0c106024decb2d8b44964a, expires 2027-01-04. Downloaded and independently extracted; all five SHA256SUMS entries match.
 - Package CT 1.1.0-dev, build c75be665. Firmware SHA-256: ESP32-C3 a0aaf0088cb977e0b8e58c822c7f8bc44752c9e77dfc8aff52064f4fa318a08f; Classic ESP32 9a8aec8b23ca9e8305592ad9a937cf000fbb4a23a28f003db57ceda920416086. Images are OTA application binaries, not full-flash images.
 - Physical OTA and locale/UI checks remain not_tested. No stable release published; PR #42 and preceding localization PRs remain unmerged without explicit approval.
+
+
+## Authentication redirect after protected POST — PR #43
+
+- Root cause: an unauthenticated POST to `/language-save` was redirected to login with `/language-save` as its return target. After successful login the browser followed the target using GET, but the route accepts POST only; the request therefore fell through to 404 and the locale remained unchanged.
+- Fix in PR [#43](https://github.com/igor365days/CT/pull/43), branch `fix/auth-redirect-after-language-post`: protected GET requests retain their safe return URL; protected non-GET requests return to the controller settings page (`/`) after login.
+- Added a native source-regression check to `tests/native/test_localization_runtime.py`. Password/session validation, cookie semantics, locale persistence and the CT/APPLICATION boundary are unchanged.
+- Exact-head validation on candidate commit `ef6a211db682dfa9d0b61961cea861279f370471` completed through validation-only PR #44: localization validation #157 PASS; standalone CT/native/delivery #264 PASS (ESP32-C3 and Classic ESP32); CT + ScalePrinter integration #257 PASS (both targets); release dry-run #178 PASS (stable publication skipped); main-baseline resource audit #112 PASS (both targets).
+- Delivery artifacts from run #50806965563: complete package artifact `17439957939`; ESP32-C3 OTA build artifact `17440552892`; Classic ESP32 OTA build artifact `17439577786`. Artifacts expire 2027-01-04. Physical OTA and UI locale verification remain outstanding.
+- PR #43 is Draft; PR #44 is validation-only. Neither is merged. Do not merge without explicit user approval.

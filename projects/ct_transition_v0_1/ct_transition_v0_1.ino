@@ -3723,11 +3723,20 @@ bool requireWebAuth()
         return true;
     }
 
-    String target = safeLoginTarget(server.uri());
+    // Only GET requests can be replayed safely after login. A protected
+    // POST (for example /language-save) must return to the settings page;
+    // redirecting back to its URL would turn the follow-up into an unsupported
+    // GET and leave the browser on a 404 response.
+    String target = "/";
 
-    if (server.method() == HTTP_GET && server.hasArg("next"))
+    if (server.method() == HTTP_GET)
     {
-        target = safeLoginTarget(server.arg("next"));
+        target = safeLoginTarget(server.uri());
+
+        if (server.hasArg("next"))
+        {
+            target = safeLoginTarget(server.arg("next"));
+        }
     }
 
     String loginLocation;
