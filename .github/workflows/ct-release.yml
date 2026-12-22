@@ -17,6 +17,11 @@ on:
         required: false
         type: string
         default: ""
+      localization_locales:
+        description: "Comma-separated firmware locales; en is always included"
+        required: true
+        default: "en,uk,ru"
+        type: string
 permissions:
   actions: read
   contents: read
@@ -108,6 +113,8 @@ jobs:
           sh tests/native/run_common_tcp_service_tests.sh
           sh tests/native/run_ct_application_build_info_tests.sh
           python3 tests/native/test_ct_delivery_package.py
+          python3 tests/native/test_localization_runtime.py
+          python3 tests/native/test_localization_catalogs.py
   firmware:
     name: Standalone CT ${{ matrix.target }}
     needs: native-tests
@@ -172,6 +179,7 @@ jobs:
         env:
           CT_VERSION: ${{ steps.identity.outputs.version }}
           CT_COMMIT: ${{ steps.identity.outputs.commit }}
+          CT_LOCALIZATION_LOCALES: ${{ inputs.localization_locales || 'en,uk,ru' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -191,6 +199,11 @@ jobs:
           mkdir -p "$DEST"
           cp "$SOURCE/ct_transition_v0_1.ino" "$DEST/"
           cp "$SOURCE"/*.h "$DEST/"
+          python3 tools/localization/build_catalogs.py \
+            --catalog localization/ct.json \
+            --locales "$CT_LOCALIZATION_LOCALES" \
+            --output-cpp "$DEST/ct_localization_generated.h" \
+            --output-js "$DEST/ct_localization_generated.js"
           export CT_VERSION SOURCE_VERSION DEST
           python3 - <<'PY'
           import os, re

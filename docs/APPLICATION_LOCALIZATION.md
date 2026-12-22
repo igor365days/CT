@@ -1,6 +1,6 @@
 # APPLICATION localization standard
 
-Status: normative developer guide. The CT localization runtime and generator are available in the validated CT candidate described under **CT dependency gate**; they are not yet part of the published CT v1.1.0 main baseline.
+Status: normative developer guide. The CT localization runtime and generator are being consolidated through the CT platform-completion candidate. Do not change an APPLICATION production CT pin until the implementation is merged into CT main, exact-head CI is green, and physical acceptance is recorded.
 
 ## 1. Purpose and ownership
 
@@ -20,15 +20,17 @@ The runtime composition remains one selected APPLICATION. This localization cont
 
 The public localization API and generator must exist in the exact CT revision used by an APPLICATION build. Do not infer availability from a CT version label or a moving branch name.
 
-The localization-enabled CT implementation is in [CT PR #43](https://github.com/igor365days/CT/pull/43), branch **fix/auth-redirect-after-language-post**, code candidate **ef6a211db682dfa9d0b61961cea861279f370471**. Its validation-only PR [#44](https://github.com/igor365days/CT/pull/44) records successful localization validation, native tests, standalone builds, APPLICATION integration builds for both targets, baseline audit, and release dry-run on the exact candidate. PR #43 is Draft and PR #44 is validation-only; both are open and unmerged at the time this guide is written.
+The implementation source is being consolidated into the CT branch `feat/localization-platform-completion`, based on current CT main. The earlier implementation PR [#43](https://github.com/igor365days/CT/pull/43) and validation-only PR [#44](https://github.com/igor365days/CT/pull/44) are historical validation vehicles; PR #44 must never be merged. The clean implementation PR and its exact head SHA are recorded in `docs/STATUS.md` after creation.
+
+The implementation candidate has passed the five automated workflow classes on its earlier exact head, but physical OTA, locale switching/persistence and expired-session recovery are still outstanding. The candidate is not yet an approved production dependency.
 
 Therefore:
 
-1. CT v1.1.0 / current CT main at **12d2b48de9e5bb0f5a0dbc01ea1cea5c0e0f90dc** is **not** the localization-enabled dependency.
-2. An APPLICATION may implement against the API only after the selected CT commit contains the public header, runtime implementation, generated browser resource handler, and catalog generator.
-3. Pin the exact approved CT commit SHA in integration CI and record the resolved SHA in the build manifest.
-4. Do not change the application's production CT pin merely to begin catalog preparation. Keep the localization migration isolated until the compatible CT dependency is approved and the integration workflow can build it.
-5. Recheck the CT PR and current main before starting implementation; this section is a dated dependency checkpoint, not a promise that the candidate remains the newest revision.
+1. The current CT main does not yet contain the localization runtime/generator and must not be used as the localization-enabled dependency.
+2. An APPLICATION may prepare its catalog and inventory independently, but must not change its production CT pin or claim runtime integration until the approved CT main revision contains the public header, runtime, browser resource handler and generator.
+3. Pin the exact merged CT main commit SHA in integration CI and record the resolved SHA in the build manifest.
+4. The application must use CT's active locale and public APIs. It must not create its own selector, locale persistence, NVS key, or translation runtime.
+5. Recheck the live CT dependency gate before application integration; never use a moving branch name as the production pin.
 
 ## 3. Application catalog
 

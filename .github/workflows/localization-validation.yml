@@ -1,0 +1,73 @@
+name: CT localization validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "localization/**"
+      - "tools/localization/**"
+      - "tests/native/test_localization_catalogs.py"
+      - "tests/native/test_localization_runtime.py"
+      - "projects/ct_transition_v0_1/ct_localization.h"
+      - "projects/ct_transition_v0_1/ct_transition_v0_1.ino"
+      - ".github/workflows/localization-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "localization/**"
+      - "tools/localization/**"
+      - "tests/native/test_localization_catalogs.py"
+      - "tests/native/test_localization_runtime.py"
+      - "projects/ct_transition_v0_1/ct_localization.h"
+      - "projects/ct_transition_v0_1/ct_localization_generated.h"
+      - "projects/ct_transition_v0_1/ct_localization_generated.js"
+      - "projects/ct_transition_v0_1/ct_transition_v0_1.ino"
+      - ".github/workflows/localization-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate catalogs and generator behavior
+        run: |
+          python3 tests/native/test_localization_catalogs.py
+          python3 tests/native/test_localization_runtime.py
+          python3 tools/localization/build_catalogs.py \
+            --catalog localization/ct.json \
+            --locales en,uk,ru \
+            --output-cpp /tmp/ct_localization_generated.h \
+            --output-js /tmp/ct_localization_generated.js
+          python3 tools/localization/build_catalogs.py \
+            --catalog localization/ct.json \
+            --locales en,uk,ru \
+            --output-cpp /tmp/ct_localization_generated_repeat.h \
+            --output-js /tmp/ct_localization_generated_repeat.js
+          cmp /tmp/ct_localization_generated.h /tmp/ct_localization_generated_repeat.h
+          cmp /tmp/ct_localization_generated.js /tmp/ct_localization_generated_repeat.js
+          python3 tools/localization/build_catalogs.py \
+            --catalog localization/ct.json \
+            --locales en,uk \
+            --output-cpp /tmp/ct_localization_en_uk.h \
+            --output-js /tmp/ct_localization_en_uk.js
+          grep -q 'CT_LOCALIZATION_LANGUAGE_COUNT = 2' /tmp/ct_localization_en_uk.h
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          text = Path("/tmp/ct_localization_en_uk.js").read_text(encoding="utf-8")
+          if 'locales:["en", "uk"]' not in text:
+              raise SystemExit("Generated browser catalog has an unexpected locale list")
+          match = re.search(r"const messages=Object.freeze\((.*)\);", text)
+          if not match:
+              raise SystemExit("Generated browser catalog messages object not found")
+          messages = json.loads(match.group(1))
+          if any("ru" in entry for entry in messages.values()):
+              raise SystemExit("Russian resources must not be generated for en,uk.")
+          PY
