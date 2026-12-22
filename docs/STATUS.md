@@ -210,3 +210,13 @@ The small variation between the page header and detailed memory panel reflects s
 - Clean consolidation branch `feat/localization-platform-completion` is based on the current main and adds application-catalog composition coverage plus catalog validation to the regular platform and release native-test suites. Generated C++/JavaScript catalog resources are not committed: native tests generate them in temporary directories, and firmware workflows generate them only in the staged sketch. Fresh CI on its exact PR head is required.
 - Physical acceptance remains outstanding on both boards: OTA installation, switching `en/uk/ru`, persistence after restart/power-cycle, and recovery after session expiry during `/language-save` POST.
 - Do not update ScalePrinter's production CT pin until the implementation is merged and the exact resulting CT main SHA is approved. Do not merge the validation-only PR #44 or publish a stable release as part of this work.
+
+## Localization physical acceptance update — 2026-12-22
+
+- The user installed and tested CT 1.1.0-dev candidate build `7543cb60` on ESP32-C3 (delivery source commit `7543cb60f772e677c41de3b66fd4d3fe3c8af406`).
+- The user confirmed that the interface switches correctly to the selected locale in different interface modes.
+- The user explicitly confirmed that the language selector always displays native language names, independent of the active UI locale: `English`, `Українська`, `Русский`.
+- This closes the reported physical UI acceptance item for locale switching and selector labels on the tested ESP32-C3.
+- This confirmation does not establish physical OTA/localization acceptance on Classic ESP32, nor does it independently establish persistence after power-cycle or expired-session `/language-save` recovery on this candidate. Those checks remain outstanding unless separately recorded.
+- Exact candidate CI after the selector fix and regression-test update: localization validation #173, platform validation/delivery #282, CT + ScalePrinter integration #275, localization baseline resource audit #128, and CT release dry-run #196 — all passed. Stable publication was not performed.
+- PR #48 remains Draft and unmerged; CT main and the ScalePrinter production CT pin remain unchanged.
