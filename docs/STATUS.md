@@ -217,6 +217,6 @@ The small variation between the page header and detailed memory panel reflects s
 - The user confirmed that the interface switches correctly to the selected locale in different interface modes.
 - The user explicitly confirmed that the language selector always displays native language names, independent of the active UI locale: `English`, `Українська`, `Русский`.
 - This closes the reported physical UI acceptance item for locale switching and selector labels on the tested ESP32-C3.
-- This confirmation does not establish physical OTA/localization acceptance on Classic ESP32, nor does it independently establish persistence after power-cycle or expired-session `/language-save` recovery on this candidate. Those checks remain outstanding unless separately recorded.
+- The user additionally confirmed that physical acceptance on Classic ESP32 and recovery after web-session expiry during `/language-save` are successful. These checks are accepted as user-confirmed; no independent lab logs or measurements were supplied.
 - Exact candidate CI after the selector fix and regression-test update: localization validation #173, platform validation/delivery #282, CT + ScalePrinter integration #275, localization baseline resource audit #128, and CT release dry-run #196 — all passed. Stable publication was not performed.
 - PR #48 remains Draft and unmerged; CT main and the ScalePrinter production CT pin remain unchanged.
