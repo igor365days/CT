@@ -251,15 +251,18 @@ def check_dashboard_stable_keys() -> None:
     header_start = ino.rfind("void htmlHeaderStream(HtmlStreamWriter& html, const char* titleKey)")
     header_end = ino.find("void htmlFooterStream(HtmlStreamWriter& html)", header_start)
     header = ino[header_start:header_end]
+    for key in ["ct.navigation.device_settings", "ct.navigation.language"]:
+        if key not in header:
+            raise SystemExit("Shared navigation missing stable key: " + key)
+    for label in ['html += "English"', 'html += "Українська"', 'html += "Русский"']:
+        if label not in header:
+            raise SystemExit("Language selector missing native-language label: " + label)
     for key in [
-        "ct.navigation.device_settings", "ct.navigation.language",
         "ct.localization.language.english", "ct.localization.language.ukrainian",
         "ct.localization.language.russian",
     ]:
-        if key not in header:
-            raise SystemExit("Shared navigation or locale selector missing stable key: " + key)
-    if 'html += "Українська"' in header or 'html += "Русский"' in header:
-        raise SystemExit("Language selector labels must use translated catalog values")
+        if key in header:
+            raise SystemExit("Language selector labels must not depend on active locale: " + key)
 
 
 def check_page_titles_use_stable_keys() -> None:
