@@ -4030,11 +4030,11 @@ void htmlHeaderStream(HtmlStreamWriter& html, const char* titleKey)
         if (uiLanguage == language) html += " selected";
         html += ">";
         if (strcmp(language, "uk") == 0)
-            html += commonLocalizationTranslate("ct.localization.language.ukrainian", uiLanguage.c_str());
+            html += "Українська";
         else if (strcmp(language, "ru") == 0)
-            html += commonLocalizationTranslate("ct.localization.language.russian", uiLanguage.c_str());
+            html += "Русский";
         else if (strcmp(language, "en") == 0)
-            html += commonLocalizationTranslate("ct.localization.language.english", uiLanguage.c_str());
+            html += "English";
         else html += language;
         html += "</option>";
     }
