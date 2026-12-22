@@ -1,6 +1,6 @@
 # APPLICATION localization standard
 
-Status: normative developer guide. The CT localization runtime and generator are being consolidated through the CT platform-completion candidate. Do not change an APPLICATION production CT pin until the implementation is merged into CT main, exact-head CI is green, and physical acceptance is recorded.
+Status: normative developer guide. The CT localization platform foundation is implemented and merged into CT `main` by PR #48 (`c641039f4c81f65dc463746ce0cf2486802a7b9e`). The public runtime/API, generated browser resource, catalog generator, and CT + selected APPLICATION build composition are available in this revision. Exact-head CI passed on PR #48 head; physical acceptance of the CT language-selection/runtime candidate was confirmed on ESP32-C3 and Classic ESP32. APPLICATION repositories must still validate their own catalog integration, firmware builds, and application UI behavior before adopting the dependency in production.
 
 ## 1. Purpose and ownership
 
@@ -18,19 +18,38 @@ The runtime composition remains one selected APPLICATION. This localization cont
 
 ## 2. CT dependency gate
 
-The public localization API and generator must exist in the exact CT revision used by an APPLICATION build. Do not infer availability from a CT version label or a moving branch name.
+The localization platform foundation is present in CT `main`.
 
-The implementation source is being consolidated into the CT branch `feat/localization-platform-completion`, based on current CT main. The earlier implementation PR [#43](https://github.com/igor365days/CT/pull/43) and validation-only PR [#44](https://github.com/igor365days/CT/pull/44) are historical validation vehicles; PR #44 must never be merged. The clean implementation PR and its exact head SHA are recorded in `docs/STATUS.md` after creation.
+- Merged implementation: [CT PR #48](https://github.com/igor365days/CT/pull/48).
+- Exact merged `main` commit: `c641039f4c81f65dc463746ce0cf2486802a7b9e`.
+- Public C++ header/runtime: `projects/ct_transition_v0_1/ct_localization.h` and its implementation.
+- Browser resource endpoint/API: `/common-localization.js`, `window.commonTranslateKey(...)`, and `window.CT_UI_LANGUAGE`.
+- Build-time generator: `tools/localization/build_catalogs.py`.
+- CT catalog: `localization/ct.json`, with locales `en`, `uk`, and `ru`.
+- Build composition: standalone CT uses only the CT catalog; CT + APPLICATION uses the CT catalog and only the selected APPLICATION catalog.
 
-The implementation candidate has passed the five automated workflow classes on its earlier exact head, but physical OTA, locale switching/persistence and expired-session recovery are still outstanding. The candidate is not yet an approved production dependency.
+### Verification record for PR #48
 
-Therefore:
+All five required workflow classes passed on the exact PR head `20fece18795c4d23d53b5bf61baf1b9243be6845`:
 
-1. The current CT main does not yet contain the localization runtime/generator and must not be used as the localization-enabled dependency.
-2. An APPLICATION may prepare its catalog and inventory independently, but must not change its production CT pin or claim runtime integration until the approved CT main revision contains the public header, runtime, browser resource handler and generator.
-3. Pin the exact merged CT main commit SHA in integration CI and record the resolved SHA in the build manifest.
-4. The application must use CT's active locale and public APIs. It must not create its own selector, locale persistence, NVS key, or translation runtime.
-5. Recheck the live CT dependency gate before application integration; never use a moving branch name as the production pin.
+- Localization validation.
+- CT + ScalePrinter integration, ESP32-C3 and Classic ESP32.
+- Localization baseline resource audit, both targets.
+- CT platform validation and delivery, native tests and standalone builds for both targets.
+- CT release validation, native tests, both standalone builds and package verification; stable publication was skipped as expected for a PR.
+
+The PR was merged into `main` as `c641039f4c81f65dc463746ce0cf2486802a7b9e`.
+
+Physical acceptance of CT candidate build `7543cb60` was confirmed by the user for ESP32-C3 and Classic ESP32, including locale switching, selector labels, and recovery after an expired web session during `/language-save`. These are user-confirmed hardware results; no independent laboratory logs or measurements were supplied. No stable CT tag or GitHub Release was created by PR #48.
+
+### APPLICATION integration requirements
+
+1. Pin the exact CT commit `c641039f4c81f65dc463746ce0cf2486802a7b9e` for the initial localization integration, after checking compatibility with the application's current build composition. Do not use a moving branch name as a production pin.
+2. Record the resolved CT SHA in integration CI and the build manifest.
+3. Use CT's active locale and public APIs. Do not create an APPLICATION selector, locale persistence, NVS key, or translation runtime.
+4. Generate the combined catalog at build time using the CT catalog and only the selected APPLICATION catalog.
+5. Validate the application's own catalog, integration build, browser resource loading, and translated UI behavior. CT's completed physical acceptance does not replace application-level physical validation.
+6. Recheck the live CT dependency and compatibility before changing the pin in later work.
 
 ## 3. Application catalog
 
