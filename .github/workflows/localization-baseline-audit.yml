@@ -28,6 +28,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.base.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: arduino/setup-arduino-cli@v2
       - name: Install Espressif Arduino core
         run: |
@@ -37,6 +40,8 @@ jobs:
           arduino-cli core update-index
           arduino-cli core install esp32:esp32@3.3.12
       - name: Stage main baseline with matching build identity
+        env:
+          CT_LOCALIZATION_LOCALES: en,uk,ru
         shell: bash
         run: |
           set -euo pipefail
@@ -45,6 +50,11 @@ jobs:
           mkdir -p "$DEST"
           cp "$SOURCE/ct_transition_v0_1.ino" "$DEST/"
           cp "$SOURCE"/*.h "$DEST/"
+          python3 tools/localization/build_catalogs.py \
+            --catalog localization/ct.json \
+            --locales "$CT_LOCALIZATION_LOCALES" \
+            --output-cpp "$DEST/ct_localization_generated.h" \
+            --output-js "$DEST/ct_localization_generated.js"
           cat > "$DEST/ct_build_info.h" <<EOF
           #pragma once
           #define CT_BUILD_COMMIT "$GITHUB_SHA"
