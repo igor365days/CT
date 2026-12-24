@@ -305,8 +305,8 @@ def check_firmware_browser_wiring() -> None:
     if any(token not in language_handler for token in required):
         raise SystemExit("Language selector validation, persistence or redirect wiring changed")
 
-    if "data-submit-on-change" not in ino or "select.form.submit()" not in ino:
-        raise SystemExit("Language selector change must submit the CT-owned locale form")
+    if "data-submit-on-change" not in ino or "form.dataset.commonSubmitting='1'" not in ino or "HTMLFormElement.prototype.submit.call(form)" not in ino:
+        raise SystemExit("Language selector must submit once and guard overlapping locale changes")
     route = ino.find('"/common-localization.js"')
     route_handler = ino.find("handleCommonLocalizationScript", route)
     if route < 0 or route_handler < 0:

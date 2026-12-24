@@ -166,7 +166,13 @@ document.addEventListener('click',function(e){
 
 document.addEventListener('change',function(e){
  const select=e.target.closest('[data-submit-on-change]');
- if(select&&select.form)select.form.submit();
+ if(!select||!select.form)return;
+ const form=select.form;
+ // A locale change navigates away after saving. Ignore further changes until
+ // that navigation completes so rapid selections cannot race multiple POSTs.
+ if(form.dataset.commonSubmitting==='1')return;
+ form.dataset.commonSubmitting='1';
+ HTMLFormElement.prototype.submit.call(form);
 });
 
 document.addEventListener('submit',function(e){
