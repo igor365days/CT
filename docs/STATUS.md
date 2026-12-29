@@ -120,7 +120,7 @@ The governing policy is in RELEASING.md.
 - Added regular-file-only removal. Existing directory clearing API remains unchanged; no recursive deletion or automatic cleanup is introduced by this change.
 - Initial filesystem mount now uses `LittleFS.begin(false)`; mount failure does not request formatting.
 - API details and APPLICATION ownership/cleanup requirements: `docs/APPLICATION_FILE_STORAGE.md`.
-- Earlier candidate `cbad91615cd8a608ff4aba9b024c6a5a0d60f3a6` passed native tests, baseline audit, standalone builds and both integration builds. The final consolidated candidate is `4cc3528180aa417b7718f753aa46a36ea603cd52`; its exact-head native, baseline, standalone and CT + ScalePrinter integration workflows are queued/pending.
+- Exact PR head `fce496a145e130d738963374a19233d39fc3a8e0` passed native CT contract tests, standalone ESP32-C3 and Classic ESP32 builds, main baseline audit for both boards, CT + ScalePrinter integration builds for both boards, and release/package verification. Stable publication was skipped as expected for a PR. These CI results do not replace physical filesystem tests.
 - CI does not establish physical filesystem behavior; hardware tests remain separate.
 
 ## Open work
