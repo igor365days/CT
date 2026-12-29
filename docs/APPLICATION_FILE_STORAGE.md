@@ -21,18 +21,19 @@ CT owns the LittleFS volume and all filesystem handles. APPLICATION code must us
 
 ## Bounded inventory
 
-`commonAppFileInventoryNext(directoryPath, predicate, context, resultPath, resultCapacity, found, isDirectory, fileSize)` scans one directory level and returns at most one matching entry.
+`commonAppFileInventoryNext(directoryPath, afterPath, predicate, context, resultPath, resultCapacity, found, isDirectory, fileSize)` returns the lexicographically next matching direct child. Pass `nullptr` or an empty string for `afterPath` on the first call, then pass the previously returned path to continue.
 
 - Each result provides an absolute path, file/directory flag and file size. Directory size is reported as zero.
 - APPLICATION supplies the predicate, context and fixed output buffer. No directory list or heap-backed collection is created by CT.
 - CT closes the entry and directory handles before returning. No LittleFS object or iterator crosses the API boundary.
-- A successful result with `found=false` means the scan completed and no entry matched. A false return means the scan was incomplete or the request invalid; cleanup must stop.
+- Each call scans the complete directory and selects the lexicographically smallest matching path greater than `afterPath`. This makes continuation deterministic regardless of LittleFS enumeration order. The predicate must be a side-effect-free filter.
+- A successful result with `found=false` means the scan completed and no later entry matched. A false return means the scan was incomplete or the request invalid; cleanup must stop.
 - A missing directory is treated as an empty directory. To inspect the root, pass `/`; to descend, pass the returned directory path on the next call.
-- Rescan after every mutation. Do not depend on directory order or retain iterators between calls.
+- No iterator or handle is retained between calls. The caller owns the continuation path; after a mutation, restart with an empty cursor so newly added or renamed entries are not skipped.
 - The path bound is 63 bytes plus NUL. The caller's output capacity must include the terminator.
 - The operation is synchronous and intended for on-demand diagnostics and maintenance, not polling or background work.
 
-The existing `commonAppFileFindDirectoryEntry()` remains source-compatible, including its original predicate signature (path, directory flag, context). It continues to return only a matching path. The additive metadata-aware inventory API supplies file size without changing existing APPLICATION call sites.
+The existing `commonAppFileFindDirectoryEntry()` remains source-compatible, including its original predicate signature (path, directory flag, context). It continues to return only a matching path. The metadata-aware inventory API is additive and uses a continuation cursor to provide deterministic enumeration.
 
 ## Safe maintenance operations
 
