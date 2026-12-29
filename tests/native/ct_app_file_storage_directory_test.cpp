@@ -221,6 +221,23 @@ int main(){
                                       inventoryPath,sizeof(inventoryPath),
                                       inventoryFound,inventoryDirectory,inventorySize));
     assert(!inventoryFound && inventoryPath[0]=='\0' && openHandles==0);
+
+    // The continuation cursor may be reused as the output buffer.
+    char inPlacePath[64] = {};
+    for (const char* expected : expectedPaths) {
+        assert(commonAppFileInventoryNext("/templates",
+                                          inPlacePath[0] == '\0' ? nullptr : inPlacePath,
+                                          matchAllMetadata, nullptr,
+                                          inPlacePath, sizeof(inPlacePath),
+                                          inventoryFound, inventoryDirectory,
+                                          inventorySize));
+        assert(inventoryFound && std::strcmp(inPlacePath, expected)==0);
+    }
+    assert(commonAppFileInventoryNext("/templates",inPlacePath,matchAllMetadata,nullptr,
+                                      inPlacePath,sizeof(inPlacePath),inventoryFound,
+                                      inventoryDirectory,inventorySize));
+    assert(!inventoryFound && inPlacePath[0]=='\0' && openHandles==0);
+
     assert(!commonAppFileInventoryNext("/templates","/elsewhere/file",
                                        matchAllMetadata,nullptr,inventoryPath,
                                        sizeof(inventoryPath),inventoryFound,
