@@ -325,6 +325,16 @@ inline bool commonAppFileFindDirectoryEntry(
         &legacy, resultPath, resultCapacity, found);
 }
 
+// Inventory uses canonical absolute directory paths so returned child paths
+// have one unambiguous representation. The root is the sole trailing-slash path.
+inline bool commonAppFileInventoryDirectoryPathValid(const char* path)
+{
+    if (!commonAppFileDirectoryPathValid(path)) return false;
+    if (strcmp(path, "/") == 0) return true;
+    const size_t length = strlen(path);
+    return path[length - 1] != '/' && strstr(path, "//") == nullptr;
+}
+
 // Validate a continuation cursor as one direct child of the scanned directory.
 inline bool commonAppFileInventoryCursorValid(const char* directoryPath,
                                               const char* afterPath)
@@ -363,7 +373,7 @@ inline bool commonAppFileInventoryNext(
     resultIsDirectory = false;
     resultFileSize = 0;
     if (resultPath != nullptr && resultCapacity > 0) resultPath[0] = '\0';
-    if (!commonAppFileDirectoryPathValid(directoryPath) ||
+    if (!commonAppFileInventoryDirectoryPathValid(directoryPath) ||
         !commonAppFileInventoryCursorValid(directoryPath, afterPath) ||
         predicate == nullptr || resultPath == nullptr || resultCapacity == 0 ||
         !commonAppFileEnsureMounted()) return false;
