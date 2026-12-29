@@ -1,8 +1,26 @@
 #include "../ct_application_lifecycle.h"
 #include "../ct_application_runtime_control.h"
+#include "../ct_web_session.h"
 
 #include <cassert>
 #include <iostream>
+
+static void testWebSessionIdleExpiryIsWrapSafe()
+{
+    const uint32_t timeoutMs = 30UL * 60UL * 1000UL;
+
+    assert(!commonWebSessionIdleExpired(1000U, 1000U, timeoutMs));
+    assert(!commonWebSessionIdleExpired(1000U + timeoutMs - 1U, 1000U, timeoutMs));
+    assert(commonWebSessionIdleExpired(1000U + timeoutMs, 1000U, timeoutMs));
+
+    // millis() wraps from UINT32_MAX to zero; elapsed subtraction remains valid.
+    const uint32_t lastActivity = UINT32_MAX - 500U;
+    assert(!commonWebSessionIdleExpired(lastActivity + timeoutMs - 1U,
+                                        lastActivity, timeoutMs));
+    assert(commonWebSessionIdleExpired(lastActivity + timeoutMs,
+                                       lastActivity, timeoutMs));
+}
+
 
 static void testTransitionMatrix()
 {
@@ -255,6 +273,7 @@ static void testRestartTaskSelection()
 
 int main()
 {
+    testWebSessionIdleExpiryIsWrapSafe();
     testTransitionMatrix();
     testReportStateAndDiagnostics();
     testStopCleanupFailureRemainsFaulted();
