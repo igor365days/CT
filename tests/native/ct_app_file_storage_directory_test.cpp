@@ -202,7 +202,7 @@ int main(){
     char cursor[64] = {};
     for (const char* expected : expectedPaths) {
         assert(commonAppFileInventoryNext("/templates",
-                                          cursor[0] == '\\0' ? nullptr : cursor,
+                                          cursor[0] == '\0' ? nullptr : cursor,
                                           matchAllMetadata, nullptr,
                                           inventoryPath, sizeof(inventoryPath),
                                           inventoryFound, inventoryDirectory,
@@ -219,7 +219,7 @@ int main(){
     assert(commonAppFileInventoryNext("/templates",cursor,matchAllMetadata,nullptr,
                                       inventoryPath,sizeof(inventoryPath),
                                       inventoryFound,inventoryDirectory,inventorySize));
-    assert(!inventoryFound && inventoryPath[0]=='\\0' && openHandles==0);
+    assert(!inventoryFound && inventoryPath[0]=='\0' && openHandles==0);
     assert(!commonAppFileInventoryNext("/templates","/elsewhere/file",
                                        matchAllMetadata,nullptr,inventoryPath,
                                        sizeof(inventoryPath),inventoryFound,
@@ -229,7 +229,7 @@ int main(){
     assert(!commonAppFileInventoryNext("/templates",nullptr,matchAllMetadata,nullptr,
                                        inventoryPath,sizeof(inventoryPath),
                                        inventoryFound,inventoryDirectory,inventorySize));
-    assert(!inventoryFound && inventoryPath[0]=='\\0' && openHandles==0);
+    assert(!inventoryFound && inventoryPath[0]=='\0' && openHandles==0);
     failAfterEntries=-1;
     LittleFS.reverseDirectoryOrder=false;
 
