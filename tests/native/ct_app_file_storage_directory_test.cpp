@@ -188,7 +188,7 @@ int main(){
     assert(!commonAppFileInventoryNext("/missing",nullptr,matchAllMetadata,nullptr,inventoryPath,
                                        sizeof(inventoryPath),inventoryFound,
                                        inventoryDirectory,inventorySize));
-    assert(!inventoryFound && inventoryPath[0]=='\\0' &&
+    assert(!inventoryFound && inventoryPath[0]=='\0' &&
            !inventoryDirectory && inventorySize==0 && openHandles==0);
 
     // Inventory continuation is deterministic even when LittleFS returns
