@@ -244,9 +244,9 @@ The small variation between the page header and detailed memory panel reflects s
 - PR #48 remains Draft and unmerged; CT main and the ScalePrinter production CT pin remain unchanged.
 
 
-## LittleFS capacity on /status — CI passed; hardware validation pending
+## LittleFS capacity on /status — merged and physically accepted
 
-- PR #54, branch `feature/app-filesystem-diagnostics`, HEAD `08a196d649af84f478deccd8c19532a367e0c31d`; CI tested the PR merge candidate `32009e1edb50da7054e40022e4244a9f6872acf5`.
+- PR #54 was squash-merged into `main` as `0b2ff093f285d11f7d5e51fa8292875266e4269e`. The implementation was validated in CI merge candidate `32009e1edb50da7054e40022e4244a9f6872acf5` before merge.
 - The authenticated `/status` page displays LittleFS total, used and free capacity using one synchronous CT-owned `commonAppFileCapacity()` snapshot per request. Values are shown in KiB, separately from Heap, physical Flash, firmware size and OTA free space.
 - API failure is rendered as unavailable, not as zero. Labels are localized in English, Ukrainian and Russian. No polling or background task was added.
 - CI passed: native CT tests, standalone ESP32-C3 and Classic ESP32 builds, localization validation, resource baseline audit, CT + ScalePrinter integration and complete delivery verification. Platform run #345: https://github.com/igor365days/CT/actions/runs/52532938809.
@@ -276,4 +276,17 @@ The small variation between the page header and detailed memory panel reflects s
 
 - This closes physical acceptance of the LittleFS /status capacity display for ESP32-C3 and Classic ESP32. The values are point-in-time observations from user-provided screenshots, not controlled stress tests or long-duration measurements. Inventory iteration, file removal, OTA update/rollback and filesystem failure recovery were not exercised by these screenshots.
 - After the documentation commit at PR head 786ac34fe718f4e94ce1c93baa089ac8b73939dc, all repeated CI workflows passed: platform validation #52535749946, localization validation #52535749952, localization baseline audit #52535750057, CT release validation #52535749941 and CT + ScalePrinter integration #52535750131.
-- PR #54 remains open and unmerged. No change has been made to main; no stable tag or release has been created.
+- Physical capacity-display acceptance is complete on both targets. PR #54 is merged; no stable tag or release was created by that PR.
+
+
+## Web session idle timeout — current-main candidate
+
+- Adds a server-enforced 30-minute inactivity limit for the web-admin session. The successful login initializes the deadline; wrap-safe elapsed-time comparison enforces expiry.
+- Actual browser interaction (pointer, keyboard, touch, input/change/submit and scroll) sends event-driven activity reports, throttled to at most one per minute. No periodic keepalive task or timer is introduced.
+- Authenticated interactive protected requests also refresh the deadline. Background heap diagnostics, APPLICATION action-status polling and OTA/restart recovery probes are excluded.
+- Expired sessions return HTTP 401 from the activity endpoint; the browser returns to login while preserving the current safe GET page. The public login page does not send activity reports.
+- The existing boot-scoped session token, protected POST safe-GET recovery, password handling, NVS, localization, and CT/APPLICATION boundary remain unchanged.
+- Ported from the previously validated PR #45 implementation onto current main after the localization/authentication stack had landed. Exact PR-head CI passed: native CT tests, standalone ESP32-C3 and Classic ESP32 builds/delivery, CT + ScalePrinter integration on both targets, localization validation, main-baseline resource audit and release validation (stable publication skipped). Runs: platform #52540658713; integration #52540658721; localization #52540658497; resource baseline #52540658604; release #52540658567.
+- Exact merge-candidate source commit from the verified delivery manifest: 99852a7e8abb407b3757673c034d343fb36f8dfb (PR head 840832a3269acaf941ecd59b44a5027d380594b7). Complete six-file delivery artifact: [18152832997](https://github.com/igor365days/CT/actions/runs/52540658713/artifacts/18152832997). ZIP and source ZIP integrity passed; all five SHA-256 entries matched; OTA image magic and chip IDs were independently verified.
+- Current-main compile resource comparison, Arduino ESP32 core 3.3.12 / min_spiffs: ESP32-C3 Flash 1,383,511 → 1,385,043 B (+1,532 B), static RAM 40,504 → 40,512 B (+8 B); Classic ESP32 Flash 1,290,548 → 1,292,080 B (+1,532 B), static RAM 50,096 → 50,104 B (+8 B). These are build-time metrics only, not runtime Heap/Stack/CPU measurements.
+- Physical OTA and 30-minute expiry/refresh behavior remain unverified on hardware. The timeout is a compile-time 30-minute CT policy, not a user-configurable setting. PR #55 remains Draft and unmerged.
