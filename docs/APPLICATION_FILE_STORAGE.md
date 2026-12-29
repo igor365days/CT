@@ -33,7 +33,7 @@ CT owns the LittleFS volume and all filesystem handles. APPLICATION code must us
 - The path bound is 63 bytes plus NUL. The caller's output capacity must include the terminator.
 - Directory scans close CT's single shared APPLICATION file slot before opening the directory. Do not call inventory/find while an upload or other shared-slot file operation is active. The operation is synchronous and intended for on-demand diagnostics and maintenance, not polling or background work.
 
-The existing `commonAppFileFindDirectoryEntry()` remains source-compatible, including its original predicate signature (path, directory flag, context). Its predicate now runs only after the bounded inventory call has returned and all filesystem handles are closed. This preserves the contract while making callback-driven lookup deterministic; the legacy find operation may rescan the directory for each candidate. The metadata-aware inventory API is additive and is preferred for complete enumeration.
+The existing `commonAppFileFindDirectoryEntry()` remains source-compatible, including its original predicate signature (path, directory flag, context). Its predicate now runs only after the bounded inventory call has returned and all filesystem handles are closed. The predicate should be a side-effect-free filter over the supplied path/type/size/context; it must not mutate the directory or open a persistent shared file slot. This preserves the contract while making callback-driven lookup deterministic; the legacy find operation may rescan the directory for each candidate. The metadata-aware inventory API is additive and is preferred for complete enumeration.
 
 ## Safe maintenance operations
 
