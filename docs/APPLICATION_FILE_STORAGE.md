@@ -23,7 +23,7 @@ CT owns the LittleFS volume and all filesystem handles. APPLICATION code must us
 
 `commonAppFileInventoryNext(directoryPath, afterPath, predicate, context, resultPath, resultCapacity, found, isDirectory, fileSize)` returns the lexicographically next matching direct child. Pass `nullptr` or an empty string for `afterPath` on the first call, then pass the previously returned path to continue.
 
-- Each result provides an absolute path, file/directory flag and file size. Directory size is reported as zero.
+- Each result provides an absolute path, file/directory flag and file size. Directory size is reported as zero. Use canonical directory paths without a trailing slash or repeated slash; `/` is the root exception.
 - APPLICATION supplies a side-effect-free predicate, context, continuation path and fixed output buffer. No directory list or heap-backed collection is created by CT. The filesystem's `String` result from `File::name()` remains temporary and local to each entry.
 - CT closes the entry and directory handles before returning. No LittleFS object or iterator crosses the API boundary.
 - Each call scans the complete directory and selects the lexicographically smallest matching path greater than `afterPath`. This makes continuation deterministic regardless of LittleFS enumeration order. The predicate must be a side-effect-free filter. Each call costs O(N) directory work; a complete walk by repeated calls costs O(N²), trading CPU time for fixed memory and closed handles.
