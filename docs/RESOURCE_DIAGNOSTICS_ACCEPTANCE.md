@@ -53,3 +53,17 @@ The on-demand memory report is accepted as a standard COMMON feature for both te
 - No polling, background task, timer, history buffer or additional filesystem handle is introduced by the status display.
 - UI labels are provided through the CT localization catalog in English, Ukrainian and Russian.
 - Firmware compilation and catalog validation are CI checks; physical confirmation on ESP32-C3 and Classic ESP32 remains required.
+
+
+## LittleFS capacity display — CI result
+
+The authenticated CT `/status` page uses one synchronous `commonAppFileCapacity()` snapshot per request and displays total, used and free bytes in KiB. English, Ukrainian and Russian labels are localized. Failure is reported as unavailable. No periodic sampling or background work is added.
+
+PR merge-candidate build resource profile (ESP32 Arduino core 3.3.12, `min_spiffs`, locales `en,uk,ru`), compared with PR base SHA `8460e078887e58c15e20f91b861c69ab157a16bd`:
+
+| Target | Flash baseline | Flash candidate | Delta | Global RAM baseline | Global RAM candidate | Delta |
+|---|---:|---:|---:|---:|---:|---:|
+| ESP32-C3 | 1,346,501 B | 1,383,511 B | +37,010 B | 40,368 B | 40,504 B | +136 B |
+| Classic ESP32 | 1,257,864 B | 1,290,564 B | +32,700 B | 49,952 B | 50,096 B | +144 B |
+
+These are build-time measurements for the complete PR merge candidate, not runtime memory measurements or an isolated attribution to the LittleFS status block. CI passed for native tests, both standalone firmware targets, localization, baseline audit and CT + ScalePrinter integration. Physical confirmation remains pending.
