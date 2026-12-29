@@ -369,7 +369,9 @@ inline bool commonAppFileInventoryNext(
         !commonAppFileEnsureMounted()) return false;
 
     commonAppFileClose();
-    if (!LittleFS.exists(directoryPath)) return true;
+    // A missing path and an I/O failure may both make exists() return false.
+    // Treat either as an incomplete inventory rather than an empty directory.
+    if (!LittleFS.exists(directoryPath)) return false;
 
     File directory = LittleFS.open(directoryPath, "r");
     if (!directory || !directory.isDirectory()) {
