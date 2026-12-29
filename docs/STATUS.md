@@ -1,6 +1,6 @@
 # CT — current status
 
-Last updated: 2026-12-21. GitHub is the source of truth.
+Last updated: 2026-12-29. GitHub is the source of truth.
 
 ## Repository and product
 
@@ -110,6 +110,26 @@ The governing policy is in RELEASING.md.
 - Release workflow run 48764864466 completed with success. Native CT contract tests, standalone boundary validation, ESP32-C3 build, Classic ESP32 build, metadata/checksum generation, and GitHub Release publication all passed.
 - All four expected assets are published: ESP32-C3 firmware, Classic ESP32 firmware, build metadata, and SHA-256 checksum file. GitHub reports uploaded asset digests; independent download-and-recompute verification is not recorded here.
 - Physical hardware validation is recorded separately below. CI success and release publication are not evidence of physical hardware operation.
+
+
+## APPLICATION filesystem diagnostics — Issue #53
+
+- Implementation branch: `feature/app-filesystem-diagnostics`; PR [#54](https://github.com/igor365days/CT/pull/54). Not merged.
+- Added synchronous `CommonAppFileCapacity` reporting total/used/free bytes; the existing `commonAppFileFreeBytes()` API remains source-compatible and derives from the same snapshot.
+- Added `commonAppFileInventoryNext()`: one deterministic, lexicographically ordered direct-child result per call, with path, file/directory flag and file size. A caller-owned continuation path supports root inspection, descent and in-place cursor reuse. Missing/unopenable directories, invalid paths, path overflow and incomplete iteration fail closed.
+- The inventory API invokes no APPLICATION callbacks while filesystem handles are open. The existing `commonAppFileFindDirectoryEntry()` predicate signature remains source-compatible; its predicate now runs only after the inventory call has closed all handles.
+- Added `commonAppFileRemoveFile()` for one regular file only. No recursive deletion, automatic cleanup, format operation, partition change or data migration is introduced. Initial mount uses `LittleFS.begin(false)`.
+- Public contract, path limits, deterministic continuation, failure semantics, shared-slot behavior and APPLICATION ownership requirements: `docs/APPLICATION_FILE_STORAGE.md`.
+- Exact PR head `fc880a9d1b3e1b49b93e53240888b04f9a3caef2` passed:
+  - Native CT contract tests and standalone firmware builds for ESP32-C3 and Classic ESP32 — [platform validation #341](https://github.com/igor365days/CT/actions/runs/52529443941).
+  - Main baseline resource audit for both targets — [baseline audit #183](https://github.com/igor365days/CT/actions/runs/52529443977).
+  - CT + ScalePrinter integration builds for both targets — [integration #334](https://github.com/igor365days/CT/actions/runs/52529444095).
+  - Standalone CT delivery assembly and verification in platform validation #341. No stable publication is performed by a PR validation.
+- Compile-time resource comparison against the same main baseline/profile (Arduino ESP32 core 3.3.12, `min_spiffs`):
+  - Classic ESP32: Flash 1,257,864 bytes → 1,257,864 bytes; global RAM 49,952 bytes → 49,952 bytes.
+  - ESP32-C3: Flash 1,346,501 bytes → 1,346,509 bytes (+8 bytes); global RAM 40,368 bytes → 40,368 bytes.
+  - These are build-time figures, not runtime heap/stack/CPU measurements. No runtime or physical filesystem tests are claimed.
+- Physical filesystem validation remains separate. The new API is not a CT `/status` UI feature; APPLICATION-side diagnostic display and ownership-aware cleanup (including ScalePrinter template policy) remain out of scope for this CT PR.
 
 ## Open work
 
@@ -222,3 +242,38 @@ The small variation between the page header and detailed memory panel reflects s
 - The user additionally confirmed that physical acceptance on Classic ESP32 and recovery after web-session expiry during `/language-save` are successful. These checks are accepted as user-confirmed; no independent lab logs or measurements were supplied.
 - Exact candidate CI after the selector fix and regression-test update: localization validation #173, platform validation/delivery #282, CT + ScalePrinter integration #275, localization baseline resource audit #128, and CT release dry-run #196 — all passed. Stable publication was not performed.
 - PR #48 remains Draft and unmerged; CT main and the ScalePrinter production CT pin remain unchanged.
+
+
+## LittleFS capacity on /status — CI passed; hardware validation pending
+
+- PR #54, branch `feature/app-filesystem-diagnostics`, HEAD `08a196d649af84f478deccd8c19532a367e0c31d`; CI tested the PR merge candidate `32009e1edb50da7054e40022e4244a9f6872acf5`.
+- The authenticated `/status` page displays LittleFS total, used and free capacity using one synchronous CT-owned `commonAppFileCapacity()` snapshot per request. Values are shown in KiB, separately from Heap, physical Flash, firmware size and OTA free space.
+- API failure is rendered as unavailable, not as zero. Labels are localized in English, Ukrainian and Russian. No polling or background task was added.
+- CI passed: native CT tests, standalone ESP32-C3 and Classic ESP32 builds, localization validation, resource baseline audit, CT + ScalePrinter integration and complete delivery verification. Platform run #345: https://github.com/igor365days/CT/actions/runs/52532938809.
+- Build-time resource comparison against PR base SHA `8460e078887e58c15e20f91b861c69ab157a16bd`, Arduino ESP32 core 3.3.12, `min_spiffs`, locales `en,uk,ru`:
+  - ESP32-C3: Flash 1,346,501 → 1,383,511 bytes (+37,010); global RAM 40,368 → 40,504 bytes (+136).
+  - Classic ESP32: Flash 1,257,864 → 1,290,564 bytes (+32,700); global RAM 49,952 → 50,096 bytes (+144).
+  - These are compile-time figures only, not runtime Heap/stack/CPU measurements. The comparison covers the complete PR merge candidate, not an isolated measurement of the five localization labels or status block.
+- Complete development delivery archive: workflow run #345, artifact `18149736536`; six expected files and all five SHA-256 entries independently recalculated successfully. Physical hardware validation remains outstanding.
+
+
+## LittleFS physical acceptance — 2026-12-29
+
+- The user installed the PR #54 development build from CI run #345 and supplied /status screenshots from both supported targets. Both identify source commit 32009e1edb50da7054e40022e4244a9f6872acf5, CT v1.1.0-dev and CI build #345.
+- LittleFS capacity is displayed correctly on both boards and the reported values satisfy Total = Used + Free:
+
+| Metric | ESP32-C3 | Classic ESP32 (ESP32-D0WD-V3) |
+|---|---:|---:|
+| LittleFS total | 128 KB | 128 KB |
+| LittleFS used | 96 KB | 116 KB |
+| LittleFS free | 32 KB | 12 KB |
+| Free Heap at page snapshot | 182 KB | 210 KB |
+| Minimum free Heap since boot | 152 KB | 193 KB |
+| Largest free Heap block | 111 KB | 107 KB |
+| Loop-task free stack minimum | 4700 words | 4752 words |
+| Firmware size reported by device | 1351 KB | 1260 KB |
+| Free OTA space | 1920 KB | 1920 KB |
+
+- This closes physical acceptance of the LittleFS /status capacity display for ESP32-C3 and Classic ESP32. The values are point-in-time observations from user-provided screenshots, not controlled stress tests or long-duration measurements. Inventory iteration, file removal, OTA update/rollback and filesystem failure recovery were not exercised by these screenshots.
+- After the documentation commit at PR head 786ac34fe718f4e94ce1c93baa089ac8b73939dc, all repeated CI workflows passed: platform validation #52535749946, localization validation #52535749952, localization baseline audit #52535750057, CT release validation #52535749941 and CT + ScalePrinter integration #52535750131.
+- PR #54 remains open and unmerged. No change has been made to main; no stable tag or release has been created.
