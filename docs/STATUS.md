@@ -277,3 +277,14 @@ The small variation between the page header and detailed memory panel reflects s
 - This closes physical acceptance of the LittleFS /status capacity display for ESP32-C3 and Classic ESP32. The values are point-in-time observations from user-provided screenshots, not controlled stress tests or long-duration measurements. Inventory iteration, file removal, OTA update/rollback and filesystem failure recovery were not exercised by these screenshots.
 - After the documentation commit at PR head 786ac34fe718f4e94ce1c93baa089ac8b73939dc, all repeated CI workflows passed: platform validation #52535749946, localization validation #52535749952, localization baseline audit #52535750057, CT release validation #52535749941 and CT + ScalePrinter integration #52535750131.
 - PR #54 remains open and unmerged. No change has been made to main; no stable tag or release has been created.
+
+
+## Web session idle timeout — current-main candidate
+
+- Adds a server-enforced 30-minute inactivity limit for the web-admin session. The successful login initializes the deadline; wrap-safe elapsed-time comparison enforces expiry.
+- Actual browser interaction (pointer, keyboard, touch, input/change/submit and scroll) sends event-driven activity reports, throttled to at most one per minute. No periodic keepalive task or timer is introduced.
+- Authenticated interactive protected requests also refresh the deadline. Background heap diagnostics, APPLICATION action-status polling and OTA/restart recovery probes are excluded.
+- Expired sessions return HTTP 401 from the activity endpoint; the browser returns to login while preserving the current safe GET page. The public login page does not send activity reports.
+- The existing boot-scoped session token, protected POST safe-GET recovery, password handling, NVS, localization, and CT/APPLICATION boundary remain unchanged.
+- Ported from the previously validated PR #45 implementation onto current main after the localization/authentication stack had landed. Current-main CI and resource baseline are required before this candidate can be considered ready.
+- Physical OTA and 30-minute expiry/refresh behavior remain unverified on hardware. The timeout is a compile-time 30-minute CT policy, not a user-configurable setting.
