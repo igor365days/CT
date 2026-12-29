@@ -218,115 +218,8 @@ typedef bool (*CommonAppFileInventoryPredicate)(const char* entryPath,
                                                 size_t fileSize,
                                                 void* context);
 
-// Find one directory entry without exposing a LittleFS File/String handle to
-// APPLICATION. The caller can remove the returned entry and repeat the scan;
-// this avoids invalidating an active directory iterator during cleanup.
-// Find one matching direct child. The iterator and every entry handle are
-// closed before returning; no filesystem object crosses the API boundary.
-inline bool commonAppFileFindDirectoryEntryWithMetadata(
-    const char* directoryPath,
-    CommonAppFileInventoryPredicate predicate,
-    void* context,
-    char* resultPath,
-    size_t resultCapacity,
-    bool& found)
-{
-    found = false;
-    if (resultPath != nullptr && resultCapacity > 0) resultPath[0] = '\0';
-    if (!commonAppFileDirectoryPathValid(directoryPath) || predicate == nullptr ||
-        resultPath == nullptr || resultCapacity == 0 ||
-        !commonAppFileEnsureMounted())
-        return false;
-    commonAppFileClose();
-
-    if (!LittleFS.exists(directoryPath)) return true;
-    File directory = LittleFS.open(directoryPath, "r");
-    if (!directory || !directory.isDirectory()) {
-        directory.close();
-        return false;
-    }
-
-    bool ok = true;
-    while (true) {
-        // File::available() reports byte availability, not directory entries.
-        // Clear errno so EOF can be distinguished from a readdir/open failure.
-        errno = 0;
-        File entry = directory.openNextFile();
-        if (!entry) {
-            if (errno != 0) ok = false;
-            break;
-        }
-        String entryName = entry.name();
-        const bool isDirectory = entry.isDirectory();
-        const size_t fileSize = isDirectory ? 0 : entry.size();
-        entry.close();
-
-        char entryPath[64] = {};
-        const char* name = entryName.c_str();
-        int length = 0;
-        if (name != nullptr && name[0] == '/') {
-            length = snprintf(entryPath, sizeof(entryPath), "%s", name);
-        } else if (strcmp(directoryPath, "/") == 0) {
-            length = snprintf(entryPath, sizeof(entryPath), "/%s",
-                              name == nullptr ? "" : name);
-        } else {
-            length = snprintf(entryPath, sizeof(entryPath), "%s/%s",
-                              directoryPath, name == nullptr ? "" : name);
-        }
-        if (length <= 0 || static_cast<size_t>(length) >= sizeof(entryPath) ||
-            !commonAppFilePathValid(entryPath)) {
-            ok = false;
-            break;
-        }
-        if (predicate(entryPath, isDirectory, fileSize, context)) {
-            const size_t pathLength = strlen(entryPath);
-            if (pathLength + 1 > resultCapacity) {
-                ok = false;
-            } else {
-                memcpy(resultPath, entryPath, pathLength + 1);
-                found = true;
-            }
-            break;
-        }
-    }
-    directory.close();
-    if (!ok) {
-        resultPath[0] = '\0';
-        found = false;
-    }
-    return ok;
-}
-
-// Backward-compatible path/type lookup. The original predicate signature is
-// retained for existing APPLICATION source code.
-inline bool commonAppFileFindDirectoryEntry(
-    const char* directoryPath,
-    CommonAppFileEntryPredicate predicate,
-    void* context,
-    char* resultPath,
-    size_t resultCapacity,
-    bool& found)
-{
-    if (predicate == nullptr) {
-        found = false;
-        if (resultPath != nullptr && resultCapacity > 0) resultPath[0] = '\0';
-        return false;
-    }
-    struct LegacyContext {
-        CommonAppFileEntryPredicate predicate;
-        void* user;
-    } legacy = {predicate, context};
-    return commonAppFileFindDirectoryEntryWithMetadata(
-        directoryPath,
-        [](const char* path, bool isDirectory, size_t, void* opaque) -> bool {
-            LegacyContext* state = static_cast<LegacyContext*>(opaque);
-            return state->predicate(path, isDirectory, state->user);
-        },
-        &legacy, resultPath, resultCapacity, found);
-}
-
-// Inventory uses canonical absolute directory paths so returned child paths
-// have one unambiguous representation. The root is the sole trailing-slash path.
+// Inventory directory paths are canonical absolute paths. The root is the
+// only path with a trailing slash.
 inline bool commonAppFileInventoryDirectoryPathValid(const char* path)
 {
     if (!commonAppFileDirectoryPathValid(path)) return false;
@@ -354,15 +247,12 @@ inline bool commonAppFileInventoryCursorValid(const char* directoryPath,
     return child != nullptr && child[0] != '\0' && strchr(child, '/') == nullptr;
 }
 
-// Return the lexicographically next matching direct child after afterPath.
-// A full scan is intentional: LittleFS directory order is not an API contract.
-// One fixed candidate path is retained on the stack; no listing or heap buffer
-// is created, and the directory is closed before this function returns.
+// Return the lexicographically next direct child after afterPath. No APPLICATION
+// callback is invoked while a LittleFS handle is open. A full scan is intentional:
+// LittleFS directory order is not an API contract.
 inline bool commonAppFileInventoryNext(
     const char* directoryPath,
     const char* afterPath,
-    CommonAppFileInventoryPredicate predicate,
-    void* context,
     char* resultPath,
     size_t resultCapacity,
     bool& found,
@@ -376,7 +266,7 @@ inline bool commonAppFileInventoryNext(
     // for both afterPath and resultPath.
     if (!commonAppFileInventoryDirectoryPathValid(directoryPath) ||
         !commonAppFileInventoryCursorValid(directoryPath, afterPath) ||
-        predicate == nullptr || resultPath == nullptr || resultCapacity == 0 ||
+        resultPath == nullptr || resultCapacity == 0 ||
         !commonAppFileEnsureMounted()) {
         if (resultPath != nullptr && resultCapacity > 0) resultPath[0] = '\0';
         return false;
@@ -437,7 +327,6 @@ inline bool commonAppFileInventoryNext(
 
         if (afterPath != nullptr && afterPath[0] != '\0' &&
             strcmp(entryPath, afterPath) <= 0) continue;
-        if (!predicate(entryPath, isDirectory, fileSize, context)) continue;
 
         if (!candidateFound || strcmp(entryPath, candidatePath) < 0) {
             memcpy(candidatePath, entryPath, static_cast<size_t>(length) + 1);
@@ -466,6 +355,77 @@ inline bool commonAppFileInventoryNext(
         resultPath[0] = '\0';
     }
     return true;
+}
+
+// Backward-compatible predicate lookup. The predicate runs only after
+// commonAppFileInventoryNext() has returned and all LittleFS handles are closed.
+inline bool commonAppFileFindDirectoryEntryWithMetadata(
+    const char* directoryPath,
+    CommonAppFileInventoryPredicate predicate,
+    void* context,
+    char* resultPath,
+    size_t resultCapacity,
+    bool& found)
+{
+    found = false;
+    if (resultPath != nullptr && resultCapacity > 0) resultPath[0] = '\0';
+    if (!commonAppFileInventoryDirectoryPathValid(directoryPath) ||
+        predicate == nullptr || resultPath == nullptr || resultCapacity == 0)
+        return false;
+
+    char cursorPath[64] = {};
+    bool entryFound = false;
+    bool entryIsDirectory = false;
+    size_t entryFileSize = 0;
+    while (true) {
+        const char* afterPath = cursorPath[0] == '\0' ? nullptr : cursorPath;
+        if (!commonAppFileInventoryNext(directoryPath, afterPath,
+                                        cursorPath, sizeof(cursorPath),
+                                        entryFound, entryIsDirectory,
+                                        entryFileSize)) {
+            resultPath[0] = '\0';
+            return false;
+        }
+        if (!entryFound) return true;
+
+        if (predicate(cursorPath, entryIsDirectory, entryFileSize, context)) {
+            const size_t pathLength = strlen(cursorPath);
+            if (pathLength + 1 > resultCapacity) {
+                resultPath[0] = '\0';
+                return false;
+            }
+            memcpy(resultPath, cursorPath, pathLength + 1);
+            found = true;
+            return true;
+        }
+    }
+}
+
+// The original predicate signature is retained for existing APPLICATION code.
+inline bool commonAppFileFindDirectoryEntry(
+    const char* directoryPath,
+    CommonAppFileEntryPredicate predicate,
+    void* context,
+    char* resultPath,
+    size_t resultCapacity,
+    bool& found)
+{
+    if (predicate == nullptr) {
+        found = false;
+        if (resultPath != nullptr && resultCapacity > 0) resultPath[0] = '\0';
+        return false;
+    }
+    struct LegacyContext {
+        CommonAppFileEntryPredicate predicate;
+        void* user;
+    } legacy = {predicate, context};
+    return commonAppFileFindDirectoryEntryWithMetadata(
+        directoryPath,
+        [](const char* path, bool isDirectory, size_t, void* opaque) -> bool {
+            LegacyContext* state = static_cast<LegacyContext*>(opaque);
+            return state->predicate(path, isDirectory, state->user);
+        },
+        &legacy, resultPath, resultCapacity, found);
 }
 
 // Remove one regular file. Directory removal is deliberately not exposed.
