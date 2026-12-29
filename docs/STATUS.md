@@ -255,3 +255,25 @@ The small variation between the page header and detailed memory panel reflects s
   - Classic ESP32: Flash 1,257,864 → 1,290,564 bytes (+32,700); global RAM 49,952 → 50,096 bytes (+144).
   - These are compile-time figures only, not runtime Heap/stack/CPU measurements. The comparison covers the complete PR merge candidate, not an isolated measurement of the five localization labels or status block.
 - Complete development delivery archive: workflow run #345, artifact `18149736536`; six expected files and all five SHA-256 entries independently recalculated successfully. Physical hardware validation remains outstanding.
+
+
+## LittleFS physical acceptance — 2026-12-29
+
+- The user installed the PR #54 development build from CI run #345 and supplied /status screenshots from both supported targets. Both identify source commit 32009e1edb50da7054e40022e4244a9f6872acf5, CT v1.1.0-dev and CI build #345.
+- LittleFS capacity is displayed correctly on both boards and the reported values satisfy Total = Used + Free:
+
+| Metric | ESP32-C3 | Classic ESP32 (ESP32-D0WD-V3) |
+|---|---:|---:|
+| LittleFS total | 128 KB | 128 KB |
+| LittleFS used | 96 KB | 116 KB |
+| LittleFS free | 32 KB | 12 KB |
+| Free Heap at page snapshot | 182 KB | 210 KB |
+| Minimum free Heap since boot | 152 KB | 193 KB |
+| Largest free Heap block | 111 KB | 107 KB |
+| Loop-task free stack minimum | 4700 words | 4752 words |
+| Firmware size reported by device | 1351 KB | 1260 KB |
+| Free OTA space | 1920 KB | 1920 KB |
+
+- This closes physical acceptance of the LittleFS /status capacity display for ESP32-C3 and Classic ESP32. The values are point-in-time observations from user-provided screenshots, not controlled stress tests or long-duration measurements. Inventory iteration, file removal, OTA update/rollback and filesystem failure recovery were not exercised by these screenshots.
+- After the documentation commit at PR head 786ac34fe718f4e94ce1c93baa089ac8b73939dc, all repeated CI workflows passed: platform validation #52535749946, localization validation #52535749952, localization baseline audit #52535750057, CT release validation #52535749941 and CT + ScalePrinter integration #52535750131.
+- PR #54 remains open and unmerged. No change has been made to main; no stable tag or release has been created.
