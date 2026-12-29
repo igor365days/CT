@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <stdio.h>
+#include <errno.h>
 #include <LittleFS.h>
 #include "ct_app_file_storage_contract.h"
 
@@ -24,10 +25,8 @@ inline bool commonAppFileEnsureMounted()
     if (commonAppFileMounted) return true;
     if (commonAppFileMountAttempted) return false;
     commonAppFileMountAttempted = true;
-    // Mount the application filesystem before network services become available.
-    // Formatting is enabled only on mount failure, matching the established
-    // filesystem recovery policy.
-    commonAppFileMounted = LittleFS.begin(true);
+    // Never format implicitly: a mount failure must preserve existing data.
+    commonAppFileMounted = LittleFS.begin(false);
     return commonAppFileMounted;
 }
 
@@ -133,14 +132,36 @@ inline bool commonAppFileRename(const char* from, const char* to)
 
 // Report currently available LittleFS bytes without allocating a buffer.
 // This is a snapshot; subsequent writes can still fail due to filesystem metadata.
-inline bool commonAppFileFreeBytes(size_t& freeBytes)
+struct CommonAppFileCapacity
 {
-    freeBytes = 0;
+    size_t totalBytes;
+    size_t usedBytes;
+    size_t freeBytes;
+};
+
+// Capacity values are one synchronous snapshot. Failure leaves all outputs zero.
+inline bool commonAppFileCapacity(CommonAppFileCapacity& capacity)
+{
+    capacity.totalBytes = 0;
+    capacity.usedBytes = 0;
+    capacity.freeBytes = 0;
     if (!commonAppFileEnsureMounted()) return false;
     const size_t total = LittleFS.totalBytes();
     const size_t used = LittleFS.usedBytes();
-    if (used > total) return false;
-    freeBytes = total - used;
+    if (total == 0 || used > total) return false;
+    capacity.totalBytes = total;
+    capacity.usedBytes = used;
+    capacity.freeBytes = total - used;
+    return true;
+}
+
+// Backward-compatible free-space API, derived from the same snapshot.
+inline bool commonAppFileFreeBytes(size_t& freeBytes)
+{
+    freeBytes = 0;
+    CommonAppFileCapacity capacity = {};
+    if (!commonAppFileCapacity(capacity)) return false;
+    freeBytes = capacity.freeBytes;
     return true;
 }
 
@@ -189,13 +210,95 @@ inline bool commonAppFileClearDirectory(const char* path)
     }
 }
 
-// Find one directory entry without exposing a LittleFS File/String handle to
-// APPLICATION. The caller can remove the returned entry and repeat the scan;
-// this avoids invalidating an active directory iterator during cleanup.
 typedef bool (*CommonAppFileEntryPredicate)(const char* entryPath,
                                             bool isDirectory,
                                             void* context);
+typedef bool (*CommonAppFileInventoryPredicate)(const char* entryPath,
+                                                bool isDirectory,
+                                                size_t fileSize,
+                                                void* context);
 
+// Find one directory entry without exposing a LittleFS File/String handle to
+// APPLICATION. The caller can remove the returned entry and repeat the scan;
+// this avoids invalidating an active directory iterator during cleanup.
+// Find one matching direct child. The iterator and every entry handle are
+// closed before returning; no filesystem object crosses the API boundary.
+inline bool commonAppFileFindDirectoryEntryWithMetadata(
+    const char* directoryPath,
+    CommonAppFileInventoryPredicate predicate,
+    void* context,
+    char* resultPath,
+    size_t resultCapacity,
+    bool& found)
+{
+    found = false;
+    if (resultPath != nullptr && resultCapacity > 0) resultPath[0] = '\0';
+    if (!commonAppFileDirectoryPathValid(directoryPath) || predicate == nullptr ||
+        resultPath == nullptr || resultCapacity == 0 ||
+        !commonAppFileEnsureMounted())
+        return false;
+    commonAppFileClose();
+
+    if (!LittleFS.exists(directoryPath)) return true;
+    File directory = LittleFS.open(directoryPath, "r");
+    if (!directory || !directory.isDirectory()) {
+        directory.close();
+        return false;
+    }
+
+    bool ok = true;
+    while (true) {
+        // File::available() reports byte availability, not directory entries.
+        // Clear errno so EOF can be distinguished from a readdir/open failure.
+        errno = 0;
+        File entry = directory.openNextFile();
+        if (!entry) {
+            if (errno != 0) ok = false;
+            break;
+        }
+        String entryName = entry.name();
+        const bool isDirectory = entry.isDirectory();
+        const size_t fileSize = isDirectory ? 0 : entry.size();
+        entry.close();
+
+        char entryPath[64] = {};
+        const char* name = entryName.c_str();
+        int length = 0;
+        if (name != nullptr && name[0] == '/') {
+            length = snprintf(entryPath, sizeof(entryPath), "%s", name);
+        } else if (strcmp(directoryPath, "/") == 0) {
+            length = snprintf(entryPath, sizeof(entryPath), "/%s",
+                              name == nullptr ? "" : name);
+        } else {
+            length = snprintf(entryPath, sizeof(entryPath), "%s/%s",
+                              directoryPath, name == nullptr ? "" : name);
+        }
+        if (length <= 0 || static_cast<size_t>(length) >= sizeof(entryPath) ||
+            !commonAppFilePathValid(entryPath)) {
+            ok = false;
+            break;
+        }
+        if (predicate(entryPath, isDirectory, fileSize, context)) {
+            const size_t pathLength = strlen(entryPath);
+            if (pathLength + 1 > resultCapacity) {
+                ok = false;
+            } else {
+                memcpy(resultPath, entryPath, pathLength + 1);
+                found = true;
+            }
+            break;
+        }
+    }
+    directory.close();
+    if (!ok) {
+        resultPath[0] = '\0';
+        found = false;
+    }
+    return ok;
+}
+
+// Backward-compatible path/type lookup. The original predicate signature is
+// retained for existing APPLICATION source code.
 inline bool commonAppFileFindDirectoryEntry(
     const char* directoryPath,
     CommonAppFileEntryPredicate predicate,
@@ -204,54 +307,79 @@ inline bool commonAppFileFindDirectoryEntry(
     size_t resultCapacity,
     bool& found)
 {
+    if (predicate == nullptr) {
+        found = false;
+        if (resultPath != nullptr && resultCapacity > 0) resultPath[0] = '\0';
+        return false;
+    }
+    struct LegacyContext {
+        CommonAppFileEntryPredicate predicate;
+        void* user;
+    } legacy = {predicate, context};
+    return commonAppFileFindDirectoryEntryWithMetadata(
+        directoryPath,
+        [](const char* path, bool isDirectory, size_t, void* opaque) -> bool {
+            LegacyContext* state = static_cast<LegacyContext*>(opaque);
+            return state->predicate(path, isDirectory, state->user);
+        },
+        &legacy, resultPath, resultCapacity, found);
+}
+
+// Enumerate a single directory level through bounded caller-owned storage.
+// Returns at most one entry per call; rescan after each operation.
+inline bool commonAppFileInventoryNext(
+    const char* directoryPath,
+    CommonAppFileInventoryPredicate predicate,
+    void* context,
+    char* resultPath,
+    size_t resultCapacity,
+    bool& found,
+    bool& resultIsDirectory,
+    size_t& resultFileSize)
+{
     found = false;
-    if (!commonAppFilePathValid(directoryPath) || predicate == nullptr ||
-        resultPath == nullptr || resultCapacity == 0 ||
-        !commonAppFileEnsureMounted())
+    resultIsDirectory = false;
+    resultFileSize = 0;
+    if (resultPath != nullptr && resultCapacity > 0) resultPath[0] = '\0';
+    if (!commonAppFileDirectoryPathValid(directoryPath) || predicate == nullptr ||
+        resultPath == nullptr || resultCapacity == 0)
         return false;
-    resultPath[0] = '\0';
-    commonAppFileClose();
-    if (!LittleFS.exists(directoryPath)) return true;
 
-    File directory = LittleFS.open(directoryPath, "r");
-    if (!directory || !directory.isDirectory()) {
-        directory.close();
-        return false;
-    }
-    while (true) {
-        File entry = directory.openNextFile();
-        if (!entry) break;
-        String entryName = entry.name();
-        const bool isDirectory = entry.isDirectory();
-        entry.close();
+    struct InventoryContext {
+        CommonAppFileInventoryPredicate predicate;
+        void* user;
+        bool* isDirectory;
+        size_t* fileSize;
+    } scan = {predicate, context, &resultIsDirectory, &resultFileSize};
 
-        char entryPath[64] = {};
-        const char* name = entryName.c_str();
-        int length = 0;
-        if (name != nullptr && name[0] == '/') {
-            length = snprintf(entryPath, sizeof(entryPath), "%s", name);
-        } else {
-            length = snprintf(entryPath, sizeof(entryPath), "%s/%s",
-                              directoryPath, name == nullptr ? "" : name);
-        }
-        if (length <= 0 || static_cast<size_t>(length) >= sizeof(entryPath) ||
-            !commonAppFilePathValid(entryPath)) {
-            directory.close();
-            return false;
-        }
-        if (predicate(entryPath, isDirectory, context)) {
-            if (strlen(entryPath) + 1 > resultCapacity) {
-                directory.close();
-                return false;
-            }
-            memcpy(resultPath, entryPath, strlen(entryPath) + 1);
-            found = true;
-            directory.close();
+    const bool ok = commonAppFileFindDirectoryEntryWithMetadata(
+        directoryPath,
+        [](const char* path, bool isDirectory, size_t fileSize, void* opaque) -> bool {
+            InventoryContext* state = static_cast<InventoryContext*>(opaque);
+            if (!state->predicate(path, isDirectory, fileSize, state->user)) return false;
+            *state->isDirectory = isDirectory;
+            *state->fileSize = fileSize;
             return true;
-        }
+        },
+        &scan, resultPath, resultCapacity, found);
+    if (!ok || !found) {
+        resultIsDirectory = false;
+        resultFileSize = 0;
     }
-    directory.close();
-    return true;
+    return ok;
+}
+
+// Remove one regular file. Directory removal is deliberately not exposed.
+inline bool commonAppFileRemoveFile(const char* path)
+{
+    if (!commonAppFilePathValid(path) || !commonAppFileEnsureMounted()) return false;
+    commonAppFileClose();
+    File file = LittleFS.open(path, "r");
+    if (!file) return false;
+    const bool isDirectory = file.isDirectory();
+    file.close();
+    if (isDirectory) return false;
+    return LittleFS.remove(path);
 }
 
 // Replace a fully written temporary file with the target file.

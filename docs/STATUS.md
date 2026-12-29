@@ -1,6 +1,6 @@
 # CT — current status
 
-Last updated: 2026-12-21. GitHub is the source of truth.
+Last updated: 2026-12-29. GitHub is the source of truth.
 
 ## Repository and product
 
@@ -110,6 +110,18 @@ The governing policy is in RELEASING.md.
 - Release workflow run 48764864466 completed with success. Native CT contract tests, standalone boundary validation, ESP32-C3 build, Classic ESP32 build, metadata/checksum generation, and GitHub Release publication all passed.
 - All four expected assets are published: ESP32-C3 firmware, Classic ESP32 firmware, build metadata, and SHA-256 checksum file. GitHub reports uploaded asset digests; independent download-and-recompute verification is not recorded here.
 - Physical hardware validation is recorded separately below. CI success and release publication are not evidence of physical hardware operation.
+
+
+## APPLICATION filesystem diagnostics — Issue #53
+
+- Implementation branch: `feature/app-filesystem-diagnostics`; PR #54. Not merged.
+- Added synchronous total/used/free capacity reporting while preserving `commonAppFileFreeBytes()`.
+- Added bounded one-entry inventory with path, file/directory flag and file size. The existing `commonAppFileFindDirectoryEntry()` predicate signature remains source-compatible; the metadata-aware scan is additive.
+- Added regular-file-only removal. Existing directory clearing API remains unchanged; no recursive deletion or automatic cleanup is introduced by this change.
+- Initial filesystem mount now uses `LittleFS.begin(false)`; mount failure does not request formatting.
+- API details and APPLICATION ownership/cleanup requirements: `docs/APPLICATION_FILE_STORAGE.md`.
+- Earlier candidate `cbad91615cd8a608ff4aba9b024c6a5a0d60f3a6` passed native tests, baseline audit, standalone builds and both integration builds. The final consolidated candidate is `4cc3528180aa417b7718f753aa46a36ea603cd52`; its exact-head native, baseline, standalone and CT + ScalePrinter integration workflows are queued/pending.
+- CI does not establish physical filesystem behavior; hardware tests remain separate.
 
 ## Open work
 

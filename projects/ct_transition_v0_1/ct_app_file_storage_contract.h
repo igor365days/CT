@@ -16,3 +16,11 @@ inline bool commonAppFilePathValid(const char* path)
     }
     return strstr(path, "..") == nullptr;
 }
+
+// Directory scans may target the filesystem root. File operations continue to
+// use commonAppFilePathValid(), which deliberately rejects "/" as a file path.
+inline bool commonAppFileDirectoryPathValid(const char* path)
+{
+    return path != nullptr && strcmp(path, "/") == 0
+        ? true : commonAppFilePathValid(path);
+}
