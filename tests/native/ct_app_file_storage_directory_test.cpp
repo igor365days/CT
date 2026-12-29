@@ -237,6 +237,13 @@ int main(){
                                       inPlacePath,sizeof(inPlacePath),inventoryFound,
                                       inventoryDirectory,inventorySize));
     assert(!inventoryFound && inPlacePath[0]=='\0' && openHandles==0);
+    std::strcpy(inPlacePath, "/templates/a.json");
+    LittleFS.failOpen=true;
+    assert(!commonAppFileInventoryNext("/templates",inPlacePath,matchAllMetadata,nullptr,
+                                       inPlacePath,sizeof(inPlacePath),inventoryFound,
+                                       inventoryDirectory,inventorySize));
+    assert(inPlacePath[0]=='\0' && !inventoryFound && openHandles==0);
+    LittleFS.failOpen=false;
 
     assert(!commonAppFileInventoryNext("/templates","/elsewhere/file",
                                        matchAllMetadata,nullptr,inventoryPath,
