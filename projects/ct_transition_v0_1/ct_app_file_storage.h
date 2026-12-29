@@ -393,6 +393,7 @@ inline bool commonAppFileInventoryNext(
     File directory = LittleFS.open(directoryPath, "r");
     if (!directory || !directory.isDirectory()) {
         directory.close();
+        resultPath[0] = '\0';
         return false;
     }
 
