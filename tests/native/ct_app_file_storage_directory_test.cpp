@@ -1,4 +1,5 @@
 #include <cassert>
+#include <algorithm>
 #include <stdint.h>
 #include <cstring>
 #include <string>
@@ -20,6 +21,7 @@ struct FakeEntry { std::string path; bool directory; size_t size; };
 static int openHandles = 0;
 static bool failRead = false;
 static bool failRemove = false;
+static int failAfterEntries = -1;
 
 class File {
 public:
@@ -48,8 +50,9 @@ public:
     size_t read(uint8_t*,size_t){return failRead?0:0;}
     size_t write(const uint8_t*,size_t){return 0;}
     File openNextFile(){
-        if (failRead) { errno = EIO; return File(); }
+        if (failRead || failAfterEntries == 0) { errno = EIO; return File(); }
         if(!valid_||!directory_||index_>=entries_.size()) return File();
+        if (failAfterEntries > 0) --failAfterEntries;
         const FakeEntry& item = entries_[index_++];
         return File(item.directory, item);
     }
@@ -82,6 +85,7 @@ public:
                 if(item.first.compare(0,prefix.size(),prefix)==0 && item.first.find('/',prefix.size())==std::string::npos)
                     children.push_back({item.first,false,item.second});
             }
+            if (reverseDirectoryOrder) std::reverse(children.begin(), children.end());
             return File(true,children);
         }
         auto it=files.find(path);
@@ -92,7 +96,7 @@ public:
     bool rename(const char*,const char*){return true;}
     size_t totalBytes()const{return total;}
     size_t usedBytes()const{return used;}
-    bool mountOk=true,lastFormatFlag=true,failOpen=false,failIteration=false;
+    bool mountOk=true,lastFormatFlag=true,failOpen=false,failIteration=false,reverseDirectoryOrder=false;
     size_t total=4096,used=1024;
     std::set<std::string> directories{"/","/templates","/templates/nested"};
     std::map<std::string,size_t> files;
@@ -160,31 +164,75 @@ int main(){
     }
     char inventoryPath[64]={}; bool inventoryFound=false; bool inventoryDirectory=false;
     size_t inventorySize=0;
-    assert(commonAppFileInventoryNext("/",matchTemplatesDirectory,nullptr,inventoryPath,
+    assert(commonAppFileInventoryNext("/",nullptr,matchTemplatesDirectory,nullptr,inventoryPath,
                                       sizeof(inventoryPath),inventoryFound,
                                       inventoryDirectory,inventorySize));
     assert(inventoryFound && inventoryDirectory && inventorySize==0);
     assert(std::strcmp(inventoryPath,"/templates")==0 && openHandles==0);
-    assert(commonAppFileInventoryNext("/templates",matchSecondFile,nullptr,inventoryPath,
+    assert(commonAppFileInventoryNext("/templates",nullptr,matchSecondFile,nullptr,inventoryPath,
                                       sizeof(inventoryPath),inventoryFound,
                                       inventoryDirectory,inventorySize));
     assert(inventoryFound && !inventoryDirectory && inventorySize==23);
     assert(std::strcmp(inventoryPath,"/templates/b.bin")==0 && openHandles==0);
 
-    assert(commonAppFileInventoryNext("/templates",matchNestedDirectory,nullptr,inventoryPath,
+    assert(commonAppFileInventoryNext("/templates",nullptr,matchNestedDirectory,nullptr,inventoryPath,
                                       sizeof(inventoryPath),inventoryFound,
                                       inventoryDirectory,inventorySize));
     assert(inventoryFound && inventoryDirectory && inventorySize==0);
     assert(std::strcmp(inventoryPath,"/templates/nested")==0 && openHandles==0);
 
-    assert(commonAppFileInventoryNext("/templates/nested",matchAllMetadata,nullptr,inventoryPath,
+    assert(commonAppFileInventoryNext("/templates/nested",nullptr,matchAllMetadata,nullptr,inventoryPath,
                                       sizeof(inventoryPath),inventoryFound,
                                       inventoryDirectory,inventorySize));
     assert(!inventoryFound && !inventoryDirectory && inventorySize==0 && openHandles==0);
-    assert(commonAppFileInventoryNext("/missing",matchAllMetadata,nullptr,inventoryPath,
+    assert(commonAppFileInventoryNext("/missing",nullptr,matchAllMetadata,nullptr,inventoryPath,
                                       sizeof(inventoryPath),inventoryFound,
                                       inventoryDirectory,inventorySize));
     assert(!inventoryFound && openHandles==0);
+
+    // Inventory continuation is deterministic even when LittleFS returns
+    // directory entries in reverse order.
+    LittleFS.files["/templates/c.bin"]=31;
+    LittleFS.files["/templates/z.bin"]=41;
+    LittleFS.reverseDirectoryOrder=true;
+    const char* expectedPaths[] = {
+        "/templates/a.json", "/templates/b.bin", "/templates/c.bin",
+        "/templates/nested", "/templates/z.bin"
+    };
+    char cursor[64] = {};
+    for (const char* expected : expectedPaths) {
+        assert(commonAppFileInventoryNext("/templates",
+                                          cursor[0] == '\\0' ? nullptr : cursor,
+                                          matchAllMetadata, nullptr,
+                                          inventoryPath, sizeof(inventoryPath),
+                                          inventoryFound, inventoryDirectory,
+                                          inventorySize));
+        assert(inventoryFound && std::strcmp(inventoryPath, expected)==0);
+        if (std::strcmp(expected, "/templates/nested")==0) {
+            assert(inventoryDirectory && inventorySize==0);
+        } else {
+            assert(!inventoryDirectory && inventorySize>0);
+        }
+        std::strcpy(cursor, inventoryPath);
+        assert(openHandles==0);
+    }
+    assert(commonAppFileInventoryNext("/templates",cursor,matchAllMetadata,nullptr,
+                                      inventoryPath,sizeof(inventoryPath),
+                                      inventoryFound,inventoryDirectory,inventorySize));
+    assert(!inventoryFound && inventoryPath[0]=='\\0' && openHandles==0);
+    assert(!commonAppFileInventoryNext("/templates","/elsewhere/file",
+                                       matchAllMetadata,nullptr,inventoryPath,
+                                       sizeof(inventoryPath),inventoryFound,
+                                       inventoryDirectory,inventorySize));
+    // A read failure after a candidate was found must invalidate the scan.
+    failAfterEntries=1;
+    assert(!commonAppFileInventoryNext("/templates",nullptr,matchAllMetadata,nullptr,
+                                       inventoryPath,sizeof(inventoryPath),
+                                       inventoryFound,inventoryDirectory,inventorySize));
+    assert(!inventoryFound && inventoryPath[0]=='\\0' && openHandles==0);
+    failAfterEntries=-1;
+    LittleFS.reverseDirectoryOrder=false;
+
     // The lower-level lookup also exposes file size to the predicate.
     struct SizeContext{size_t size;};
     auto matchSized=[](const char* path,bool isDir,size_t size,void* p)->bool{
@@ -208,7 +256,7 @@ int main(){
     std::memset(longPath + 1, 'x', 64);
     longPath[65] = '\0';
     assert(!commonAppFileDirectoryPathValid(longPath));
-    assert(!commonAppFileInventoryNext("/templates",matchSecondFile,nullptr,found,8,
+    assert(!commonAppFileInventoryNext("/templates",nullptr,matchSecondFile,nullptr,found,8,
                                        inventoryFound,inventoryDirectory,inventorySize));
     assert(!inventoryFound && !inventoryDirectory && inventorySize==0 && found[0]==0);
     LittleFS.used=5000;
