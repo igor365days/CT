@@ -21,19 +21,19 @@ CT owns the LittleFS volume and all filesystem handles. APPLICATION code must us
 
 ## Bounded inventory
 
-`commonAppFileInventoryNext(directoryPath, afterPath, predicate, context, resultPath, resultCapacity, found, isDirectory, fileSize)` returns the lexicographically next matching direct child. Pass `nullptr` or an empty string for `afterPath` on the first call, then pass the previously returned path to continue.
+`commonAppFileInventoryNext(directoryPath, afterPath, resultPath, resultCapacity, found, isDirectory, fileSize)` returns the lexicographically next direct child without an APPLICATION callback. Pass `nullptr` or an empty string for `afterPath` on the first call, then pass the previously returned path to continue.
 
 - Each result provides an absolute path, file/directory flag and file size. Directory size is reported as zero. Use canonical directory paths without a trailing slash or repeated slash; `/` is the root exception.
-- APPLICATION supplies a side-effect-free predicate, context, continuation path and fixed output buffer. No directory list or heap-backed collection is created by CT. The filesystem's `String` result from `File::name()` remains temporary and local to each entry.
-- CT closes the entry and directory handles before returning. No LittleFS object or iterator crosses the API boundary.
-- Each call scans the complete directory and selects the lexicographically smallest matching path greater than `afterPath`. This makes continuation deterministic regardless of LittleFS enumeration order. The predicate must be a side-effect-free filter. Each call costs O(N) directory work; a complete walk by repeated calls costs O(N²), trading CPU time for fixed memory and closed handles.
+- APPLICATION supplies a continuation path and fixed output buffer, then filters each returned entry after the call completes. No directory list or heap-backed collection is created by CT. The filesystem's `String` result from `File::name()` remains temporary and local to each entry.
+- CT closes the entry and directory handles before returning. No APPLICATION callback is invoked while a LittleFS handle is open; no LittleFS object or iterator crosses the API boundary.
+- Each call scans the complete directory and selects the lexicographically smallest path greater than `afterPath`. This makes continuation deterministic regardless of LittleFS enumeration order. Each call costs O(N) directory work; a complete walk by repeated calls costs O(N²), trading CPU time for fixed memory and closed handles.
 - A successful result with `found=false` means the scan completed and no later entry matched. A false return means the scan was incomplete or the request invalid; cleanup must stop.
 - A missing or unopenable directory is an error, not an empty result, because a missing path and some filesystem I/O failures cannot be distinguished safely. An existing empty directory returns success with `found=false`. To inspect the root, pass `/`; to descend, pass the returned directory path on the next call.
 - No iterator or handle is retained between calls. The caller owns the continuation path; the same buffer may be used for `afterPath` and `resultPath`. After a mutation, restart with an empty cursor so newly added or renamed entries are not skipped.
 - The path bound is 63 bytes plus NUL. The caller's output capacity must include the terminator.
-- The operation is synchronous and intended for on-demand diagnostics and maintenance, not polling or background work.
+- Directory scans close CT's single shared APPLICATION file slot before opening the directory. Do not call inventory/find while an upload or other shared-slot file operation is active. The operation is synchronous and intended for on-demand diagnostics and maintenance, not polling or background work.
 
-The existing `commonAppFileFindDirectoryEntry()` remains source-compatible, including its original predicate signature (path, directory flag, context). It continues to return only a matching path. The metadata-aware inventory API is additive and uses a continuation cursor to provide deterministic enumeration.
+The existing `commonAppFileFindDirectoryEntry()` remains source-compatible, including its original predicate signature (path, directory flag, context). Its predicate now runs only after the bounded inventory call has returned and all filesystem handles are closed. This preserves the contract while making callback-driven lookup deterministic; the legacy find operation may rescan the directory for each candidate. The metadata-aware inventory API is additive and is preferred for complete enumeration.
 
 ## Safe maintenance operations
 
