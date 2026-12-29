@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdio.h>
 #include <LittleFS.h>
 #include "ct_app_file_storage_contract.h"
 
