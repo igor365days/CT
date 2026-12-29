@@ -67,3 +67,25 @@ PR merge-candidate build resource profile (ESP32 Arduino core 3.3.12, `min_spiff
 | Classic ESP32 | 1,257,864 B | 1,290,564 B | +32,700 B | 49,952 B | 50,096 B | +144 B |
 
 These are build-time measurements for the complete PR merge candidate, not runtime memory measurements or an isolated attribution to the LittleFS status block. CI passed for native tests, both standalone firmware targets, localization, baseline audit and CT + ScalePrinter integration. Physical confirmation remains pending.
+
+
+## LittleFS physical hardware acceptance — 2026-12-29
+
+The user installed the CT v1.1.0-dev PR build from CI run #345 and supplied /status screenshots from both supported targets. The LittleFS section rendered successfully on both boards with internally consistent capacity values:
+
+| Metric | ESP32-C3 | Classic ESP32 (ESP32-D0WD-V3) |
+|---|---:|---:|
+| LittleFS total | 128 KB | 128 KB |
+| LittleFS used | 96 KB | 116 KB |
+| LittleFS free | 32 KB | 12 KB |
+| Capacity check | 96 + 32 = 128 KB | 116 + 12 = 128 KB |
+| Free Heap at page snapshot | 182 KB | 210 KB |
+| Minimum free Heap since boot | 152 KB | 193 KB |
+| Largest free Heap block | 111 KB | 107 KB |
+| Loop-task free stack minimum | 4700 words | 4752 words |
+| Firmware size reported by device | 1351 KB | 1260 KB |
+| Free OTA space | 1920 KB | 1920 KB |
+
+The screenshots identify the same CT source commit 32009e1edb50da7054e40022e4244a9f6872acf5, CI build #345, and show the authenticated /status page with LittleFS capacity. These are point-in-time user-provided device observations, not stress-test or long-duration measurements. They confirm the LittleFS capacity display and arithmetic on both targets; they do not independently test inventory iteration, file removal, OTA update/rollback, or filesystem behavior under failure.
+
+The PR head documentation update at 786ac34fe718f4e94ce1c93baa089ac8b73939dc also passed the repeated platform validation, localization validation, localization baseline audit, release workflow, and CT + ScalePrinter integration workflows (runs #52535749946, #52535749952, #52535750057, #52535749941 and #52535750131 respectively). CI results remain distinct from the physical observations above.
