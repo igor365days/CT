@@ -242,3 +242,11 @@ The small variation between the page header and detailed memory panel reflects s
 - The user additionally confirmed that physical acceptance on Classic ESP32 and recovery after web-session expiry during `/language-save` are successful. These checks are accepted as user-confirmed; no independent lab logs or measurements were supplied.
 - Exact candidate CI after the selector fix and regression-test update: localization validation #173, platform validation/delivery #282, CT + ScalePrinter integration #275, localization baseline resource audit #128, and CT release dry-run #196 — all passed. Stable publication was not performed.
 - PR #48 remains Draft and unmerged; CT main and the ScalePrinter production CT pin remain unchanged.
+
+
+## LittleFS capacity on /status — in progress
+
+- The existing authenticated Status page is being extended to display LittleFS total, used and free capacity using the CT-owned `commonAppFileCapacity()` snapshot API.
+- Values are displayed separately from Heap, physical Flash, firmware size and OTA free space. API failure is rendered as unavailable rather than as zero capacity.
+- English, Ukrainian and Russian labels are added to the localization catalog.
+- Implementation is part of PR #54 on `feature/app-filesystem-diagnostics`; CI and physical validation on both supported boards are pending.
