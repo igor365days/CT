@@ -29,7 +29,7 @@ CT owns the LittleFS volume and all filesystem handles. APPLICATION code must us
 - Each call scans the complete directory and selects the lexicographically smallest matching path greater than `afterPath`. This makes continuation deterministic regardless of LittleFS enumeration order. The predicate must be a side-effect-free filter. Each call costs O(N) directory work; a complete walk by repeated calls costs O(N²), trading CPU time for fixed memory and closed handles.
 - A successful result with `found=false` means the scan completed and no later entry matched. A false return means the scan was incomplete or the request invalid; cleanup must stop.
 - A missing or unopenable directory is an error, not an empty result, because a missing path and some filesystem I/O failures cannot be distinguished safely. An existing empty directory returns success with `found=false`. To inspect the root, pass `/`; to descend, pass the returned directory path on the next call.
-- No iterator or handle is retained between calls. The caller owns the continuation path; after a mutation, restart with an empty cursor so newly added or renamed entries are not skipped.
+- No iterator or handle is retained between calls. The caller owns the continuation path; the same buffer may be used for `afterPath` and `resultPath`. After a mutation, restart with an empty cursor so newly added or renamed entries are not skipped.
 - The path bound is 63 bytes plus NUL. The caller's output capacity must include the terminator.
 - The operation is synchronous and intended for on-demand diagnostics and maintenance, not polling or background work.
 
