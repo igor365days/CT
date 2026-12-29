@@ -244,9 +244,14 @@ The small variation between the page header and detailed memory panel reflects s
 - PR #48 remains Draft and unmerged; CT main and the ScalePrinter production CT pin remain unchanged.
 
 
-## LittleFS capacity on /status — in progress
+## LittleFS capacity on /status — CI passed; hardware validation pending
 
-- The existing authenticated Status page is being extended to display LittleFS total, used and free capacity using the CT-owned `commonAppFileCapacity()` snapshot API.
-- Values are displayed separately from Heap, physical Flash, firmware size and OTA free space. API failure is rendered as unavailable rather than as zero capacity.
-- English, Ukrainian and Russian labels are added to the localization catalog.
-- Implementation is part of PR #54 on `feature/app-filesystem-diagnostics`; CI and physical validation on both supported boards are pending.
+- PR #54, branch `feature/app-filesystem-diagnostics`, HEAD `08a196d649af84f478deccd8c19532a367e0c31d`; CI tested the PR merge candidate `32009e1edb50da7054e40022e4244a9f6872acf5`.
+- The authenticated `/status` page displays LittleFS total, used and free capacity using one synchronous CT-owned `commonAppFileCapacity()` snapshot per request. Values are shown in KiB, separately from Heap, physical Flash, firmware size and OTA free space.
+- API failure is rendered as unavailable, not as zero. Labels are localized in English, Ukrainian and Russian. No polling or background task was added.
+- CI passed: native CT tests, standalone ESP32-C3 and Classic ESP32 builds, localization validation, resource baseline audit, CT + ScalePrinter integration and complete delivery verification. Platform run #345: https://github.com/igor365days/CT/actions/runs/52532938809.
+- Build-time resource comparison against PR base SHA `8460e078887e58c15e20f91b861c69ab157a16bd`, Arduino ESP32 core 3.3.12, `min_spiffs`, locales `en,uk,ru`:
+  - ESP32-C3: Flash 1,346,501 → 1,383,511 bytes (+37,010); global RAM 40,368 → 40,504 bytes (+136).
+  - Classic ESP32: Flash 1,257,864 → 1,290,564 bytes (+32,700); global RAM 49,952 → 50,096 bytes (+144).
+  - These are compile-time figures only, not runtime Heap/stack/CPU measurements. The comparison covers the complete PR merge candidate, not an isolated measurement of the five localization labels or status block.
+- Complete development delivery archive: workflow run #345, artifact `18149736536`; six expected files and all five SHA-256 entries independently recalculated successfully. Physical hardware validation remains outstanding.
