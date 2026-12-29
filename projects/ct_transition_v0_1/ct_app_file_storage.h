@@ -188,6 +188,71 @@ inline bool commonAppFileClearDirectory(const char* path)
     }
 }
 
+// Find one directory entry without exposing a LittleFS File/String handle to
+// APPLICATION. The caller can remove the returned entry and repeat the scan;
+// this avoids invalidating an active directory iterator during cleanup.
+typedef bool (*CommonAppFileEntryPredicate)(const char* entryPath,
+                                            bool isDirectory,
+                                            void* context);
+
+inline bool commonAppFileFindDirectoryEntry(
+    const char* directoryPath,
+    CommonAppFileEntryPredicate predicate,
+    void* context,
+    char* resultPath,
+    size_t resultCapacity,
+    bool& found)
+{
+    found = false;
+    if (!commonAppFilePathValid(directoryPath) || predicate == nullptr ||
+        resultPath == nullptr || resultCapacity == 0 ||
+        !commonAppFileEnsureMounted())
+        return false;
+    resultPath[0] = '\\0';
+    commonAppFileClose();
+    if (!LittleFS.exists(directoryPath)) return true;
+
+    File directory = LittleFS.open(directoryPath, "r");
+    if (!directory || !directory.isDirectory()) {
+        directory.close();
+        return false;
+    }
+    while (true) {
+        File entry = directory.openNextFile();
+        if (!entry) break;
+        String entryName = entry.name();
+        const bool isDirectory = entry.isDirectory();
+        entry.close();
+
+        char entryPath[64] = {};
+        const char* name = entryName.c_str();
+        int length = 0;
+        if (name != nullptr && name[0] == '/') {
+            length = snprintf(entryPath, sizeof(entryPath), "%s", name);
+        } else {
+            length = snprintf(entryPath, sizeof(entryPath), "%s/%s",
+                              directoryPath, name == nullptr ? "" : name);
+        }
+        if (length <= 0 || static_cast<size_t>(length) >= sizeof(entryPath) ||
+            !commonAppFilePathValid(entryPath)) {
+            directory.close();
+            return false;
+        }
+        if (predicate(entryPath, isDirectory, context)) {
+            if (strlen(entryPath) + 1 > resultCapacity) {
+                directory.close();
+                return false;
+            }
+            memcpy(resultPath, entryPath, strlen(entryPath) + 1);
+            found = true;
+            directory.close();
+            return true;
+        }
+    }
+    directory.close();
+    return true;
+}
+
 // Replace a fully written temporary file with the target file.
 // Normal-operation replacement only; power-loss recovery is intentionally out
 // of scope for this project operating assumption.
