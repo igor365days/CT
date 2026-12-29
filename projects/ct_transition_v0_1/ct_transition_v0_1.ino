@@ -512,6 +512,7 @@ WebServer server(80);
 // COMMON lifecycle state. Updated only by setup()/loop() context.
 enum class CommonLifecycleState : uint8_t { BOOTING, NETWORK_READY, WEB_READY, DEGRADED, FAULTED, STOPPED };
 #include "ct_application_lifecycle.h"
+#include "ct_web_session.h"
 #include "ct_application_runtime_control.h"
 
 static CommonLifecycleState commonLifecycleState = CommonLifecycleState::BOOTING;
@@ -3685,7 +3686,7 @@ String makeAuthToken()
 static bool isWebSessionAuthenticated()
 {
     if (!webSessionHasActivity ||
-        (uint32_t)(millis() - webSessionLastActivityAtMs) >= WEB_SESSION_IDLE_TIMEOUT_MS ||
+        commonWebSessionIdleExpired(millis(), webSessionLastActivityAtMs, WEB_SESSION_IDLE_TIMEOUT_MS) ||
         webSessionToken.length() == 0 ||
         !server.hasHeader("Cookie"))
     {
