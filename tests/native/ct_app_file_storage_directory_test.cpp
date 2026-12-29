@@ -148,6 +148,16 @@ int main(){
     assert(commonAppFileFindDirectoryEntry("/templates",matchAll,nullptr,found,sizeof(found),matched));
     assert(matched && openHandles==0);
 
+    assert(commonAppFileDirectoryPathValid("/") && LittleFS.exists("/"));
+    {
+        File root = LittleFS.open("/", "r");
+        assert(root && root.isDirectory());
+        File first = root.openNextFile();
+        assert(first && first.isDirectory());
+        assert(std::strcmp(first.name().c_str(), "templates")==0);
+        first.close();
+        root.close();
+    }
     char inventoryPath[64]={}; bool inventoryFound=false; bool inventoryDirectory=false;
     size_t inventorySize=0;
     assert(commonAppFileInventoryNext("/",matchTemplatesDirectory,nullptr,inventoryPath,
