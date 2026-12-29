@@ -810,7 +810,7 @@ def check_web_session_idle_timeout_contract() -> None:
         raise SystemExit("Web session idle timeout must default to 30 minutes")
     if "webSessionHasActivity" not in ino or "webSessionLastActivityAtMs" not in ino:
         raise SystemExit("Web session activity state is missing")
-    if "(uint32_t)(millis() - webSessionLastActivityAtMs) >= WEB_SESSION_IDLE_TIMEOUT_MS" not in ino:
+    if "commonWebSessionIdleExpired(millis(), webSessionLastActivityAtMs, WEB_SESSION_IDLE_TIMEOUT_MS)" not in ino:
         raise SystemExit("Web session expiration must use wrap-safe elapsed-time comparison")
     if 'path == "/common/heap"' not in ino or 'path == "/application/action-status"' not in ino:
         raise SystemExit("Background monitoring routes must be excluded from session refresh")
