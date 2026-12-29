@@ -209,7 +209,7 @@ inline bool commonAppFileFindDirectoryEntry(
         resultPath == nullptr || resultCapacity == 0 ||
         !commonAppFileEnsureMounted())
         return false;
-    resultPath[0] = '\\0';
+    resultPath[0] = '\0';
     commonAppFileClose();
     if (!LittleFS.exists(directoryPath)) return true;
 
