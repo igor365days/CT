@@ -10,5 +10,6 @@ c++ -std=c++11 -Wall -Wextra -Werror \
 BIN_DIRECTORY="$(mktemp)"
 trap 'rm -f "$BIN" "$BIN_DIRECTORY"' EXIT
 c++ -std=c++11 -Wall -Wextra -Werror \
+  -I "$ROOT/tests/native/fakes" \
   "$ROOT/tests/native/ct_app_file_storage_directory_test.cpp" -o "$BIN_DIRECTORY"
 "$BIN_DIRECTORY"
