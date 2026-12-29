@@ -806,6 +806,7 @@ def check_auth_redirect_returns_to_safe_get_after_protected_post() -> None:
 
 def main() -> None:
     check_auth_redirect_returns_to_safe_get_after_protected_post()
+    check_web_session_idle_timeout_contract()
     run_cpp_runtime_test()
     run_generated_browser_api_test()
     check_dashboard_stable_keys()
