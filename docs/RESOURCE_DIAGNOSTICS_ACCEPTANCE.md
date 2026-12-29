@@ -43,3 +43,13 @@ Values are snapshots from user-provided hardware screenshots; they are not unive
 ## Conclusion
 
 The on-demand memory report is accepted as a standard COMMON feature for both tested boards.
+
+
+## LittleFS capacity in the Status page
+
+- The authenticated `/status` request now takes one synchronous `commonAppFileCapacity()` snapshot and displays LittleFS total, used and free capacity.
+- The values are shown in KiB and are independent of Heap, physical Flash capacity, firmware image size and OTA partition space.
+- If the filesystem capacity API fails, the page reports that LittleFS information is unavailable; it does not substitute zero values or infer free space.
+- No polling, background task, timer, history buffer or additional filesystem handle is introduced by the status display.
+- UI labels are provided through the CT localization catalog in English, Ukrainian and Russian.
+- Firmware compilation and catalog validation are CI checks; physical confirmation on ESP32-C3 and Classic ESP32 remains required.
