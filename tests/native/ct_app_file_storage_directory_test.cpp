@@ -185,10 +185,11 @@ int main(){
                                       sizeof(inventoryPath),inventoryFound,
                                       inventoryDirectory,inventorySize));
     assert(!inventoryFound && !inventoryDirectory && inventorySize==0 && openHandles==0);
-    assert(commonAppFileInventoryNext("/missing",nullptr,matchAllMetadata,nullptr,inventoryPath,
-                                      sizeof(inventoryPath),inventoryFound,
-                                      inventoryDirectory,inventorySize));
-    assert(!inventoryFound && openHandles==0);
+    assert(!commonAppFileInventoryNext("/missing",nullptr,matchAllMetadata,nullptr,inventoryPath,
+                                       sizeof(inventoryPath),inventoryFound,
+                                       inventoryDirectory,inventorySize));
+    assert(!inventoryFound && inventoryPath[0]=='\\0' &&
+           !inventoryDirectory && inventorySize==0 && openHandles==0);
 
     // Inventory continuation is deterministic even when LittleFS returns
     // directory entries in reverse order.
