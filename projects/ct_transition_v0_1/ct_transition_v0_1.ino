@@ -59,6 +59,31 @@ static const char COMMON_UI_CSS[] PROGMEM = R"COMMONCSS(body{font-family:Arial,s
 static const char COMMON_UI_JS[] PROGMEM = R"COMMONUI(
 function tr(s){return window.commonTranslate(s);}
 
+// Report real user activity, not periodic monitoring, to the CT session timer.
+// The server throttles these event-driven pings to at most one per minute.
+(function(){
+ if(location.pathname==='/login')return;
+ let lastPingAt=0;
+ let redirecting=false;
+ function reportActivity(){
+  if(redirecting||document.visibilityState==='hidden')return;
+  const now=Date.now();
+  if(now-lastPingAt<60000)return;
+  lastPingAt=now;
+  fetch('/session-activity',{method:'POST',credentials:'same-origin',cache:'no-store',keepalive:true})
+   .then(function(response){
+    if(response.status===401&&!redirecting){
+     redirecting=true;
+     const next=location.pathname+location.search;
+     location.assign('/login?next='+encodeURIComponent(next));
+    }
+   }).catch(function(){});
+ }
+ ['pointerdown','keydown','touchstart','input','change','submit','scroll'].forEach(function(name){
+  document.addEventListener(name,reportActivity,{capture:true,passive:name==='scroll'||name==='touchstart'});
+ });
+})();
+
 // Service page section navigation and protected reset confirmation.
 (function(){
  const sections={
@@ -987,6 +1012,9 @@ String currentMode;
 
 // Web session token. A new token is generated on every boot.
 String webSessionToken;
+static constexpr uint32_t WEB_SESSION_IDLE_TIMEOUT_MS = 30UL * 60UL * 1000UL;
+uint32_t webSessionLastActivityAtMs = 0;
+bool webSessionHasActivity = false;
 
 
 
@@ -1749,6 +1777,7 @@ void handleRestart();
 bool requireWebAuth();
 bool requireServiceAuth();
 void handleLogin();
+void handleWebSessionActivity();
 void handleCommonUiScript();
 void handleCommonHeap();
 
@@ -3655,7 +3684,10 @@ String makeAuthToken()
 
 static bool isWebSessionAuthenticated()
 {
-    if (webSessionToken.length() == 0 || !server.hasHeader("Cookie"))
+    if (!webSessionHasActivity ||
+        (uint32_t)(millis() - webSessionLastActivityAtMs) >= WEB_SESSION_IDLE_TIMEOUT_MS ||
+        webSessionToken.length() == 0 ||
+        !server.hasHeader("Cookie"))
     {
         return false;
     }
@@ -3722,10 +3754,26 @@ void logAuthEvent(
 
 
 
+static bool isWebSessionBackgroundRequest()
+{
+    const String path = server.uri();
+    return path == "/common/heap" ||
+           path == "/application/action-status" ||
+           server.hasArg("_restart") ||
+           server.hasArg("_ota");
+}
+
+
 bool requireWebAuth()
 {
     if (isWebSessionAuthenticated())
     {
+        // Protected interactive requests also count as user activity. Known
+        // diagnostics and lifecycle/recovery probes are explicitly excluded.
+        if (!isWebSessionBackgroundRequest())
+        {
+            webSessionLastActivityAtMs = millis();
+        }
         return true;
     }
 
@@ -3818,6 +3866,19 @@ static void logLoginHeap(const char* stage)
 }
 
 
+void handleWebSessionActivity()
+{
+    if (!isWebSessionAuthenticated())
+    {
+        server.send(401, "text/plain", "Session expired");
+        return;
+    }
+
+    webSessionLastActivityAtMs = millis();
+    server.send(204, "text/plain", "");
+}
+
+
 void handleLogin()
 {
     String target = "/";
@@ -3851,6 +3912,9 @@ void handleLogin()
                 true,
                 "admin"
             );
+
+            webSessionLastActivityAtMs = millis();
+            webSessionHasActivity = true;
 
             String sessionCookie;
             sessionCookie.reserve(11 + webSessionToken.length() + 24);
@@ -6833,6 +6897,12 @@ void registerWebServerRoutes()
         "/common/heap",
         HTTP_GET,
         handleCommonHeap
+    );
+
+    server.on(
+        "/session-activity",
+        HTTP_POST,
+        handleWebSessionActivity
     );
 
     server.on(
