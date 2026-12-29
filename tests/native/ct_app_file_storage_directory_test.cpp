@@ -75,7 +75,7 @@ public:
             std::vector<FakeEntry> children;
             const std::string prefix=std::strcmp(path,"/")==0?"/":std::string(path)+"/";
             for(const auto& dir:directories){
-                if(dir.compare(0,prefix.size(),prefix)==0 && dir.find('/',prefix.size())==std::string::npos)
+                if(dir != path && dir.compare(0,prefix.size(),prefix)==0 && dir.find('/',prefix.size())==std::string::npos)
                     children.push_back({dir,true,0});
             }
             for(const auto& item:files){
