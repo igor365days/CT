@@ -225,6 +225,12 @@ int main(){
                                        matchAllMetadata,nullptr,inventoryPath,
                                        sizeof(inventoryPath),inventoryFound,
                                        inventoryDirectory,inventorySize));
+    assert(!commonAppFileInventoryNext("/templates/",nullptr,matchAllMetadata,nullptr,
+                                       inventoryPath,sizeof(inventoryPath),
+                                       inventoryFound,inventoryDirectory,inventorySize));
+    assert(!commonAppFileInventoryNext("/templates//",nullptr,matchAllMetadata,nullptr,
+                                       inventoryPath,sizeof(inventoryPath),
+                                       inventoryFound,inventoryDirectory,inventorySize));
     // A read failure after a candidate was found must invalidate the scan.
     failAfterEntries=1;
     assert(!commonAppFileInventoryNext("/templates",nullptr,matchAllMetadata,nullptr,
