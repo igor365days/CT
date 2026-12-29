@@ -200,7 +200,7 @@ int main(){
     assert(!commonAppFileDirectoryPathValid(longPath));
     assert(!commonAppFileInventoryNext("/templates",matchSecondFile,nullptr,found,8,
                                        inventoryFound,inventoryDirectory,inventorySize));
-    assert(!inventoryFound && !inventoryDirectory && inventorySize==0 && found[0]=='\\0');
+    assert(!inventoryFound && !inventoryDirectory && inventorySize==0 && found[0]==0);
     LittleFS.used=5000;
     assert(!commonAppFileCapacity(capacity));
     assert(capacity.totalBytes==0 && capacity.usedBytes==0 && capacity.freeBytes==0);
