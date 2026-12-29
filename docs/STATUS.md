@@ -113,7 +113,7 @@ The governing policy is in RELEASING.md.
 
 ## Open work
 
-- New generic bounded APPLICATION file API is proposed on branch `feature/app-file-find-directory-entry`: `commonAppFileFindDirectoryEntry()` finds one matching entry without exposing LittleFS handles or allocating a directory listing. It is intended for safe, on-demand selective cleanup; see `docs/APPLICATION_FILE_STORAGE.md`. Pending PR/CI validation; not yet part of CT main or the pinned ScalePrinter integration.
+- Added generic bounded APPLICATION file API `commonAppFileFindDirectoryEntry()` through PR #52, merged to CT main as `424992997021c469abf6f277c0cf611f86375e79`. It finds one matching entry without exposing LittleFS handles or allocating a directory listing; see `docs/APPLICATION_FILE_STORAGE.md`. ScalePrinter consumes this API for explicit selective cleanup; CT retains ownership of filesystem iteration and handles.
 
 - Continue adoption of `docs/APPLICATION_BUILD_INTEGRATION.md` in APPLICATION repositories; ScalePrinter has adopted the contract and pins CT merge SHA `d761928fcf34a5f73fd15de9539a8760915d07f1`.
 - Move the temporary CT-side external-APPLICATION integration check to a generic integration workflow in the APPLICATION repository; retire the temporary CT workflow only after the replacement passes for both targets.
