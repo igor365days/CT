@@ -325,10 +325,32 @@ inline bool commonAppFileFindDirectoryEntry(
         &legacy, resultPath, resultCapacity, found);
 }
 
-// Enumerate a single directory level through bounded caller-owned storage.
-// Returns at most one entry per call; rescan after each operation.
+// Validate a continuation cursor as one direct child of the scanned directory.
+inline bool commonAppFileInventoryCursorValid(const char* directoryPath,
+                                              const char* afterPath)
+{
+    if (afterPath == nullptr || afterPath[0] == '\0') return true;
+    if (!commonAppFilePathValid(afterPath)) return false;
+
+    const char* child = nullptr;
+    if (strcmp(directoryPath, "/") == 0) {
+        child = afterPath + 1;
+    } else {
+        const size_t directoryLength = strlen(directoryPath);
+        if (strncmp(afterPath, directoryPath, directoryLength) != 0 ||
+            afterPath[directoryLength] != '/') return false;
+        child = afterPath + directoryLength + 1;
+    }
+    return child != nullptr && child[0] != '\0' && strchr(child, '/') == nullptr;
+}
+
+// Return the lexicographically next matching direct child after afterPath.
+// A full scan is intentional: LittleFS directory order is not an API contract.
+// One fixed candidate path is retained on the stack; no listing or heap buffer
+// is created, and the directory is closed before this function returns.
 inline bool commonAppFileInventoryNext(
     const char* directoryPath,
+    const char* afterPath,
     CommonAppFileInventoryPredicate predicate,
     void* context,
     char* resultPath,
@@ -341,32 +363,81 @@ inline bool commonAppFileInventoryNext(
     resultIsDirectory = false;
     resultFileSize = 0;
     if (resultPath != nullptr && resultCapacity > 0) resultPath[0] = '\0';
-    if (!commonAppFileDirectoryPathValid(directoryPath) || predicate == nullptr ||
-        resultPath == nullptr || resultCapacity == 0)
+    if (!commonAppFileDirectoryPathValid(directoryPath) ||
+        !commonAppFileInventoryCursorValid(directoryPath, afterPath) ||
+        predicate == nullptr || resultPath == nullptr || resultCapacity == 0 ||
+        !commonAppFileEnsureMounted()) return false;
+
+    commonAppFileClose();
+    if (!LittleFS.exists(directoryPath)) return true;
+
+    File directory = LittleFS.open(directoryPath, "r");
+    if (!directory || !directory.isDirectory()) {
+        directory.close();
         return false;
-
-    struct InventoryContext {
-        CommonAppFileInventoryPredicate predicate;
-        void* user;
-        bool* isDirectory;
-        size_t* fileSize;
-    } scan = {predicate, context, &resultIsDirectory, &resultFileSize};
-
-    const bool ok = commonAppFileFindDirectoryEntryWithMetadata(
-        directoryPath,
-        [](const char* path, bool isDirectory, size_t fileSize, void* opaque) -> bool {
-            InventoryContext* state = static_cast<InventoryContext*>(opaque);
-            if (!state->predicate(path, isDirectory, fileSize, state->user)) return false;
-            *state->isDirectory = isDirectory;
-            *state->fileSize = fileSize;
-            return true;
-        },
-        &scan, resultPath, resultCapacity, found);
-    if (!ok || !found) {
-        resultIsDirectory = false;
-        resultFileSize = 0;
     }
-    return ok;
+
+    char candidatePath[64] = {};
+    bool candidateIsDirectory = false;
+    size_t candidateFileSize = 0;
+    bool candidateFound = false;
+    bool ok = true;
+
+    while (true) {
+        // readdir-style APIs distinguish EOF from I/O failure through errno.
+        errno = 0;
+        File entry = directory.openNextFile();
+        if (!entry) {
+            if (errno != 0) ok = false;
+            break;
+        }
+
+        String entryName = entry.name();
+        const bool isDirectory = entry.isDirectory();
+        const size_t fileSize = isDirectory ? 0 : entry.size();
+        entry.close();
+
+        char entryPath[64] = {};
+        const char* name = entryName.c_str();
+        int length = 0;
+        if (name != nullptr && name[0] == '/') {
+            length = snprintf(entryPath, sizeof(entryPath), "%s", name);
+        } else if (strcmp(directoryPath, "/") == 0) {
+            length = snprintf(entryPath, sizeof(entryPath), "/%s",
+                              name == nullptr ? "" : name);
+        } else {
+            length = snprintf(entryPath, sizeof(entryPath), "%s/%s",
+                              directoryPath, name == nullptr ? "" : name);
+        }
+        if (length <= 0 || static_cast<size_t>(length) >= sizeof(entryPath) ||
+            !commonAppFilePathValid(entryPath)) {
+            ok = false;
+            break;
+        }
+
+        if (afterPath != nullptr && afterPath[0] != '\0' &&
+            strcmp(entryPath, afterPath) <= 0) continue;
+        if (!predicate(entryPath, isDirectory, fileSize, context)) continue;
+
+        if (!candidateFound || strcmp(entryPath, candidatePath) < 0) {
+            memcpy(candidatePath, entryPath, static_cast<size_t>(length) + 1);
+            candidateIsDirectory = isDirectory;
+            candidateFileSize = fileSize;
+            candidateFound = true;
+        }
+    }
+
+    directory.close();
+    if (!ok) return false;
+    if (candidateFound) {
+        const size_t pathLength = strlen(candidatePath);
+        if (pathLength + 1 > resultCapacity) return false;
+        memcpy(resultPath, candidatePath, pathLength + 1);
+        found = true;
+        resultIsDirectory = candidateIsDirectory;
+        resultFileSize = candidateFileSize;
+    }
+    return true;
 }
 
 // Remove one regular file. Directory removal is deliberately not exposed.
