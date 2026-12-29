@@ -4356,6 +4356,8 @@ void handleCommonStatus()
             : 0;
     const uint32_t sketchSize = ESP.getSketchSize();
     const uint32_t otaFreeSpace = ESP.getFreeSketchSpace();
+    CommonAppFileCapacity littleFsCapacity = {};
+    const bool littleFsAvailable = commonAppFileCapacity(littleFsCapacity);
 
     beginHtmlStreamResponse();
     HtmlStreamWriter html(384);
@@ -4458,6 +4460,21 @@ void handleCommonStatus()
     html += "<div><b>"; html += commonLocalizationTranslate("ct.status.ota_available", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(otaFreeSpace / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
     html += "<div><b>"; html += commonLocalizationTranslate("ct.status.physical_flash", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(ESP.getFlashChipSize() / (1024UL * 1024UL)); html += commonLocalizationTranslate("ct.units.megabytes_short", uiLanguage.c_str()); html += "</div>";
     html += "</div><p class='page-intro'>"; html += commonLocalizationTranslate("ct.status.flash_ota_note", uiLanguage.c_str()); html += "</p></div>";
+
+    html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.littlefs", uiLanguage.c_str()); html += "</b>";
+    if (littleFsAvailable)
+    {
+        html += "<div class='status-info-grid'>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.status.littlefs_total", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(littleFsCapacity.totalBytes / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.status.littlefs_used", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(littleFsCapacity.usedBytes / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+        html += "<div><b>"; html += commonLocalizationTranslate("ct.status.littlefs_free", uiLanguage.c_str()); html += "</b> "; html += (unsigned long)(littleFsCapacity.freeBytes / 1024UL); html += commonLocalizationTranslate("ct.units.kilobytes_short", uiLanguage.c_str()); html += "</div>";
+        html += "</div>";
+    }
+    else
+    {
+        html += "<p class='page-intro'>"; html += commonLocalizationTranslate("ct.status.littlefs_unavailable", uiLanguage.c_str()); html += "</p>";
+    }
+    html += "</div>";
 
     html += "<div class='info'><b>"; html += commonLocalizationTranslate("ct.status.network", uiLanguage.c_str()); html += "</b><div class='status-info-grid'>";
     if (WiFi.status() == WL_CONNECTED)
