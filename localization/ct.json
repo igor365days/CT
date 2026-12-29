@@ -2795,6 +2795,31 @@
       "en": "Connection settings are unavailable.",
       "uk": "Налаштування підключень недоступні.",
       "ru": "Настройки подключений недоступны."
+    },
+    "ct.status.littlefs": {
+      "en": "LittleFS storage",
+      "uk": "Сховище LittleFS",
+      "ru": "Файловое хранилище LittleFS"
+    },
+    "ct.status.littlefs_total": {
+      "en": "Total:",
+      "uk": "Усього:",
+      "ru": "Всего:"
+    },
+    "ct.status.littlefs_used": {
+      "en": "Used:",
+      "uk": "Зайнято:",
+      "ru": "Занято:"
+    },
+    "ct.status.littlefs_free": {
+      "en": "Free:",
+      "uk": "Вільно:",
+      "ru": "Свободно:"
+    },
+    "ct.status.littlefs_unavailable": {
+      "en": "LittleFS capacity information is unavailable.",
+      "uk": "Інформація про обсяг LittleFS недоступна.",
+      "ru": "Информация об объёме LittleFS недоступна."
     }
   }
 }
