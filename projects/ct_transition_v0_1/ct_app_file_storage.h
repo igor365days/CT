@@ -372,16 +372,23 @@ inline bool commonAppFileInventoryNext(
     found = false;
     resultIsDirectory = false;
     resultFileSize = 0;
-    if (resultPath != nullptr && resultCapacity > 0) resultPath[0] = '\0';
+    // Validate the cursor before clearing output: callers may reuse one buffer
+    // for both afterPath and resultPath.
     if (!commonAppFileInventoryDirectoryPathValid(directoryPath) ||
         !commonAppFileInventoryCursorValid(directoryPath, afterPath) ||
         predicate == nullptr || resultPath == nullptr || resultCapacity == 0 ||
-        !commonAppFileEnsureMounted()) return false;
+        !commonAppFileEnsureMounted()) {
+        if (resultPath != nullptr && resultCapacity > 0) resultPath[0] = '\0';
+        return false;
+    }
 
     commonAppFileClose();
     // A missing path and an I/O failure may both make exists() return false.
     // Treat either as an incomplete inventory rather than an empty directory.
-    if (!LittleFS.exists(directoryPath)) return false;
+    if (!LittleFS.exists(directoryPath)) {
+        resultPath[0] = '\0';
+        return false;
+    }
 
     File directory = LittleFS.open(directoryPath, "r");
     if (!directory || !directory.isDirectory()) {
@@ -440,14 +447,22 @@ inline bool commonAppFileInventoryNext(
     }
 
     directory.close();
-    if (!ok) return false;
+    if (!ok) {
+        resultPath[0] = '\0';
+        return false;
+    }
     if (candidateFound) {
         const size_t pathLength = strlen(candidatePath);
-        if (pathLength + 1 > resultCapacity) return false;
+        if (pathLength + 1 > resultCapacity) {
+            resultPath[0] = '\0';
+            return false;
+        }
         memcpy(resultPath, candidatePath, pathLength + 1);
         found = true;
         resultIsDirectory = candidateIsDirectory;
         resultFileSize = candidateFileSize;
+    } else {
+        resultPath[0] = '\0';
     }
     return true;
 }
