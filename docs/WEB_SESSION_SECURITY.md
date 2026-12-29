@@ -40,8 +40,15 @@ Existing protected POST handling remains unchanged: unauthenticated state-changi
 
 ## Validation
 
-Native source-regression tests check the timeout constant, wrap-safe expiry comparison, route exclusions, endpoint registration, login initialization, browser event list, report throttling, expiry redirect and login-page exclusion.
+Native source-regression tests check the timeout constant, route exclusions, endpoint registration, login initialization, browser event list, report throttling, expiry redirect and login-page exclusion. A pure C++ helper test verifies the exact timeout boundary and uint32_t millis() rollover behavior.
 
 Firmware CI for ESP32-C3 and Classic ESP32, native tests, localization validation, CT + APPLICATION integration and main-baseline resource comparison are required on the exact PR merge candidate. Compile-time Flash/static RAM values must be reported separately from runtime Heap/Stack/CPU measurements.
 
 Physical testing must separately verify login, expiry after inactivity, activity refresh before expiry, excluded background requests, safe redirect behavior, and operation after millis() rollover where practical. CI does not establish physical hardware behavior.
+
+
+## Current-main candidate validation — 2026-12-29
+
+The implementation candidate on PR #55 passed native CT tests, standalone ESP32-C3 and Classic ESP32 builds, CT + ScalePrinter integration on both targets, localization validation, main-baseline resource audit, and release validation (stable publication skipped). The exact PR head was 840832a3269acaf941ecd59b44a5027d380594b7; the CI delivery manifest identifies merge-candidate source 99852a7e8abb407b3757673c034d343fb36f8dfb.
+
+Compile-time resource delta against the exact current main baseline (Arduino ESP32 core 3.3.12, min_spiffs): ESP32-C3 Flash +1,532 B / static RAM +8 B; Classic ESP32 Flash +1,532 B / static RAM +8 B. No runtime resource measurements were performed. Physical OTA, inactivity expiry, activity refresh and background-request exclusion remain untested on hardware.
